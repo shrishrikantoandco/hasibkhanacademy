@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-muted: #F3EFE8;
+    --border: #E4DED3;
+    --foreground: #1C1B1A;
+    --muted-foreground: #6B665E;
+    --primary: #BC002D;
+    --primary-hover: #9F0026;
+    --primary-tint: #FBE9EC;
+    --secondary: #264C73;
+    --success: #3F7A5A;
+    --warning: #B7791F;
+    --destructive: #8C1D18;
+    --radius: 8px;
+  }
+
+  .dark {
+    --background: #141312;
+    --surface: #1D1B1A;
+    --surface-muted: #252321;
+    --border: #35312D;
+    --foreground: #EDE8E0;
+    --muted-foreground: #A39C90;
+    --primary: #E5384F;
+    --primary-hover: #F0546A;
+    --primary-tint: #3A1A20;
+    --secondary: #7FA0CC;
+    --success: #6BB38A;
+    --warning: #E0A53A;
+    --destructive: #E26D5C;
+  }
+}
+
+html[lang="bn"] body {
+  font-family: var(--font-bn), "Noto Serif Bengali", serif, system-ui;
+  line-height: 1.7;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-sans), "Plus Jakarta Sans", sans-serif, system-ui;
+  line-height: 1.5;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  min-height: 100vh;
+}
+
+/* Ruby / Furigana styles for Japanese tests */
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.65em;
+  color: var(--muted-foreground);
+  user-select: none;
+}

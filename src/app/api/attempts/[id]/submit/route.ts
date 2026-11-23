@@ -1,0 +1,96 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { evaluateAttempt } from "@/lib/quiz-evaluator";
+
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id: attemptId } = await params;
+
+    const attempt = await prisma.attempt.findUnique({
+      where: { id: attemptId },
+      include: {
+        test: true,
+        items: true,
+      },
+    });
+
+    if (!attempt || attempt.userId !== session.user.id) {
+      return NextResponse.json({ success: false, error: "Attempt not found" }, { status: 404 });
+    }
+
+    if (attempt.status === "SUBMITTED") {
+      return NextResponse.json({
+        success: true,
+        redirectUrl: `/portal/results/${attempt.id}`,
+      });
+    }
+
+    // Load actual questions for grading
+    const questionIds = attempt.items.map((it) => it.questionId);
+    const questions = await prisma.question.findMany({
+      where: { id: { in: questionIds } },
+    });
+
+    const questionsMap = new Map();
+    for (const q of questions) {
+      questionsMap.set(q.id, q);
+    }
+
+    // Evaluate
+    const evaluation = evaluateAttempt({
+      items: attempt.items,
+      questionsMap,
+      scaleTo: attempt.test.scaleTo || 250,
+      passScore: attempt.test.passScore || 200,
+    });
+
+    const now = new Date();
+    const timeSpentSec = Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000);
+
+    // Update attempt
+    await prisma.attempt.update({
+      where: { id: attempt.id },
+      data: {
+        status: "SUBMITTED",
+        submittedAt: now,
+        rawScore: evaluation.rawScore,
+        maxScore: evaluation.maxScore,
+        scaledScore: evaluation.scaledScore,
+        passed: evaluation.passed,
+        timeSpentSec,
+        sectionStats: evaluation.sectionStats,
+        skillStats: evaluation.skillStats,
+        tagStats: evaluation.tagStats,
+      },
+    });
+
+    // Update each attempt item
+    for (const update of evaluation.itemUpdates) {
+      await prisma.attemptItem.update({
+        where: { id: update.id },
+        data: {
+          isCorrect: update.isCorrect,
+          awarded: update.awarded,
+        },
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      redirectUrl: `/portal/results/${attempt.id}`,
+    });
+  } catch (err: unknown) {
+    const error = err as Error;
+    console.error("[Attempt Submit Error]:", error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

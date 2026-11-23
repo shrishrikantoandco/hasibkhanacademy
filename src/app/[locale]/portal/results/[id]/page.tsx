@@ -1,0 +1,107 @@
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+import { notFound, redirect } from "next/navigation";
+import { ResultClient } from "./result-client";
+
+export default async function TestResultPage({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}) {
+  const { locale, id: attemptId } = await params;
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect(`/${locale}/login?callbackUrl=/${locale}/portal/results/${attemptId}`);
+  }
+
+  const attempt = await prisma.attempt.findUnique({
+    where: { id: attemptId },
+    include: {
+      test: {
+        include: {
+          sections: {
+            orderBy: { order: "asc" },
+          },
+        },
+      },
+      items: {
+        orderBy: { order: "asc" },
+        include: {
+          question: true,
+        },
+      },
+      user: {
+        include: {
+          enrollments: {
+            where: { status: "VERIFIED" },
+          },
+        },
+      },
+    },
+  });
+
+  if (!attempt) {
+    notFound();
+  }
+
+  // Authorize: user's own attempt or ADMIN
+  const userRole = (session.user as unknown as { role?: string })?.role;
+  if (attempt.userId !== session.user.id && userRole !== "ADMIN") {
+    notFound();
+  }
+
+  const isFreeStudent = attempt.user.enrollments.length === 0;
+
+  // Format sections
+  const sectionsMap = attempt.test.sections.map((s) => ({
+    id: s.id,
+    title: s.title,
+    skill: s.skill,
+  }));
+
+  // Format items with explanations
+  const itemsFormatted = attempt.items.map((it) => {
+    const q = it.question;
+    const answerKey = (q.answerKey as any) || {};
+    const content = (q.content as any) || {};
+
+    return {
+      id: it.id,
+      order: it.order,
+      sectionId: it.sectionId,
+      skill: it.skill,
+      marks: Number(it.marks),
+      awarded: Number(it.awarded || 0),
+      isCorrect: it.isCorrect,
+      snapshot: it.snapshot as any,
+      response: it.response as any,
+      correctOptionId: answerKey.correctOptionId as string | undefined,
+      explanationBn: q.explanationBn,
+      explanationEn: q.explanationEn,
+    };
+  });
+
+  return (
+    <ResultClient
+      locale={locale}
+      attempt={{
+        id: attempt.id,
+        testTitleBn: attempt.test.titleBn,
+        testTitleEn: attempt.test.titleEn,
+        scaledScore: Number(attempt.scaledScore || 0),
+        rawScore: Number(attempt.rawScore || 0),
+        maxScore: Number(attempt.maxScore || 0),
+        passScore: attempt.test.passScore || 200,
+        scaleTo: attempt.test.scaleTo || 250,
+        passed: Boolean(attempt.passed),
+        timeSpentSec: attempt.timeSpentSec || 0,
+        sectionStats: (attempt.sectionStats as any) || {},
+        skillStats: (attempt.skillStats as any) || {},
+      }}
+      sections={sectionsMap}
+      items={itemsFormatted}
+      isFreeStudent={isFreeStudent}
+    />
+  );
+}
