@@ -2,17 +2,21 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Link, usePathname } from "@/i18n/routing";
+import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import { useSession, signOut } from "next-auth/react";
+import { useSession, signOut as nextAuthSignOut } from "next-auth/react";
 import { ThemeToggle } from "./theme-toggle";
 import { LocaleToggle } from "./locale-toggle";
 import { Menu, X, GraduationCap, User, LogOut, ShieldCheck } from "lucide-react";
+import { useFirebaseAuth } from "@/context/firebase-auth-context";
+import { NotificationBell } from "./notifications/notification-bell";
 
 export function Navbar() {
   const t = useTranslations("nav");
   const pathname = usePathname();
+  const router = useRouter();
   const { data: session } = useSession();
+  const { user: firebaseUser, profile, logOut: firebaseLogOut } = useFirebaseAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   const navLinks = [
@@ -25,7 +29,31 @@ export function Navbar() {
     { href: "/contact", label: t("contact") },
   ];
 
-  const userRole = (session?.user as unknown as { role?: string })?.role;
+  // Derive active user info from either Firebase Auth or NextAuth
+  const currentUser = firebaseUser || session?.user;
+  const currentRole =
+    profile?.role ||
+    (session?.user as unknown as { role?: string })?.role ||
+    "STUDENT";
+  const displayName =
+    profile?.name ||
+    firebaseUser?.displayName ||
+    session?.user?.name ||
+    firebaseUser?.email?.split("@")[0] ||
+    "User";
+  const userPhoto =
+    firebaseUser?.photoURL ||
+    (session?.user as unknown as { image?: string })?.image;
+
+  const handleLogout = async () => {
+    try {
+      await firebaseLogOut();
+    } catch {
+      // Continue next-auth logout
+    }
+    await nextAuthSignOut({ callbackUrl: "/" });
+    router.refresh();
+  };
 
   if (pathname.startsWith("/admin")) {
     return null;
@@ -77,13 +105,39 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2.5">
           <LocaleToggle />
           <ThemeToggle />
 
-          {session?.user ? (
-            <div className="flex items-center gap-2 pl-2 border-l border-[var(--border)]">
-              {userRole === "ADMIN" ? (
+          {/* Realtime Notification Center */}
+          {currentUser && <NotificationBell />}
+
+          {currentUser ? (
+            <div className="flex items-center gap-2.5 pl-2 border-l border-[var(--border)]">
+              {/* User Avatar & Name */}
+              <div className="flex items-center gap-2 max-w-[140px]" title={displayName}>
+                {userPhoto ? (
+                  <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-[var(--primary)]/40 shrink-0">
+                    <Image
+                      src={userPhoto}
+                      alt={displayName}
+                      width={32}
+                      height={32}
+                      unoptimized
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-[var(--primary)]/30">
+                    {displayName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="text-xs font-bold text-[var(--foreground)] truncate hidden lg:inline-block">
+                  {displayName}
+                </span>
+              </div>
+
+              {currentRole === "ADMIN" ? (
                 <Link
                   href="/admin"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--secondary)] text-white hover:opacity-95 shadow-sm"
@@ -102,7 +156,7 @@ export function Navbar() {
               )}
 
               <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={handleLogout}
                 className="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--destructive)] rounded-md hover:bg-[var(--surface-muted)] transition-colors"
                 title={t("logout")}
               >
@@ -127,8 +181,9 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile menu button & quick triggers */}
         <div className="flex sm:hidden items-center gap-2">
+          {currentUser && <NotificationBell />}
           <LocaleToggle />
           <ThemeToggle />
           <button
@@ -144,6 +199,33 @@ export function Navbar() {
       {/* Mobile menu dropdown */}
       {mobileMenuOpen && (
         <div className="sm:hidden border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 space-y-3">
+          {currentUser && (
+            <div className="flex items-center gap-3 p-2 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
+              {userPhoto ? (
+                <div className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-[var(--primary)]/40 shrink-0">
+                  <Image
+                    src={userPhoto}
+                    alt={displayName}
+                    width={40}
+                    height={40}
+                    unoptimized
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center font-bold text-sm shrink-0">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-[var(--foreground)] truncate">{displayName}</p>
+                <span className="text-[10px] font-semibold text-[var(--primary)] uppercase tracking-wider">
+                  {currentRole === "ADMIN" ? "Sensei / Admin" : "Student"}
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col space-y-2">
             {navLinks.map((link) => (
               <Link
@@ -162,19 +244,19 @@ export function Navbar() {
           </div>
 
           <div className="pt-3 border-t border-[var(--border)] flex flex-col gap-2">
-            {session?.user ? (
+            {currentUser ? (
               <>
                 <Link
-                  href={userRole === "ADMIN" ? "/admin" : "/portal"}
+                  href={currentRole === "ADMIN" ? "/admin" : "/portal"}
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full text-center px-4 py-2 text-sm font-medium rounded-md bg-[var(--primary)] text-white"
                 >
-                  {userRole === "ADMIN" ? t("admin") : t("portal")}
+                  {currentRole === "ADMIN" ? t("admin") : t("portal")}
                 </Link>
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    signOut({ callbackUrl: "/" });
+                    handleLogout();
                   }}
                   className="w-full text-center px-4 py-2 text-sm font-medium rounded-md text-[var(--destructive)] border border-[var(--border)]"
                 >
