@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Link, usePathname } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useSession, signOut } from "next-auth/react";
@@ -26,17 +27,32 @@ export function Navbar() {
 
   const userRole = (session?.user as unknown as { role?: string })?.role;
 
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-lg">
-          <div className="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center text-white shadow-sm ring-2 ring-[var(--primary-tint)]">
-            <span className="text-sm font-black">ハ</span>
+        <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-lg group">
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden shadow-sm ring-2 ring-[var(--primary)]/30 group-hover:ring-[var(--primary)] transition-all shrink-0">
+            <Image
+              src="/images/hasib-khan-logo.png"
+              alt="Hasib Khan Academy"
+              width={40}
+              height={40}
+              className="w-full h-full object-cover"
+              priority
+            />
           </div>
           <div className="flex flex-col">
-            <span className="leading-tight text-[var(--foreground)] font-bold">Hasib Khan</span>
-            <span className="text-[10px] uppercase tracking-wider text-[var(--primary)] font-semibold">Academy • জাপানি একাডেমি</span>
+            <span className="leading-tight text-[var(--foreground)] font-bold text-sm sm:text-base group-hover:text-[var(--primary)] transition-colors">
+              Hasib Khan Academy
+            </span>
+            <span className="text-[10px] uppercase tracking-wider text-[var(--primary)] font-semibold">
+              ハシブ カーン先生 • জাপানি একাডেমি
+            </span>
           </div>
         </Link>
 

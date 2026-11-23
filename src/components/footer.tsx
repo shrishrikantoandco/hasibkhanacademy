@@ -1,10 +1,18 @@
+"use client";
+
+import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
+import { Link, usePathname } from "@/i18n/routing";
 import { MessageCircle, Phone, Mail, MapPin } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
   const t = useTranslations("common");
   const navT = useTranslations("nav");
+
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
 
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] mt-auto">
@@ -13,8 +21,14 @@ export function Footer() {
           {/* Col 1: Brand */}
           <div className="space-y-4 md:col-span-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center text-white">
-                <span className="text-sm font-black">ハ</span>
+              <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-[var(--primary)]/30 shrink-0">
+                <Image
+                  src="/images/hasib-khan-logo.png"
+                  alt="Hasib Khan Academy"
+                  width={32}
+                  height={32}
+                  className="w-full h-full object-cover"
+                />
               </div>
               <span className="text-lg font-bold">Hasib Khan Academy</span>
             </div>

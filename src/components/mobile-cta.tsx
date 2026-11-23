@@ -1,11 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
+import { Link, usePathname } from "@/i18n/routing";
 import { MessageCircle, GraduationCap } from "lucide-react";
 
 export function MobileCta() {
   const t = useTranslations("common");
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/admin") || pathname.includes("/runner")) {
+    return null;
+  }
 
   return (
     <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 p-2.5 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] shadow-lg flex items-center gap-2">
