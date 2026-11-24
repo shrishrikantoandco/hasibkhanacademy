@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { User, Phone, Mail, ShieldCheck, ShieldAlert } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { UserAvatar } from "@/components/user-avatar";
 
 export default async function ProfilePage({
   params,
@@ -33,9 +34,12 @@ export default async function ProfilePage({
 
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)] text-xl font-bold">
-            {user.name.charAt(0)}
-          </div>
+          <UserAvatar
+            src={user.image}
+            name={user.name}
+            size={56}
+            className="ring-2 ring-[var(--primary)]/30"
+          />
           <div>
             <h2 className="text-lg font-bold text-[var(--foreground)]">{user.name}</h2>
             <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--muted-foreground)]">

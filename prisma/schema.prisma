@@ -80,6 +80,7 @@ model User {
   passwordHash      String
   role              Role         @default(STUDENT)
   locale            String       @default("bn")
+  image             String?      @db.Text
   emailVerifiedAt   DateTime?
   verificationToken String?
   resetToken        String?

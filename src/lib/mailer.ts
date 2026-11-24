@@ -202,3 +202,60 @@ export async function sendWelcomeEmail({
   }
 }
 
+/**
+ * Send account onboarding email to Google or newly created student accounts
+ */
+export async function sendStudentOnboardingEmail({
+  to,
+  name,
+}: {
+  to: string;
+  name: string;
+}) {
+  const portalUrl = `${appUrl}/portal`;
+
+  const contentHtml = `
+    <p style="margin-top: 0; font-size: 16px;">স্বাগতম <strong>${name}</strong>!</p>
+    <p>হাসিব খান একাডেমিতে আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে। জাপানি ভাষা শিক্ষা ও JLPT প্রস্তুতির যাত্রায় আপনাকে স্বাগতম।</p>
+    
+    <div style="background-color: #FAF7F2; border: 1px solid #E4DED3; border-left: 4px solid #BC002D; border-radius: 8px; padding: 18px; margin: 24px 0;">
+      <h3 style="margin: 0 0 10px 0; color: #BC002D; font-size: 16px; font-weight: 700;">আপনার শিক্ষার্থী প্রোফাইল সক্রিয়:</h3>
+      <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #1C1B1A; line-height: 1.8;">
+        <li>আপনার নিবন্ধিত ইমেইল: <strong>${to}</strong></li>
+        <li>বিনামূল্যে ফ্রি JLPT মক টেস্ট প্র্যাকটিস করুন।</li>
+        <li>কোর্সে ভর্তি হয়ে সরাসরি হাসিব খান স্যারের লাইভ ক্লাস এবং ম্যাটেরিয়ালস পান।</li>
+        <li>রিয়েল-টাইম নোটিফিকেশন ও রেজাল্ট হিস্ট্রি পর্যবেক্ষণ করুন।</li>
+      </ul>
+    </div>
+
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${portalUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; font-family: 'Noto Serif Bengali', 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(188, 0, 45, 0.25);">
+        স্টুডেন্ট পোর্টালে যান
+      </a>
+    </div>
+
+    <p style="font-size: 13px; color: #6B665E; margin-bottom: 0;">
+      কোনো সহযোগিতার প্রয়োজন হলে নির্দ্বিধায় আমাদের ওয়েবসাইটের মাধ্যমে যোগাযোগ করতে পারেন।
+    </p>
+  `;
+
+  const html = buildEmailTemplate({
+    headerTitle: "হাসিব খান একাডেমিতে স্বাগতম",
+    contentHtml,
+  });
+
+  try {
+    const info = await mailer.sendMail({
+      from,
+      to,
+      subject: "হাসিব খান একাডেমিতে স্বাগতম! 🇯🇵",
+      html,
+    });
+    return { success: true, messageId: info.messageId };
+  } catch (err: unknown) {
+    const error = err as Error;
+    console.error("[Mailer Error] sendStudentOnboardingEmail:", error);
+    return { success: false, error: error.message };
+  }
+}
+

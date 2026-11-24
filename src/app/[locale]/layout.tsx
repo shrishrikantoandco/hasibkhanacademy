@@ -7,6 +7,7 @@ import { SessionProvider } from "@/components/session-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { MobileCta } from "@/components/mobile-cta";
+import { JapaneseSiteBackground } from "@/components/japanese-site-background";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 
@@ -50,8 +51,9 @@ export default async function LocaleLayout({
         <SessionProvider>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
             <NextIntlClientProvider locale={locale} messages={messages}>
+              <JapaneseSiteBackground />
               <Navbar />
-              <main className="flex-1">{children}</main>
+              <main className="flex-1 relative z-10">{children}</main>
               <Footer />
               <MobileCta />
             </NextIntlClientProvider>

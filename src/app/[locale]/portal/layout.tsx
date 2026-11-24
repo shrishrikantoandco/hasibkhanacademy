@@ -22,7 +22,8 @@ export default async function PortalLayout({
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect(`/${locale}/login?callbackUrl=/${locale}/portal`);
+    const loginUrl = locale === "bn" ? "/login?callbackUrl=/portal" : `/${locale}/login?callbackUrl=/${locale}/portal`;
+    redirect(loginUrl);
   }
 
   const isBn = locale === "bn";

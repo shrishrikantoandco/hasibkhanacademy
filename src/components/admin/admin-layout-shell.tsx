@@ -24,7 +24,10 @@ import {
   ShieldCheck,
   PlusCircle,
   Sparkles,
+  Megaphone,
 } from "lucide-react";
+
+import { UserAvatar } from "@/components/user-avatar";
 
 interface AdminLayoutShellProps {
   children: React.ReactNode;
@@ -33,6 +36,7 @@ interface AdminLayoutShellProps {
     name: string;
     email?: string | null;
     role: string;
+    image?: string | null;
   };
   metrics: {
     totalStudents: number;
@@ -100,6 +104,11 @@ export function AdminLayoutShell({
       title: isBn ? "মার্কেটিং ও সাইট" : "Growth & Content",
       items: [
         {
+          href: "/admin/notifications",
+          label: isBn ? "বিজ্ঞপ্তি ও অফার ব্রডকাস্ট" : "Notification Broadcast",
+          icon: Megaphone,
+        },
+        {
           href: "/admin/leads",
           label: isBn ? "লিডস সিআরএম" : "Leads CRM",
           icon: Users,
@@ -117,6 +126,7 @@ export function AdminLayoutShell({
 
   const currentPageTitle = (() => {
     if (pathname === "/admin") return isBn ? "অ্যাডমিন ওভারভিউ" : "Admin Dashboard";
+    if (pathname.includes("/admin/notifications")) return isBn ? "বিজ্ঞপ্তি ও অফার ব্রডকাস্ট" : "Notification & Offer Broadcaster";
     if (pathname.includes("/admin/students")) return isBn ? "শিক্ষার্থী তালিকা ও অ্যাক্সেস কন্ট্রোল" : "Students & Course Access";
     if (pathname.includes("/admin/enrollments")) return isBn ? "ভর্তি ও পেমেন্ট ভেরিফিকেশন" : "Enrollment & Payment Verification";
     if (pathname.includes("/admin/courses")) return isBn ? "কোর্স ও ব্যাচ ব্যবস্থাপনা" : "Courses & Batches";
@@ -257,9 +267,12 @@ export function AdminLayoutShell({
       <div className="p-3 border-t border-[var(--border)] bg-[var(--surface-muted)]/50">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-              {adminUser.name.charAt(0)}
-            </div>
+            <UserAvatar
+              src={adminUser.image}
+              name={adminUser.name}
+              size={32}
+              className="ring-1 ring-[var(--primary)]/30"
+            />
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold text-[var(--foreground)] truncate">
                 {adminUser.name}

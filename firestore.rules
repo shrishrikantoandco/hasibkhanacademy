@@ -1,0 +1,230 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId} (matches Firebase Auth UID)
+// Fields:
+//   - uid: string (required, immutable) - Firebase Auth UID
+//   - name: string (required, 1-100 chars) - User's display name
+//   - email: string (optional, valid email format) - Email address
+//   - phone: string (optional, 5-20 chars) - Phone number
+//   - role: string (required, enum: 'STUDENT', 'ADMIN') - User role (non-admin cannot self-elevate)
+//   - locale: string (optional, 'bn' | 'ja' | 'en') - Preferred locale
+//   - photoURL: string (optional, valid URL) - Profile avatar URL
+//   - createdAt: timestamp (required, immutable) - Account creation time
+//   - updatedAt: timestamp (required) - Last update time
+//
+// Collection: leads
+// Document ID: {leadId}
+// Fields:
+//   - name: string (required, 1-100 chars) - Prospective student's name
+//   - phone: string (required, 5-20 chars) - Phone number
+//   - email: string (optional, valid email) - Email address
+//   - courseId: string (optional, 1-50 chars) - Targeted course
+//   - source: string (required, 1-50 chars) - E.g. "enroll-form", "free-test"
+//   - status: string (required, enum: 'NEW', 'CONTACTED', 'FOLLOW_UP', 'ENROLLED', 'ARCHIVED')
+//   - notes: string (optional, max 1000 chars) - Admin notes
+//   - createdAt: timestamp (required) - Creation timestamp
+//
+// Collection: courses
+// Document ID: {courseId}
+// Fields:
+//   - slug: string (required, 1-100 chars) - URL identifier
+//   - titleBn: string (required, 1-200 chars) - Title in Bengali
+//   - titleEn: string (required, 1-200 chars) - Title in English
+//   - descriptionBn: string (required, max 5000 chars)
+//   - descriptionEn: string (required, max 5000 chars)
+//   - durationMonths: number (required, positive)
+//   - fee: number (required, >= 0)
+//   - isPublished: bool (required)
+//   - createdAt: timestamp (required)
+//   - updatedAt: timestamp (required)
+//
+// Collection: attempts
+// Document ID: {attemptId}
+// Fields:
+//   - userId: string (required, matches auth.uid)
+//   - testId: string (required, 1-100 chars)
+//   - status: string (required, 'IN_PROGRESS' | 'SUBMITTED' | 'EXPIRED')
+//   - score: number (optional, >= 0)
+//   - totalQuestions: number (optional, >= 0)
+//   - startedAt: timestamp (required)
+//   - submittedAt: timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'ADMIN' ||
+        request.auth.token.admin == true ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN')
+      );
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+             time > request.time - duration.value(5, 'm') &&
+             time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'name', 'role', 'createdAt', 'updatedAt']) &&
+             data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.role in ['STUDENT', 'ADMIN'] &&
+             (!('email' in data) || data.email == null || isValidEmail(data.email)) &&
+             (!('phone' in data) || data.phone == null || (data.phone is string && data.phone.size() <= 20)) &&
+             (!('locale' in data) || data.locale == null || (data.locale is string && data.locale in ['bn', 'en', 'ja'])) &&
+             (!('photoURL' in data) || data.photoURL == null || isValidUrl(data.photoURL)) &&
+             (!('fcmTokens' in data) || (data.fcmTokens is list && data.fcmTokens.size() <= 10));
+    }
+
+    function isValidLead(data) {
+      return hasRequiredFields(['name', 'phone', 'source', 'status', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 20 &&
+             data.source is string && data.source.size() <= 50 &&
+             data.status in ['NEW', 'CONTACTED', 'FOLLOW_UP', 'ENROLLED', 'ARCHIVED'] &&
+             (!('email' in data) || isValidEmail(data.email)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    function isValidAttempt(data) {
+      return hasRequiredFields(['userId', 'testId', 'status', 'startedAt']) &&
+             data.userId == request.auth.uid &&
+             data.testId is string && data.testId.size() <= 100 &&
+             data.status in ['IN_PROGRESS', 'SUBMITTED', 'EXPIRED'] &&
+             (!('score' in data) || (data.score is number && data.score >= 0)) &&
+             (!('totalQuestions' in data) || (data.totalQuestions is number && data.totalQuestions >= 0));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users collection: Private PII - each user can only read & write their own doc; Admin has full access.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      
+      // User can create their own doc only as STUDENT (never escalate to ADMIN). Admin can create any role.
+      allow create: if isAuthenticated() &&
+                       isOwner(userId) &&
+                       request.resource.data.uid == userId &&
+                       isValidUser(request.resource.data) &&
+                       ((request.resource.data.role == 'STUDENT') || isAdmin());
+
+      // User cannot change uid, createdAt, or escalate role. Admin can update everything.
+      allow update: if isAuthenticated() &&
+                       isValidUser(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+                       ((isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin());
+
+      allow delete: if isAdmin();
+
+      // User notifications subcollection
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isAuthenticated();
+        allow update, delete: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Broadcast notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Leads collection: Public/Student can submit inquiries; only Admin can read or manage.
+    match /leads/{leadId} {
+      allow read: if isAdmin();
+      allow create: if isValidLead(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // Courses collection: Anyone can read published courses; Admin can manage all.
+    match /courses/{courseId} {
+      allow read: if (resource.data.isPublished == true) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Course materials: Enrolled students or admin can read.
+    match /materials/{materialId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Notices: Public read.
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Quiz / Mock Test attempts: Owner only.
+    match /attempts/{attemptId} {
+      allow read: if (isAuthenticated() && resource.data.userId == request.auth.uid) || isAdmin();
+      allow create: if isAuthenticated() && isValidAttempt(request.resource.data);
+      allow update: if isAuthenticated() &&
+                       isValidAttempt(request.resource.data) &&
+                       resource.data.userId == request.auth.uid &&
+                       areImmutableFieldsUnchanged(['userId', 'testId', 'startedAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

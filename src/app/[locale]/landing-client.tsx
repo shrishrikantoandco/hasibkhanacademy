@@ -4,6 +4,7 @@ import * as React from "react";
 import { Link } from "@/i18n/routing";
 import { CourseCard, CourseCardData } from "@/components/course-card";
 import { EnrollModal } from "@/components/enroll-modal";
+import { BannerSlider } from "@/components/banner-slider";
 import {
   Sparkles,
   ArrowRight,
@@ -16,6 +17,9 @@ import {
   HelpCircle,
   ChevronDown,
   Megaphone,
+  Star,
+  Users,
+  GraduationCap,
 } from "lucide-react";
 
 interface LandingClientProps {
@@ -74,7 +78,7 @@ export function LandingClient({
   return (
     <div className="space-y-16 sm:space-y-24 pb-12">
       {/* Pinned Notice Banner */}
-      {pinnedNotice && (
+      {/* {pinnedNotice && (
         <div className="bg-[var(--primary-tint)] border-b border-[var(--primary)]/20 py-2.5 px-4">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm">
             <div className="flex items-center gap-2 text-[var(--primary)] font-semibold truncate">
@@ -90,54 +94,167 @@ export function LandingClient({
             </Link>
           </div>
         </div>
-      )}
+      )} */}
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-10 sm:pt-16 pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)] shadow-sm mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isBn ? "নতুন ব্যাচে ভর্তি চলছে • সীমিত আসন" : "New Batch Enrollment Open • Limited Seats"}</span>
-          </div>
+      {/* Redesigned Two-Column Hero Banner Section */}
+      <section className="relative overflow-hidden pt-6 sm:pt-12 pb-8 sm:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+            
+            {/* Left Column: Institution Details & CTAs (7 Cols on LG) */}
+            <div className="lg:col-span-7 space-y-6 text-left">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)] shadow-sm">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>
+                  {isBn
+                    ? "হাসিব খান একাডেমি • জাপানি ভাষা ও JFT-Basic স্পেশালিস্ট"
+                    : "Hasib Khan Academy • Japanese Language & JFT Specialist"}
+                </span>
+              </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[var(--foreground)] tracking-tight max-w-4xl mx-auto leading-[1.25]">
-            {heroData.headline || (isBn
-              ? "জাপানি ভাষা শিখুন ও JFT-Basic পরীক্ষায় সেরা প্রস্তুতি নিন"
-              : "Master Japanese & Ace Your JFT-Basic Exam")}
-          </h1>
+              {/* Main Headline */}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-5xl font-black text-[var(--foreground)] tracking-tight leading-[1.2]">
+                {heroData.headline || (isBn
+                  ? "জাপানি ভাষা শিখুন ও JFT-Basic পরীক্ষায় নিশ্চিত সাফল্য অর্জন করুন"
+                  : "Master Japanese & Ace Your JFT-Basic Exam")}
+              </h1>
 
-          <p className="mt-6 text-base sm:text-lg text-[var(--muted-foreground)] max-w-2xl mx-auto leading-relaxed">
-            {heroData.subline || (isBn
-              ? "হাসিব খান সেন্সেই-এর তত্ত্বাবধানে N5 থেকে JFT-Basic পর্যন্ত সহজ ও ফলপ্রসূ অনলাইন ক্লাস। আসল পরীক্ষার আদলে তৈরি ডায়নামিক মক টেস্টের সাথে প্রস্তুতি নিশ্চিত করুন।"
-              : "Personalized online classes from N5 to JFT-Basic mentored by Hasib Khan Sensei. Realistic dynamic mock tests with section-by-section analytics.")}
-          </p>
+              {/* Subtitle / Institution Intro */}
+              <p className="text-base sm:text-lg text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
+                {heroData.subline || (isBn
+                  ? "হাসিব খান সেন্সেই-এর ব্যক্তিগত নির্দেশনায় N5 থেকে JFT-Basic পর্যন্ত সহজ ও ফলপ্রসূ লাইভ অনলাইন ক্লাস। আসল প্রমেট্রিক পরীক্ষার আদলে তৈরি ডায়নামিক CBT মক টেস্টের সাথে শতভাগ প্রস্তুতি নিশ্চিত করুন।"
+                  : "Personalized online live classes from N5 to JFT-Basic mentored by Hasib Khan Sensei. Practice on authentic Prometric-style CBT mock tests with instant section analytics.")}
+              </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={() => handleEnrollClick()}
-              className="px-6 py-3.5 rounded-lg bg-[var(--primary)] text-white font-bold text-sm shadow-md hover:opacity-95 transition-all flex items-center gap-2"
-            >
-              <span>{isBn ? "কোর্সে ভর্তি হন" : "Enroll in a Course"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              {/* Institution Key Highlights Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pb-1">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
+                  <div className="p-1 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] mt-0.5 shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                      {isBn ? "লাইভ গুগল মিট ক্লাস" : "Live Google Meet Classes"}
+                    </h2>
+                    <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                      {isBn ? "ইন্টারেক্টিভ পাঠ ও প্রশ্নোত্তরের সুযোগ" : "Interactive sessions & instant doubt solving"}
+                    </p>
+                  </div>
+                </div>
 
-            <Link
-              href="/free-mock-test"
-              className="px-6 py-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] font-bold text-sm hover:border-[var(--primary)] shadow-sm transition-all flex items-center gap-2"
-            >
-              <span>{isBn ? "ফ্রি মক টেস্ট দিন" : "Take Free Mock Test"}</span>
-              <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
-            </Link>
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
+                  <div className="p-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                      {isBn ? "প্রোমেট্রিক CBT মক টেস্ট" : "Prometric CBT Mock System"}
+                    </h2>
+                    <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                      {isBn ? "আসল পরীক্ষার হুবহু স্ক্রিন ও টাইমার" : "Real exam interface & score breakdowns"}
+                    </p>
+                  </div>
+                </div>
 
-            <a
-              href="https://wa.me/8801764874338?text=Hello%20Sensei,%20I%20want%20to%20know%20about%20your%20courses"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-3.5 rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-bold text-sm border border-emerald-600/20 hover:bg-emerald-600/20 transition-all flex items-center gap-2"
-            >
-              <MessageCircle className="w-4 h-4 text-emerald-600" />
-              <span>WhatsApp</span>
-            </a>
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
+                  <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                      {isBn ? "ক্লাস রেকর্ডিং ও পিডিএফ" : "Class Recordings & PDFs"}
+                    </h2>
+                    <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                      {isBn ? "সব ক্লাসের ভিডিও ও এক্সক্লুসিভ নোটস" : "Full library of lessons & study materials"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
+                  <div className="p-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                      {isBn ? "সেন্সেই-এর সরাসরি গাইডেন্স" : "Direct Sensei Mentorship"}
+                    </h2>
+                    <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                      {isBn ? "ব্যক্তিগত পরামর্শ ও নিয়মিত মনিটরিং" : "Personalized feedback & exam tactics"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleEnrollClick()}
+                  className="px-6 py-3.5 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow-md hover:opacity-95 hover:shadow-lg transition-all flex items-center gap-2 group"
+                >
+                  <span>{isBn ? "কোর্সে ভর্তি হন" : "Enroll in a Course"}</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+
+                <Link
+                  href="/free-mock-test"
+                  className="px-5 py-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] font-bold text-sm hover:border-[var(--primary)] shadow-xs transition-all flex items-center gap-2"
+                >
+                  <span>{isBn ? "ফ্রি মক টেস্ট দিন" : "Take Free Mock Test"}</span>
+                  <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
+                </Link>
+
+                <a
+                  href="https://wa.me/8801764874338?text=Hello%20Sensei,%20I%20want%20to%20know%20about%20your%20courses"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-3.5 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-bold text-sm border border-emerald-600/20 hover:bg-emerald-600/20 transition-all flex items-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+
+              {/* Trust Metric Badges */}
+              <div className="pt-2 flex flex-wrap items-center gap-6 border-t border-[var(--border)]/60 text-xs text-[var(--muted-foreground)]">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center font-bold">
+                    <Users className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-[var(--foreground)] text-sm">500+</span>
+                    <span className="ml-1">{isBn ? "সফল শিক্ষার্থী" : "Students"}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+                    <GraduationCap className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-[var(--foreground)] text-sm">95%+</span>
+                    <span className="ml-1">{isBn ? "JFT পাস রেট" : "JFT Pass Rate"}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+                    <Star className="w-3.5 h-3.5 fill-current" />
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-[var(--foreground)] text-sm">4.9/5</span>
+                    <span className="ml-1">{isBn ? "স্টুডেন্ট রেটিং" : "Student Rating"}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Interactive Banner Slider with Video Overlay (5 Cols on LG) */}
+            <div className="lg:col-span-5 w-full max-w-lg lg:max-w-none mx-auto">
+              <BannerSlider locale={locale} />
+            </div>
+
           </div>
         </div>
       </section>

@@ -7,9 +7,10 @@ import { useTranslations } from "next-intl";
 import { useSession, signOut as nextAuthSignOut } from "next-auth/react";
 import { ThemeToggle } from "./theme-toggle";
 import { LocaleToggle } from "./locale-toggle";
-import { Menu, X, GraduationCap, User, LogOut, ShieldCheck } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useFirebaseAuth } from "@/context/firebase-auth-context";
-import { NotificationBell } from "./notifications/notification-bell";
+import { UserNavDropdown } from "./user-nav-dropdown";
+import { UserAvatar } from "./user-avatar";
 
 export function Navbar() {
   const t = useTranslations("nav");
@@ -18,6 +19,16 @@ export function Navbar() {
   const { data: session } = useSession();
   const { user: firebaseUser, profile, logOut: firebaseLogOut } = useFirebaseAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 15);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const navLinks = [
     { href: "/", label: t("home") },
@@ -31,10 +42,6 @@ export function Navbar() {
 
   // Derive active user info from either Firebase Auth or NextAuth
   const currentUser = firebaseUser || session?.user;
-  const currentRole =
-    profile?.role ||
-    (session?.user as unknown as { role?: string })?.role ||
-    "STUDENT";
   const displayName =
     profile?.name ||
     firebaseUser?.displayName ||
@@ -43,6 +50,7 @@ export function Navbar() {
     "User";
   const userPhoto =
     firebaseUser?.photoURL ||
+    profile?.photoURL ||
     (session?.user as unknown as { image?: string })?.image;
 
   const handleLogout = async () => {
@@ -60,7 +68,13 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        scrolled || mobileMenuOpen
+          ? "border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md shadow-xs"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-lg group">
@@ -79,7 +93,7 @@ export function Navbar() {
               Hasib Khan Academy
             </span>
             <span className="text-[10px] uppercase tracking-wider text-[var(--primary)] font-semibold">
-              ハシブ カーン先生 • জাপানি একাডেমি
+              ハシブ カーン先生
             </span>
           </div>
         </Link>
@@ -109,59 +123,15 @@ export function Navbar() {
           <LocaleToggle />
           <ThemeToggle />
 
-          {/* Realtime Notification Center */}
-          {currentUser && <NotificationBell />}
-
           {currentUser ? (
-            <div className="flex items-center gap-2.5 pl-2 border-l border-[var(--border)]">
-              {/* User Avatar & Name */}
-              <div className="flex items-center gap-2 max-w-[140px]" title={displayName}>
-                {userPhoto ? (
-                  <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-[var(--primary)]/40 shrink-0">
-                    <Image
-                      src={userPhoto}
-                      alt={displayName}
-                      width={32}
-                      height={32}
-                      unoptimized
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-[var(--primary)]/30">
-                    {displayName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <span className="text-xs font-bold text-[var(--foreground)] truncate hidden lg:inline-block">
-                  {displayName}
-                </span>
-              </div>
-
-              {currentRole === "ADMIN" ? (
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--secondary)] text-white hover:opacity-95 shadow-sm"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{t("admin")}</span>
-                </Link>
-              ) : (
-                <Link
-                  href="/portal"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-white hover:opacity-95 shadow-sm"
-                >
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  <span>{t("portal")}</span>
-                </Link>
-              )}
-
-              <button
-                onClick={handleLogout}
-                className="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--destructive)] rounded-md hover:bg-[var(--surface-muted)] transition-colors"
-                title={t("logout")}
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+            <div className="pl-2 border-l border-[var(--border)]">
+              <UserNavDropdown
+                displayName={displayName}
+                email={currentUser.email}
+                userPhoto={userPhoto}
+                userId={firebaseUser?.uid}
+                onLogout={handleLogout}
+              />
             </div>
           ) : (
             <div className="flex items-center gap-2 pl-2 border-l border-[var(--border)]">
@@ -183,9 +153,17 @@ export function Navbar() {
 
         {/* Mobile menu button & quick triggers */}
         <div className="flex sm:hidden items-center gap-2">
-          {currentUser && <NotificationBell />}
           <LocaleToggle />
           <ThemeToggle />
+          {currentUser && (
+            <UserNavDropdown
+              displayName={displayName}
+              email={currentUser.email}
+              userPhoto={userPhoto}
+              userId={firebaseUser?.uid}
+              onLogout={handleLogout}
+            />
+          )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 rounded-md text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
@@ -200,27 +178,17 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="sm:hidden border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 space-y-3">
           {currentUser && (
-            <div className="flex items-center gap-3 p-2 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
-              {userPhoto ? (
-                <div className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-[var(--primary)]/40 shrink-0">
-                  <Image
-                    src={userPhoto}
-                    alt={displayName}
-                    width={40}
-                    height={40}
-                    unoptimized
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center font-bold text-sm shrink-0">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-              )}
+            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)]">
+              <UserAvatar
+                src={userPhoto}
+                name={displayName}
+                size={40}
+                className="ring-2 ring-[var(--primary)]/40"
+              />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-[var(--foreground)] truncate">{displayName}</p>
                 <span className="text-[10px] font-semibold text-[var(--primary)] uppercase tracking-wider">
-                  {currentRole === "ADMIN" ? "Sensei / Admin" : "Student"}
+                  Student
                 </span>
               </div>
             </div>
@@ -247,11 +215,11 @@ export function Navbar() {
             {currentUser ? (
               <>
                 <Link
-                  href={currentRole === "ADMIN" ? "/admin" : "/portal"}
+                  href="/portal"
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full text-center px-4 py-2 text-sm font-medium rounded-md bg-[var(--primary)] text-white"
                 >
-                  {currentRole === "ADMIN" ? t("admin") : t("portal")}
+                  {t("portal")}
                 </Link>
                 <button
                   onClick={() => {

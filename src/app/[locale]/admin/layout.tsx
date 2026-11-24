@@ -32,6 +32,7 @@ export default async function AdminLayout({
         name: session.user.name || "Hasib Khan Sensei",
         email: session.user.email || "hka@growwithowl.com",
         role: userRole || "ADMIN",
+        image: session.user.image,
       }}
       metrics={{
         totalStudents,

@@ -4,8 +4,10 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   providers: [
     Credentials({
+      id: "credentials",
       name: "Phone or Email",
       credentials: {
         identifier: { label: "Phone or Email", type: "text" },
@@ -42,6 +44,72 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           phone: user.phone,
           role: user.role,
           locale: user.locale,
+          image: user.image,
+        };
+      },
+    }),
+    Credentials({
+      id: "firebase-auth",
+      name: "Firebase Auth",
+      credentials: {
+        uid: { label: "UID", type: "text" },
+        email: { label: "Email", type: "text" },
+        name: { label: "Name", type: "text" },
+        image: { label: "Image", type: "text" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.uid) return null;
+        const uid = credentials.uid as string;
+        const email = (credentials.email as string)?.trim().toLowerCase() || null;
+        const name = (credentials.name as string)?.trim() || "Student";
+        const image = (credentials.image as string)?.trim() || null;
+
+        // Find existing user in Prisma by email or ID
+        let user = null;
+        if (email) {
+          user = await prisma.user.findFirst({
+            where: { email: { equals: email, mode: "insensitive" } },
+          });
+        }
+        if (!user) {
+          user = await prisma.user.findUnique({
+            where: { id: uid },
+          }).catch(() => null);
+        }
+
+        // If user exists, ensure avatar image is updated if Google provides one
+        if (user) {
+          if (image && user.image !== image) {
+            user = await prisma.user.update({
+              where: { id: user.id },
+              data: { image },
+            });
+          }
+        } else {
+          // If user does not exist in Prisma, provision their student record
+          const randomHash = await bcrypt.hash(uid + "hka_firebase_secure", 10);
+          user = await prisma.user.create({
+            data: {
+              id: uid,
+              name,
+              email,
+              image,
+              passwordHash: randomHash,
+              role: "STUDENT",
+              locale: "bn",
+              emailVerifiedAt: new Date(),
+            },
+          });
+        }
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone,
+          role: user.role,
+          locale: user.locale,
+          image: user.image || image,
         };
       },
     }),
@@ -53,12 +121,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/login",
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
         token.role = (user as unknown as { role: string }).role;
         token.phone = (user as unknown as { phone?: string }).phone;
         token.locale = (user as unknown as { locale?: string }).locale;
+        token.picture = (user as unknown as { image?: string })?.image;
+      }
+      if (trigger === "update" && session?.user?.image) {
+        token.picture = session.user.image;
       }
       return token;
     },
@@ -68,9 +140,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         (session.user as unknown as { role: string }).role = token.role as string;
         (session.user as unknown as { phone?: string }).phone = token.phone as string | undefined;
         (session.user as unknown as { locale?: string }).locale = token.locale as string | undefined;
+        if (token.picture) {
+          session.user.image = token.picture as string;
+        }
       }
       return session;
     },
   },
-  secret: process.env.NEXTAUTH_SECRET || "hasib-khan-academy-secret",
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "hasib-khan-academy-secret",
 });

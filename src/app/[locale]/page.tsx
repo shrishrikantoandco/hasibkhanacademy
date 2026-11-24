@@ -9,34 +9,47 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
 
-  // Fetch courses
-  const courses = await prisma.course.findMany({
-    where: { isPublished: true },
-    orderBy: { order: "asc" },
-  });
+  let courses: any[] = [];
+  let heroContent: any = null;
+  let teacherContent: any = null;
+  let faqContent: any = null;
+  let demoTest: any = null;
+  let notice: any = null;
 
-  // Fetch SiteContent
-  const heroContent = await prisma.siteContent.findUnique({ where: { key: "hero" } });
-  const teacherContent = await prisma.siteContent.findUnique({ where: { key: "teacher" } });
-  const faqContent = await prisma.siteContent.findUnique({ where: { key: "faq" } });
-
-  // Fetch free demo test
-  const demoTest = await prisma.test.findFirst({
-    where: { isFree: true, status: "PUBLISHED" },
-    include: {
-      sections: {
+  try {
+    const results = await Promise.all([
+      prisma.course.findMany({
+        where: { isPublished: true },
+        orderBy: { order: "asc" },
+      }),
+      prisma.siteContent.findUnique({ where: { key: "hero" } }),
+      prisma.siteContent.findUnique({ where: { key: "teacher" } }),
+      prisma.siteContent.findUnique({ where: { key: "faq" } }),
+      prisma.test.findFirst({
+        where: { isFree: true, status: "PUBLISHED" },
         include: {
-          questions: true,
+          sections: {
+            include: {
+              questions: true,
+            },
+          },
         },
-      },
-    },
-  });
+      }),
+      prisma.notice.findFirst({
+        where: { isPinned: true },
+        orderBy: { publishedAt: "desc" },
+      }),
+    ]);
 
-  // Fetch pinned notice
-  const notice = await prisma.notice.findFirst({
-    where: { isPinned: true },
-    orderBy: { publishedAt: "desc" },
-  });
+    courses = results[0];
+    heroContent = results[1];
+    teacherContent = results[2];
+    faqContent = results[3];
+    demoTest = results[4];
+    notice = results[5];
+  } catch (error) {
+    console.error("Database connection error in HomePage, loading fallback state:", error);
+  }
 
   // Format courses for client
   const formattedCourses = courses.map((c) => ({
@@ -71,10 +84,10 @@ export default async function HomePage({
               titleBn: demoTest.titleBn,
               titleEn: demoTest.titleEn,
               durationMin: demoTest.durationMin,
-              questionCount: demoTest.sections.reduce(
-                (acc, s) => acc + s.questions.length,
+              questionCount: demoTest.sections?.reduce(
+                (acc: number, s: any) => acc + (s.questions?.length || 0),
                 0
-              ),
+              ) || 0,
             }
           : null
       }
