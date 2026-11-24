@@ -2,7 +2,11 @@
 
 import React, { useEffect, useRef } from "react";
 
-export function JapanParallaxBg() {
+interface JapanParallaxBgProps {
+  className?: string;
+}
+
+export function JapanParallaxBg({ className = "" }: JapanParallaxBgProps) {
   // Target coordinates (-1 to +1 normalized from viewport center)
   const targetX = useRef(0);
   const targetY = useRef(0);
@@ -25,6 +29,10 @@ export function JapanParallaxBg() {
   const mtFujiRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Check user preference for reduced motion
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
     const handleMouseMove = (e: MouseEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
@@ -137,7 +145,7 @@ export function JapanParallaxBg() {
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none select-none overflow-hidden z-0"
+      className={`absolute inset-0 pointer-events-none select-none overflow-hidden z-0 ${className}`}
       aria-hidden="true"
     >
       {/* =========================================================================
@@ -146,15 +154,16 @@ export function JapanParallaxBg() {
       <div className="absolute inset-0 bg-[var(--background)] transition-colors duration-700" />
 
       {/* =========================================================================
-          1. PARCHMENT / PAPER TEXTURE: Light warm cream vs Dark deep charcoal
+          1. AUTHENTIC JAPANESE WASHI PAPER TEXTURE
+          Natural mulberry fiber texture: multiply in Light, soft overlay in Dark
           ========================================================================= */}
       <div
-        className="absolute inset-0 opacity-45 dark:opacity-15 mix-blend-multiply dark:mix-blend-overlay transition-opacity duration-700"
+        className="absolute inset-0 opacity-55 dark:opacity-20 mix-blend-multiply dark:mix-blend-overlay transition-opacity duration-700 pointer-events-none"
         style={{
           backgroundImage: 'url("/japan-hero/background-texture.jpg")',
-          backgroundPosition: "100%",
-          backgroundRepeat: "no-repeat",
-          backgroundSize: "auto 100%",
+          backgroundPosition: "50% 50%",
+          backgroundRepeat: "repeat",
+          backgroundSize: "600px auto",
         }}
       />
 
@@ -162,14 +171,15 @@ export function JapanParallaxBg() {
           2. THE PARALLAX SCENERY
           ========================================================================= */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* SKY: Bright morning sky in Light Mode vs Deep midnight twilight in Dark Mode */}
+        {/* SKY: Warm Edo-period Woodblock sky (Light) vs Deep midnight twilight in Dark Mode */}
         <div
-          className="absolute inset-0 transition-all duration-700 opacity-95 dark:opacity-25 dark:brightness-50 dark:contrast-125"
+          className="absolute inset-0 transition-all duration-700 opacity-90 dark:opacity-25 dark:brightness-50 dark:contrast-125"
           style={{
             backgroundImage: 'url("/japan-hero/sky.jpg")',
             backgroundPosition: "50% 0",
             backgroundSize: "100% 100%",
             inset: "0% -1.5% 50%",
+            filter: "sepia(22%) saturate(85%) contrast(105%) brightness(102%)",
           }}
         />
         {/* Dark Mode Twilight / Night Sky Gradient Overlay */}
@@ -210,15 +220,16 @@ export function JapanParallaxBg() {
           ref={mtFujiRef}
           className="absolute will-change-transform transition-[filter] duration-700 dark:brightness-55 dark:contrast-125 dark:opacity-85"
           style={{
-            backgroundImage: 'linear-gradient(transparent, #a7abaf), url("/japan-hero/fuji.png")',
+            backgroundImage: 'linear-gradient(transparent, #c8bcaf), url("/japan-hero/fuji.png")',
             backgroundPosition: "0 0, 50% 0",
             backgroundRepeat: "repeat, no-repeat",
             backgroundSize: "auto, 750px",
             inset: "38% 0% 50%",
+            filter: "sepia(18%) saturate(85%)",
           }}
         />
 
-        {/* WATER SURFACE: Vibrant Blue Lake (Light) vs Dark Reflective Moonlit Lake (Dark) */}
+        {/* WATER SURFACE: Indigo Lake Wash (Light) vs Dark Reflective Moonlit Lake (Dark) */}
         <div
           className="absolute transition-[filter] duration-700 dark:brightness-35 dark:contrast-130 dark:opacity-85"
           style={{
@@ -227,10 +238,11 @@ export function JapanParallaxBg() {
             backgroundRepeat: "no-repeat",
             backgroundSize: "100% 50vh",
             inset: "0%",
+            filter: "sepia(15%) saturate(88%) brightness(98%)",
           }}
         />
 
-        {/* RIGHT MOUNTAIN: Daylight (Light) vs Night Shadow (Dark) */}
+        {/* RIGHT MOUNTAIN: Woodblock Pine Mountain (Light) vs Night Shadow (Dark) */}
         <div
           ref={hillRightRef}
           className="absolute will-change-transform transition-[filter] duration-700 dark:brightness-30 dark:contrast-120 dark:opacity-75"
@@ -243,10 +255,11 @@ export function JapanParallaxBg() {
             height: "50vh",
             marginRight: "-1%",
             inset: "0% 0% 0% auto",
+            filter: "sepia(15%) saturate(90%)",
           }}
         />
 
-        {/* LEFT MOUNTAIN: Daylight (Light) vs Night Shadow (Dark) */}
+        {/* LEFT MOUNTAIN: Woodblock Pine Mountain (Light) vs Night Shadow (Dark) */}
         <div
           ref={hillLeftRef}
           className="absolute will-change-transform transition-[filter] duration-700 dark:brightness-30 dark:contrast-120 dark:opacity-75"
@@ -261,6 +274,7 @@ export function JapanParallaxBg() {
             marginLeft: "-0.75%",
             top: 0,
             left: 0,
+            filter: "sepia(15%) saturate(90%)",
           }}
         />
 
@@ -474,10 +488,14 @@ export function JapanParallaxBg() {
           Delicate blur and tint preserves vivid 3D parallax depth while keeping text
           100% WCAG AAA compliant in both Light and Dark themes.
           ========================================================================= */}
-      <div className="absolute inset-0 pointer-events-none transition-colors duration-700 bg-[var(--background)]/45 dark:bg-[var(--background)]/55 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 pointer-events-none transition-colors duration-700 bg-[var(--background)]/35 dark:bg-[var(--background)]/50 backdrop-blur-[1.5px]" />
 
-      {/* Smooth progressive depth gradient blending seamlessly down into content and footer */}
-      <div className="absolute inset-0 pointer-events-none transition-colors duration-700 bg-gradient-to-b from-transparent via-[var(--background)]/30 to-[var(--background)]/95" />
+      {/* Traditional Japanese Mist Fade into the page canvas */}
+      <div className="absolute inset-x-0 bottom-0 h-44 sm:h-64 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/80 to-transparent pointer-events-none z-10" />
+
+      {/* Soft side edge vignetting to frame the ceremonial gateway */}
+      <div className="absolute inset-y-0 left-0 w-16 sm:w-36 bg-gradient-to-r from-[var(--background)]/50 to-transparent pointer-events-none z-10" />
+      <div className="absolute inset-y-0 right-0 w-16 sm:w-36 bg-gradient-to-l from-[var(--background)]/50 to-transparent pointer-events-none z-10" />
 
       {/* Responsive mobile scaling */}
       <style jsx>{`
