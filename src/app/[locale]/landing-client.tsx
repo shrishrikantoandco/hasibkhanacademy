@@ -5,7 +5,7 @@ import { Link } from "@/i18n/routing";
 import { CourseCard, CourseCardData } from "@/components/course-card";
 import { EnrollModal } from "@/components/enroll-modal";
 import { BannerSlider } from "@/components/banner-slider";
-import { JapanParallaxBg } from "@/components/japan-parallax-bg";
+import { ZenJapanBackground } from "@/components/zen-japan-background";
 import { SuccessStoriesSlider, SuccessImageItem } from "@/components/success-stories-slider";
 import {
   Sparkles,
@@ -81,29 +81,18 @@ export function LandingClient({
 
   return (
     <div className="relative min-h-screen">
-      {/* Authentic Japanese Washi Paper Texture across the landing canvas */}
-      <div
-        className="fixed inset-0 opacity-35 dark:opacity-15 mix-blend-multiply dark:mix-blend-overlay pointer-events-none z-0"
-        style={{
-          backgroundImage: 'url("/japan-hero/background-texture.jpg")',
-          backgroundPosition: "50% 50%",
-          backgroundRepeat: "repeat",
-          backgroundSize: "600px auto",
-        }}
-      />
+      {/* Minimal Zen Japan Background (Mount Fuji outline, Hinomaru Sun aura & Sakura drift) */}
+      <ZenJapanBackground />
 
       {/* Foreground Content Components */}
       <div className="relative z-10 space-y-16 sm:space-y-24 pb-12">
-      {/* Redesigned Two-Column Hero Banner Section with 3D Parallax Gateway Stage */}
-      <section className="relative overflow-hidden pt-16 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 min-h-[90vh] lg:min-h-[94vh] flex items-center">
-        {/* 3D Japan Parallax Background - Hosted gracefully inside the Hero Gateway Stage */}
-        <JapanParallaxBg />
-
+      {/* Two-Column Hero Banner Section */}
+      <section className="relative overflow-hidden pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 min-h-[75vh] lg:min-h-[82vh] flex items-center">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
             
-            {/* Left Column: Framed Institution Details & CTAs (7 Cols on LG) */}
-            <div className="lg:col-span-7 space-y-6 text-left p-6 sm:p-8 lg:p-9 rounded-3xl bg-[var(--surface)]/80 dark:bg-[var(--surface)]/75 backdrop-blur-md border border-[var(--border)]/75 shadow-md">
+            {/* Left Column: Institution Details & CTAs (7 Cols on LG) */}
+            <div className="lg:col-span-7 space-y-6 text-left">
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md text-xs font-semibold text-[var(--primary)] shadow-xs">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -256,16 +245,6 @@ export function LandingClient({
               <BannerSlider locale={locale} />
             </div>
 
-          </div>
-        </div>
-
-        {/* Subtle Japanese Scroll Indicator */}
-        <div className="absolute bottom-3 sm:bottom-4 inset-x-0 flex flex-col items-center justify-center pointer-events-none z-20 opacity-70 hover:opacity-100 transition-opacity">
-          <span className="text-[10px] uppercase tracking-widest text-[var(--muted-foreground)] font-semibold">
-            {isBn ? "নিচে স্ক্রোল করুন" : "Scroll to Explore"}
-          </span>
-          <div className="w-3.5 h-6 mt-1 rounded-full border border-[var(--muted-foreground)]/50 flex items-start justify-center p-0.5">
-            <span className="w-1 h-1.5 rounded-full bg-[var(--primary)] animate-bounce" />
           </div>
         </div>
       </section>

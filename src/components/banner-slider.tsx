@@ -114,12 +114,9 @@ export function BannerSlider({
 
   return (
     <div className={`relative w-full ${className}`}>
-      {/* Decorative Outer Glow */}
-      <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-r from-[var(--primary)]/20 via-amber-500/15 to-[var(--primary)]/20 blur-xl opacity-75 group-hover:opacity-100 transition duration-1000 -z-10" />
-
       {/* Main Slider Box */}
       <div
-        className="relative group w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-[var(--border)] bg-black shadow-2xl transition-all"
+        className="relative group w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-lg hover:shadow-xl transition-all"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -162,17 +159,13 @@ export function BannerSlider({
 
                 {/* Middle Play Button */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none">
-                  <div className="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[var(--primary)] text-white shadow-2xl transition-all duration-300 transform group-hover:scale-110 shadow-red-950/60">
-                    {/* Pulsing Ripple Rings */}
-                    <span className="absolute inset-0 rounded-full bg-[var(--primary)] animate-ping opacity-35" />
-                    <span className="absolute -inset-2.5 rounded-full border-2 border-white/40 animate-pulse" />
-
+                  <div className="relative flex items-center justify-center w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-[var(--primary)] text-white shadow-xl transition-all duration-300 transform group-hover:scale-110">
                     {/* Play Icon */}
-                    <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-current ml-1 text-white drop-shadow-lg" />
+                    <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1 text-white drop-shadow" />
                   </div>
 
                   {/* Play Label */}
-                  <span className="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-black/70 text-white/95 backdrop-blur-sm border border-white/10 shadow-md">
+                  <span className="mt-3 px-3 py-1 rounded-full text-xs font-bold bg-black/65 text-white/95 backdrop-blur-sm border border-white/10 shadow-md">
                     {isBn ? "ভিডিও দেখতে ক্লিক করুন" : "Click to Watch Video"}
                   </span>
                 </div>
