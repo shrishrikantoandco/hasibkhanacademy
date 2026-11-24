@@ -115,7 +115,7 @@ export function BannerSlider({
   return (
     <div className={`relative w-full ${className}`}>
       {/* Decorative Outer Glow */}
-      <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-r from-red-600/20 via-amber-500/15 to-red-600/20 blur-xl opacity-75 group-hover:opacity-100 transition duration-1000 -z-10" />
+      <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-r from-[var(--primary)]/20 via-amber-500/15 to-[var(--primary)]/20 blur-xl opacity-75 group-hover:opacity-100 transition duration-1000 -z-10" />
 
       {/* Main Slider Box */}
       <div
@@ -233,18 +233,18 @@ export function BannerSlider({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setActiveVideo(null)}
         >
           <div
-            className="relative w-full max-w-4xl rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-2xl text-white space-y-0"
+            className="relative w-full max-w-4xl rounded-2xl overflow-hidden bg-[var(--surface)] border border-[var(--border)] shadow-2xl text-[var(--foreground)] space-y-0"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-neutral-900/90 border-b border-neutral-800">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[var(--surface)] border-b border-[var(--border)]">
               <div className="flex items-center gap-2.5 truncate pr-4">
                 <span className="w-2.5 h-2.5 rounded-full bg-[var(--primary)] animate-pulse shrink-0" />
-                <h4 className="text-sm sm:text-base font-bold text-white truncate">
+                <h4 className="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">
                   {isBn ? activeVideo.titleBn : activeVideo.titleEn}
                 </h4>
               </div>
@@ -252,7 +252,7 @@ export function BannerSlider({
                 type="button"
                 onClick={() => setActiveVideo(null)}
                 aria-label="Close Video"
-                className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-gray-300 hover:text-white transition-colors"
+                className="p-1.5 rounded-lg bg-[var(--surface-muted)] hover:bg-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -269,7 +269,7 @@ export function BannerSlider({
                   className="w-full h-full border-0"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-sm text-gray-400">
+                <div className="w-full h-full flex items-center justify-center text-sm text-[var(--muted-foreground)]">
                   {isBn ? "ভিডিও লোড করা যাচ্ছে না" : "Could not load video"}
                 </div>
               )}
@@ -277,8 +277,8 @@ export function BannerSlider({
 
             {/* Video Description Note Footer */}
             {activeVideo.descriptionBn && (
-              <div className="p-4 sm:p-5 bg-neutral-900 border-t border-neutral-800 max-h-48 overflow-y-auto">
-                <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed font-medium">
+              <div className="p-4 sm:p-5 bg-[var(--surface)] border-t border-[var(--border)] max-h-48 overflow-y-auto">
+                <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed font-medium">
                   {isBn
                     ? activeVideo.descriptionBn
                     : activeVideo.descriptionEn || activeVideo.descriptionBn}

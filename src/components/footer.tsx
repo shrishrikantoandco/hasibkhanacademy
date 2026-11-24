@@ -15,7 +15,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] mt-auto">
+    <footer className="relative z-30 border-t border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] mt-auto shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Col 1: Brand */}

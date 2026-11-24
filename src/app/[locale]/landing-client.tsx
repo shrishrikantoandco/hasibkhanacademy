@@ -5,6 +5,8 @@ import { Link } from "@/i18n/routing";
 import { CourseCard, CourseCardData } from "@/components/course-card";
 import { EnrollModal } from "@/components/enroll-modal";
 import { BannerSlider } from "@/components/banner-slider";
+import { JapanParallaxBg } from "@/components/japan-parallax-bg";
+import { SuccessStoriesSlider, SuccessImageItem } from "@/components/success-stories-slider";
 import {
   Sparkles,
   ArrowRight,
@@ -42,6 +44,7 @@ interface LandingClientProps {
     bodyBn: string;
     bodyEn: string;
   } | null;
+  successImages?: SuccessImageItem[];
 }
 
 export function LandingClient({
@@ -52,6 +55,7 @@ export function LandingClient({
   faqContent,
   demoTest,
   pinnedNotice,
+  successImages = [],
 }: LandingClientProps) {
   const isBn = locale === "bn";
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -76,35 +80,21 @@ export function LandingClient({
   };
 
   return (
-    <div className="space-y-16 sm:space-y-24 pb-12">
-      {/* Pinned Notice Banner */}
-      {/* {pinnedNotice && (
-        <div className="bg-[var(--primary-tint)] border-b border-[var(--primary)]/20 py-2.5 px-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div className="flex items-center gap-2 text-[var(--primary)] font-semibold truncate">
-              <Megaphone className="w-4 h-4 shrink-0" />
-              <span>{isBn ? pinnedNotice.titleBn : pinnedNotice.titleEn}</span>
-            </div>
-            <Link
-              href="/notices"
-              className="shrink-0 text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1"
-            >
-              <span>{isBn ? "বিস্তারিত" : "Details"}</span>
-              <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
-      )} */}
+    <div className="relative min-h-screen">
+      {/* 3D Japan Parallax Background - Exclusively on the landing page, under all components at the bottom */}
+      <JapanParallaxBg />
 
+      {/* Foreground Content Components - elevated on top */}
+      <div className="relative z-10 space-y-16 sm:space-y-24 pb-12">
       {/* Redesigned Two-Column Hero Banner Section */}
-      <section className="relative overflow-hidden pt-6 sm:pt-12 pb-8 sm:pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden pt-16 sm:pt-20 lg:pt-24 pb-16 sm:pb-20 min-h-[82vh] lg:min-h-[88vh] flex items-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
             
             {/* Left Column: Institution Details & CTAs (7 Cols on LG) */}
             <div className="lg:col-span-7 space-y-6 text-left">
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)] shadow-sm">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md text-xs font-semibold text-[var(--primary)] shadow-xs">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>
                   {isBn
@@ -121,7 +111,7 @@ export function LandingClient({
               </h1>
 
               {/* Subtitle / Institution Intro */}
-              <p className="text-base sm:text-lg text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
+              <p className="text-base sm:text-lg text-[var(--foreground)]/80 dark:text-[var(--foreground)]/80 font-medium leading-relaxed max-w-2xl">
                 {heroData.subline || (isBn
                   ? "হাসিব খান সেন্সেই-এর ব্যক্তিগত নির্দেশনায় N5 থেকে JFT-Basic পর্যন্ত সহজ ও ফলপ্রসূ লাইভ অনলাইন ক্লাস। আসল প্রমেট্রিক পরীক্ষার আদলে তৈরি ডায়নামিক CBT মক টেস্টের সাথে শতভাগ প্রস্তুতি নিশ্চিত করুন।"
                   : "Personalized online live classes from N5 to JFT-Basic mentored by Hasib Khan Sensei. Practice on authentic Prometric-style CBT mock tests with instant section analytics.")}
@@ -129,56 +119,56 @@ export function LandingClient({
 
               {/* Institution Key Highlights Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 pb-1">
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md border border-[var(--border)]/80 shadow-xs">
                   <div className="p-1 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] mt-0.5 shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                    <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
                       {isBn ? "লাইভ গুগল মিট ক্লাস" : "Live Google Meet Classes"}
-                    </h2>
+                    </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
                       {isBn ? "ইন্টারেক্টিভ পাঠ ও প্রশ্নোত্তরের সুযোগ" : "Interactive sessions & instant doubt solving"}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
-                  <div className="p-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md border border-[var(--border)]/80 shadow-xs">
+                  <div className="p-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                    <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
                       {isBn ? "প্রোমেট্রিক CBT মক টেস্ট" : "Prometric CBT Mock System"}
-                    </h2>
+                    </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
                       {isBn ? "আসল পরীক্ষার হুবহু স্ক্রিন ও টাইমার" : "Real exam interface & score breakdowns"}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
-                  <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md border border-[var(--border)]/80 shadow-xs">
+                  <div className="p-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                    <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
                       {isBn ? "ক্লাস রেকর্ডিং ও পিডিএফ" : "Class Recordings & PDFs"}
-                    </h2>
+                    </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
                       {isBn ? "সব ক্লাসের ভিডিও ও এক্সক্লুসিভ নোটস" : "Full library of lessons & study materials"}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]/60 shadow-xs">
-                  <div className="p-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0">
+                <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md border border-[var(--border)]/80 shadow-xs">
+                  <div className="p-1 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 mt-0.5 shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                    <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
                       {isBn ? "সেন্সেই-এর সরাসরি গাইডেন্স" : "Direct Sensei Mentorship"}
-                    </h2>
+                    </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
                       {isBn ? "ব্যক্তিগত পরামর্শ ও নিয়মিত মনিটরিং" : "Personalized feedback & exam tactics"}
                     </p>
@@ -199,7 +189,7 @@ export function LandingClient({
 
                 <Link
                   href="/free-mock-test"
-                  className="px-5 py-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] font-bold text-sm hover:border-[var(--primary)] shadow-xs transition-all flex items-center gap-2"
+                  className="px-5 py-3.5 rounded-xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md text-[var(--foreground)] font-bold text-sm hover:border-[var(--primary)] shadow-xs transition-all flex items-center gap-2"
                 >
                   <span>{isBn ? "ফ্রি মক টেস্ট দিন" : "Take Free Mock Test"}</span>
                   <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" />
@@ -289,7 +279,7 @@ export function LandingClient({
 
       {/* How it Works Roadmap */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-12 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md p-8 sm:p-12 shadow-sm">
           <div className="text-center max-w-xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
               {isBn ? "ভর্তি ও ক্লাসের নিয়মাবলী" : "Process Roadmap"}
@@ -342,7 +332,7 @@ export function LandingClient({
               return (
                 <div
                   key={idx}
-                  className="relative flex flex-col items-start p-5 rounded-xl border border-[var(--border)] bg-[var(--background)]"
+                  className="relative flex flex-col items-start p-5 rounded-xl border border-[var(--border)]/70 bg-[var(--background)]/75 dark:bg-[var(--surface-muted)]/70 backdrop-blur-sm shadow-xs"
                 >
                   <div className="w-10 h-10 rounded-lg bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)] font-bold mb-4">
                     <Icon className="w-5 h-5" />
@@ -366,7 +356,7 @@ export function LandingClient({
       {/* Free Mock Test Teaser Card */}
       {demoTest && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl border-2 border-[var(--primary)] bg-[var(--surface)] p-8 sm:p-12 shadow-lg">
+          <div className="relative overflow-hidden rounded-2xl border-2 border-[var(--primary)] bg-[var(--surface)]/90 dark:bg-[var(--surface)]/85 backdrop-blur-md p-8 sm:p-12 shadow-lg">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
               <div className="lg:col-span-2 space-y-4">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] text-xs font-bold">
@@ -386,15 +376,15 @@ export function LandingClient({
 
                 <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--foreground)]/80 pt-1">
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     {isBn ? "কোনো পেমেন্ট প্রয়োজন নেই" : "100% Free"}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     {isBn ? "তাৎক্ষণিক মূল্যায়ন ও স্কোর" : "Instant Scoring"}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     {isBn ? "সঠিক উত্তরের ব্যাখ্যা" : "Detailed Explanations"}
                   </span>
                 </div>
@@ -418,7 +408,7 @@ export function LandingClient({
 
       {/* Teacher Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 sm:p-12 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md p-8 sm:p-12 shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Sensei Avatar / Image showcase */}
             <div className="lg:col-span-4 flex flex-col items-center text-center">
@@ -455,7 +445,7 @@ export function LandingClient({
                   isBn ? "ভর্তি পরবর্তী সার্বক্ষণিক সাপোর্ট" : "24/7 Dedicated Student Support",
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -464,7 +454,7 @@ export function LandingClient({
               <div className="pt-4 flex flex-wrap items-center gap-3">
                 <Link
                   href="/teacher"
-                  className="px-5 py-2.5 rounded-lg border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors"
+                  className="px-5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur-xs text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors"
                 >
                   {isBn ? "শিক্ষকের পূর্ণাঙ্গ প্রোফাইল দেখুন" : "View Full Profile"}
                 </Link>
@@ -484,6 +474,11 @@ export function LandingClient({
         </div>
       </section>
 
+      {/* Success Stories Slider */}
+      {successImages && successImages.length > 0 && (
+        <SuccessStoriesSlider images={successImages} locale={locale} />
+      )}
+
       {/* FAQ Section */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
@@ -501,7 +496,7 @@ export function LandingClient({
             return (
               <div
                 key={idx}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden transition-colors"
+                className="rounded-xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md overflow-hidden transition-colors"
               >
                 <button
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
@@ -533,6 +528,7 @@ export function LandingClient({
         selectedCourseId={selectedCourseId}
         locale={locale}
       />
+      </div>
     </div>
   );
 }

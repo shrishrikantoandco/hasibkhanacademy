@@ -42,7 +42,7 @@ export function CourseCard({ course, locale = "bn", onEnrollClick }: CourseCardP
   const discountAmount = hasDiscount ? regularFee - discountFee : 0;
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm hover:border-[var(--primary)] hover:shadow-md transition-all duration-200">
+    <div className="flex flex-col justify-between rounded-xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md p-6 shadow-sm hover:border-[var(--primary)] hover:shadow-md transition-all duration-200">
       <div>
         {/* Top badges */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -97,7 +97,7 @@ export function CourseCard({ course, locale = "bn", onEnrollClick }: CourseCardP
               <span className="text-sm line-through text-[var(--muted-foreground)]">
                 {formatPrice(regularFee, locale)}
               </span>
-              <span className="text-xs font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded">
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
                 {isBn ? `৳${discountAmount.toLocaleString()} ছাড়` : `Save ৳${discountAmount}`}
               </span>
             </>

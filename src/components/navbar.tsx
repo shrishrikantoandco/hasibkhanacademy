@@ -34,6 +34,7 @@ export function Navbar() {
     { href: "/", label: t("home") },
     { href: "/courses", label: t("courses") },
     { href: "/free-mock-test", label: t("freeMockTest"), highlight: true },
+    { href: "/success-stories", label: t("successStories") },
     { href: "/teacher", label: t("teacher") },
     { href: "/notices", label: t("notices") },
     { href: "/faq", label: t("faq") },
@@ -72,7 +73,7 @@ export function Navbar() {
       className={`sticky top-0 z-40 w-full transition-all duration-300 ${
         scrolled || mobileMenuOpen
           ? "border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md shadow-xs"
-          : "border-b border-transparent bg-transparent"
+          : "border-b border-transparent bg-gradient-to-b from-[var(--background)]/75 via-[var(--background)]/35 to-transparent backdrop-blur-[1px]"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">

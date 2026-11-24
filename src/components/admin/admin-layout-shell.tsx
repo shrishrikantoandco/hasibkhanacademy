@@ -25,6 +25,7 @@ import {
   PlusCircle,
   Sparkles,
   Megaphone,
+  Trophy,
 } from "lucide-react";
 
 import { UserAvatar } from "@/components/user-avatar";
@@ -120,6 +121,11 @@ export function AdminLayoutShell({
           label: isBn ? "সাইট কনটেন্ট CMS" : "Site Content",
           icon: FileEdit,
         },
+        {
+          href: "/admin/success-stories",
+          label: isBn ? "সফলতার গল্প" : "Success Stories",
+          icon: Trophy,
+        },
       ],
     },
   ];
@@ -133,6 +139,7 @@ export function AdminLayoutShell({
     if (pathname.includes("/admin/questions")) return isBn ? "মক টেস্ট প্রশ্ন ব্যাংক" : "Question Bank & Import";
     if (pathname.includes("/admin/leads")) return isBn ? "লিডস সিআরএম" : "Leads CRM";
     if (pathname.includes("/admin/site-content")) return isBn ? "সাইট কনটেন্ট ম্যানেজমেন্ট" : "Site Content CMS";
+    if (pathname.includes("/admin/success-stories")) return isBn ? "সফলতার গল্প ব্যবস্থাপনা" : "Success Stories Manager";
     if (pathname.includes("/admin/analytics")) return isBn ? "পারফরম্যান্স অ্যানালিটিক্স" : "Performance Analytics";
     return isBn ? "অ্যাডমিন প্যানেল" : "Admin Panel";
   })();

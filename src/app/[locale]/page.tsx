@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/routing";
 import { LandingClient } from "./landing-client";
+import * as fs from "fs";
+import * as path from "path";
 
 export default async function HomePage({
   params,
@@ -15,6 +17,7 @@ export default async function HomePage({
   let faqContent: any = null;
   let demoTest: any = null;
   let notice: any = null;
+  let successStories: any[] = [];
 
   try {
     const results = await Promise.all([
@@ -49,6 +52,24 @@ export default async function HomePage({
     notice = results[5];
   } catch (error) {
     console.error("Database connection error in HomePage, loading fallback state:", error);
+  }
+
+  // Load real success images for clean landing slider
+  let successImages: any[] = [];
+  try {
+    const jsonPath = path.join(process.cwd(), "public", "success-images.json");
+    if (fs.existsSync(jsonPath)) {
+      const data = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
+      successImages = data.slice(0, 24).map((item: any, idx: number) => ({
+        id: String(idx + 1),
+        img: item.secure_url,
+        width: item.width || 417,
+        height: item.height || 350,
+        alt: item.filename || "Success Story",
+      }));
+    }
+  } catch (err) {
+    console.error("Error reading success images for landing slider:", err);
   }
 
   // Format courses for client
@@ -102,6 +123,7 @@ export default async function HomePage({
             }
           : null
       }
+      successImages={successImages}
     />
   );
 }

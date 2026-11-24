@@ -13,7 +13,7 @@ export function MobileCta() {
   }
 
   return (
-    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-30 p-2.5 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] shadow-lg flex items-center gap-2">
+    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 p-2.5 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] shadow-lg flex items-center gap-2">
       <a
         href="https://wa.me/8801764874338?text=Hello%20Sensei,%20I%20want%20to%20enroll%20in%20a%20Japanese%20course"
         target="_blank"
