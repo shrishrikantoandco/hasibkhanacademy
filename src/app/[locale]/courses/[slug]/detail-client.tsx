@@ -13,6 +13,8 @@ import {
   CheckCircle,
   Send,
   Video,
+  Play,
+  Award,
 } from "lucide-react";
 
 interface CourseDetailClientProps {
@@ -45,6 +47,14 @@ interface CourseDetailClientProps {
       id: string;
       title: string;
       type: string;
+    }>;
+    freeTests?: Array<{
+      id: string;
+      titleBn: string;
+      titleEn: string;
+      durationMin: number;
+      scaleTo: number;
+      passScore: number;
     }>;
   };
   allCourses: Array<{
@@ -175,6 +185,68 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
               )}
             </div>
           </div>
+
+          {/* Free CBT Mock Tests under this Course */}
+          {course.freeTests && course.freeTests.length > 0 && (
+            <div className="rounded-2xl border-2 border-emerald-500/30 bg-gradient-to-br from-emerald-950/20 via-[var(--surface)] to-[var(--surface)] p-6 space-y-4 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-md">
+                    CBT
+                  </span>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-extrabold text-emerald-600 dark:text-emerald-400 block">
+                      {isBn ? "বিনামূল্যে প্র্যাকটিস" : "Free CBT Mock Test"}
+                    </span>
+                    <h3 className="text-base font-black text-[var(--foreground)]">
+                      {isBn ? "কোর্সের ফ্রি মক টেস্টে নিজের দক্ষতা যাচাই করুন" : "Free CBT Mock Test Available"}
+                    </h3>
+                  </div>
+                </div>
+
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/20">
+                  {isBn ? "১০০% ফ্রি" : "100% Free"}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {course.freeTests.map((ft) => (
+                  <div
+                    key={ft.id}
+                    className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-emerald-500/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-sm text-[var(--foreground)]">
+                        {isBn ? ft.titleBn : ft.titleEn}
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[var(--muted-foreground)]">
+                        <span className="flex items-center gap-1 font-semibold text-[var(--foreground)]">
+                          <Clock className="w-3.5 h-3.5 text-emerald-500" />
+                          <span>{ft.durationMin} {isBn ? "মিনিট" : "min"}</span>
+                        </span>
+                        <span>•</span>
+                        <span>{isBn ? `পাস মার্ক: ${ft.passScore}/${ft.scaleTo}` : `Pass: ${ft.passScore}/${ft.scaleTo}`}</span>
+                        <span>•</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                          {isBn ? "পাসওয়ার্ড ছাড়া Name + WhatsApp দিয়ে শুরু" : "Instant Access with Name + WhatsApp"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <a
+                      href={`/test?test=${ft.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-950/30 transition-all shrink-0"
+                    >
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>{isBn ? "ফ্রি পরীক্ষা দিন" : "Start Free Test"}</span>
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Batches (optional per course) */}
           {course.batches.length > 0 && (

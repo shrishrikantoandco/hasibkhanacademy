@@ -35,6 +35,7 @@ export async function seedMockTest37(prisma: PrismaClient, courseId?: string) {
   const freeDemoTest = await prisma.test.upsert({
     where: { id: "FREE_DEMO_TEST" },
     update: {
+      courseId: courseId || null,
       titleBn: "JFT-Basic অফিসিয়াল স্টাইল ডেমো মক টেস্ট (বিনামূল্যে)",
       titleEn: "JFT-Basic Official Style Demo Mock Test (Free)",
       kind: "FREE_DEMO",
@@ -46,6 +47,7 @@ export async function seedMockTest37(prisma: PrismaClient, courseId?: string) {
     },
     create: {
       id: "FREE_DEMO_TEST",
+      courseId: courseId || null,
       titleBn: "JFT-Basic অফিসিয়াল স্টাইল ডেমো মক টেস্ট (বিনামূল্যে)",
       titleEn: "JFT-Basic Official Style Demo Mock Test (Free)",
       kind: "FREE_DEMO",

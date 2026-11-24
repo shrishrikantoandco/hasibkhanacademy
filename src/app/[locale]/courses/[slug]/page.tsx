@@ -19,6 +19,18 @@ export default async function CourseDetailPage({
       materials: {
         orderBy: { order: "asc" },
       },
+      tests: {
+        where: { status: "PUBLISHED", isFree: true },
+        select: {
+          id: true,
+          titleBn: true,
+          titleEn: true,
+          durationMin: true,
+          scaleTo: true,
+          passScore: true,
+          isFree: true,
+        },
+      },
     },
   });
 
@@ -68,6 +80,14 @@ export default async function CourseDetailPage({
           id: m.id,
           title: m.title,
           type: m.type,
+        })),
+        freeTests: course.tests.map((t) => ({
+          id: t.id,
+          titleBn: t.titleBn,
+          titleEn: t.titleEn,
+          durationMin: t.durationMin,
+          scaleTo: t.scaleTo,
+          passScore: t.passScore,
         })),
       }}
       allCourses={allCourses.map((c) => ({
