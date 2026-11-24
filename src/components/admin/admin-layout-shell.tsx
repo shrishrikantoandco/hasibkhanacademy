@@ -26,6 +26,7 @@ import {
   Sparkles,
   Megaphone,
   Trophy,
+  Award,
 } from "lucide-react";
 
 import { UserAvatar } from "@/components/user-avatar";
@@ -95,6 +96,11 @@ export function AdminLayoutShell({
           icon: BookOpen,
         },
         {
+          href: "/admin/tests",
+          label: isBn ? "মক টেস্ট ও কোর্স রিসোর্স" : "Mock Tests Manager",
+          icon: Award,
+        },
+        {
           href: "/admin/questions",
           label: isBn ? "প্রশ্ন ব্যাংক" : "Question Bank",
           icon: HelpCircle,
@@ -136,6 +142,7 @@ export function AdminLayoutShell({
     if (pathname.includes("/admin/students")) return isBn ? "শিক্ষার্থী তালিকা ও অ্যাক্সেস কন্ট্রোল" : "Students & Course Access";
     if (pathname.includes("/admin/enrollments")) return isBn ? "ভর্তি ও পেমেন্ট ভেরিফিকেশন" : "Enrollment & Payment Verification";
     if (pathname.includes("/admin/courses")) return isBn ? "কোর্স ও ব্যাচ ব্যবস্থাপনা" : "Courses & Batches";
+    if (pathname.includes("/admin/tests")) return isBn ? "মক টেস্ট ও কোর্স রিসোর্স" : "Mock Tests & Course Resources";
     if (pathname.includes("/admin/questions")) return isBn ? "মক টেস্ট প্রশ্ন ব্যাংক" : "Question Bank & Import";
     if (pathname.includes("/admin/leads")) return isBn ? "লিডস সিআরএম" : "Leads CRM";
     if (pathname.includes("/admin/site-content")) return isBn ? "সাইট কনটেন্ট ম্যানেজমেন্ট" : "Site Content CMS";

@@ -146,6 +146,7 @@ model Course {
   materials          Material[]
   assignments        Assignment[]
   leads              Lead[]
+  tests              Test[]
 }
 
 model Batch {
@@ -276,6 +277,8 @@ model Question {
 
 model Test {
   id             String        @id @default(cuid())
+  courseId       String?
+  course         Course?       @relation(fields: [courseId], references: [id], onDelete: SetNull)
   titleBn        String
   titleEn        String
   kind           String        @default("MOCK_TEST") // "FULL_MOCK" | "SECTIONAL" | "FREE_DEMO"
@@ -294,6 +297,7 @@ model Test {
   assignments    Assignment[]
   attempts       Attempt[]
 
+  @@index([courseId])
   @@index([isFree])
   @@index([status])
 }
@@ -348,28 +352,31 @@ model Assignment {
 }
 
 model Attempt {
-  id           String        @id @default(cuid())
-  testId       String
-  test         Test          @relation(fields: [testId], references: [id], onDelete: Cascade)
-  assignmentId String?
-  assignment   Assignment?   @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
-  userId       String
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  attemptNo    Int           @default(1)
-  status       AttemptStatus @default(IN_PROGRESS)
-  startedAt    DateTime      @default(now())
-  expiresAt    DateTime
-  submittedAt  DateTime?
-  rawScore     Decimal?      @db.Decimal(6, 2)
-  maxScore     Decimal?      @db.Decimal(6, 2)
-  scaledScore  Decimal?      @db.Decimal(6, 2)
-  passed       Boolean?
-  timeSpentSec Int?          @default(0)
-  sectionStats Json?
-  skillStats   Json?
-  tagStats     Json?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id             String        @id @default(cuid())
+  testId         String
+  test           Test          @relation(fields: [testId], references: [id], onDelete: Cascade)
+  assignmentId   String?
+  assignment     Assignment?   @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  candidateName  String?
+  candidatePhone String?
+  attemptNo      Int           @default(1)
+  status         AttemptStatus @default(IN_PROGRESS)
+  startedAt      DateTime      @default(now())
+  expiresAt      DateTime
+  submittedAt    DateTime?
+  rawScore       Decimal?      @db.Decimal(6, 2)
+  maxScore       Decimal?      @db.Decimal(6, 2)
+  scaledScore    Decimal?      @db.Decimal(6, 2)
+  cefrBand       String?
+  passed         Boolean?
+  timeSpentSec   Int?          @default(0)
+  sectionStats   Json?
+  skillStats     Json?
+  tagStats       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   items        AttemptItem[]
 

@@ -51,7 +51,7 @@ export default async function TestResultPage({
     notFound();
   }
 
-  const isFreeStudent = attempt.user.enrollments.length === 0;
+  const isFreeStudent = (attempt.user?.enrollments?.length ?? 0) === 0;
 
   // Format sections
   const sectionsMap = attempt.test.sections.map((s) => ({

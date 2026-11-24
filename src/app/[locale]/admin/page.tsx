@@ -410,9 +410,9 @@ export default async function AdminDashboardPage({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-[var(--foreground)]">{att.user.name}</span>
+                    <span className="font-bold text-[var(--foreground)]">{att.user?.name || "Student"}</span>
                     <span className="text-[11px] text-[var(--muted-foreground)]">
-                      ({att.user.phone || att.user.email})
+                      ({att.user?.phone || att.user?.email || "No contact"})
                     </span>
                   </div>
                   <span className="text-[11px] text-[var(--muted-foreground)]">

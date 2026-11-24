@@ -1,0 +1,163 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const testId = searchParams.get("testId") || searchParams.get("id");
+
+    if (!testId) {
+      return NextResponse.json({ success: false, error: "Test ID is required" }, { status: 400 });
+    }
+
+    const test = await prisma.test.findUnique({
+      where: { id: testId },
+      include: {
+        course: {
+          select: { id: true, slug: true, titleBn: true, titleEn: true, fee: true, discountFee: true },
+        },
+        sections: {
+          orderBy: { order: "asc" },
+          include: {
+            questions: {
+              orderBy: { order: "asc" },
+              include: {
+                question: {
+                  include: {
+                    group: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!test || test.status !== "PUBLISHED") {
+      return NextResponse.json({ success: false, error: "Test not found or not published" }, { status: 404 });
+    }
+
+    const session = await auth();
+    const userId = session?.user?.id;
+
+    // Check course access if test is not free
+    let isEnrolled = false;
+    if (test.isFree) {
+      isEnrolled = true;
+    } else {
+      if (!userId) {
+        return NextResponse.json({
+          success: false,
+          code: "AUTH_REQUIRED",
+          test: {
+            id: test.id,
+            titleBn: test.titleBn,
+            titleEn: test.titleEn,
+            isFree: test.isFree,
+            course: test.course,
+          },
+        });
+      }
+
+      // Check if student has verified enrollment in this test's course (or admin)
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      });
+
+      if (user?.role === "ADMIN") {
+        isEnrolled = true;
+      } else if (test.courseId) {
+        const enrollment = await prisma.enrollment.findUnique({
+          where: {
+            userId_courseId: {
+              userId,
+              courseId: test.courseId,
+            },
+          },
+        });
+        if (enrollment && enrollment.status === "VERIFIED") {
+          isEnrolled = true;
+        }
+      }
+
+      if (!isEnrolled) {
+        return NextResponse.json({
+          success: false,
+          code: "ENROLLMENT_REQUIRED",
+          test: {
+            id: test.id,
+            titleBn: test.titleBn,
+            titleEn: test.titleEn,
+            durationMin: test.durationMin,
+            scaleTo: test.scaleTo,
+            passScore: test.passScore,
+            isFree: test.isFree,
+            course: test.course,
+          },
+        });
+      }
+    }
+
+    // Build sanitized question list (strip answer keys!)
+    const sanitizedSections = test.sections.map((sec) => {
+      return {
+        id: sec.id,
+        title: sec.title,
+        order: sec.order,
+        skill: sec.skill,
+        instructions: sec.instructions,
+        questions: sec.questions.map((tq) => {
+          const q = tq.question;
+          const content = q.content as {
+            options?: Array<{ id: string; text: string; romaji?: string; bn?: string }>;
+          } | null;
+
+          return {
+            id: q.id,
+            testQuestionId: tq.id,
+            order: tq.order,
+            marks: Number(tq.marks || q.defaultMarks || 1),
+            prompt: q.prompt,
+            promptBn: q.promptBn,
+            imageUrl: q.imageUrl,
+            audioUrl: q.audioUrl || q.group?.mediaUrl || null,
+            playLimit: q.group?.playLimit || 2,
+            passage: q.group?.passage || null,
+            options: (content?.options || []).map((o) => ({
+              id: o.id,
+              text: o.text,
+              romaji: o.romaji || null,
+              bn: o.bn || null,
+            })),
+          };
+        }),
+      };
+    });
+
+    const totalQuestions = sanitizedSections.reduce((acc, s) => acc + s.questions.length, 0);
+
+    return NextResponse.json({
+      success: true,
+      test: {
+        id: test.id,
+        titleBn: test.titleBn,
+        titleEn: test.titleEn,
+        durationMin: test.durationMin,
+        scaleTo: test.scaleTo,
+        passScore: test.passScore,
+        isFree: test.isFree,
+        totalQuestions,
+        course: test.course,
+        sections: sanitizedSections,
+      },
+      user: session?.user ? { name: session.user.name, email: session.user.email } : null,
+    });
+  } catch (err: unknown) {
+    const error = err as Error;
+    console.error("[CBT Get Test Error]:", error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
