@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { sendWelcomeEmail } from "@/lib/mailer";
 
@@ -8,12 +8,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await auth();
-    const userRole = (session?.user as unknown as { role?: string })?.role;
-
-    if (userRole !== "ADMIN") {
-      return NextResponse.json({ success: false, error: "Admin access required" }, { status: 403 });
-    }
+    const admin = await requireAdmin();
+    if (!admin.ok) return admin.response;
 
     const { id: paymentId } = await params;
 

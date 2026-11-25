@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { db } from "@/lib/firebase";
 import {
@@ -20,11 +20,8 @@ export type BroadcastTarget = "ALL" | "ENROLLED" | "COURSE";
 // GET /api/admin/notifications/broadcast - Get audience counts, courses, and past broadcast logs
 export async function GET() {
   try {
-    const session = await auth();
-    const userRole = (session?.user as unknown as { role?: string })?.role;
-    if (userRole !== "ADMIN") {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
-    }
+    const admin = await requireAdmin();
+    if (!admin.ok) return admin.response;
 
     // 1. Audience metrics
     const [totalStudents, totalEnrolledStudents, courses] = await Promise.all([
@@ -86,11 +83,8 @@ export async function GET() {
 // POST /api/admin/notifications/broadcast - Send notification / offer broadcast to students
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    const userRole = (session?.user as unknown as { role?: string })?.role;
-    if (userRole !== "ADMIN") {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
-    }
+  const admin = await requireAdmin();
+  if (!admin.ok) return admin.response;
 
     const body = await req.json();
     const {
@@ -176,7 +170,7 @@ export async function POST(req: Request) {
       courseId: courseId || null,
       link: link?.trim() || null,
       recipientCount,
-      sentBy: session?.user?.name || "Admin",
+      sentBy: (admin as any).session?.user?.name || "Admin",
       createdAt: serverTimestamp(),
     });
 

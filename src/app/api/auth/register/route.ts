@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -19,6 +20,8 @@ const registerSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const rl = rateLimit(`register:${clientIp(req)}`, 10, 10 * 60_000);
+  if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Try again later." }, { status: 429 });
   try {
     const body = await req.json();
     const data = registerSchema.parse(body);

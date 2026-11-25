@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/lib/require-admin";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    const userRole = (session?.user as unknown as { role?: string })?.role;
-    if (userRole !== "ADMIN") {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
-    }
+    const admin = await requireAdmin();
+    if (!admin.ok) return admin.response;
 
     const formData = await req.formData();
     const file = formData.get("file") as File | null;

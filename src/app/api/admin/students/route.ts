@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { sendWelcomeEmail } from "@/lib/mailer";
@@ -7,11 +7,8 @@ import { sendWelcomeEmail } from "@/lib/mailer";
 // GET /api/admin/students - List students with filter and metrics
 export async function GET(req: Request) {
   try {
-    const session = await auth();
-    const userRole = (session?.user as unknown as { role?: string })?.role;
-    if (userRole !== "ADMIN") {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
-    }
+    const admin = await requireAdmin();
+    if (!admin.ok) return admin.response;
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || "";
@@ -151,11 +148,8 @@ export async function GET(req: Request) {
 // POST /api/admin/students - Admin Enrollment Flow (New or Existing Student)
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    const userRole = (session?.user as unknown as { role?: string })?.role;
-    if (userRole !== "ADMIN") {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 403 });
-    }
+  const admin = await requireAdmin();
+  if (!admin.ok) return admin.response;
 
     const body = await req.json();
     const {

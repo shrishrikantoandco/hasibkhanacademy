@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextResponse } from "next/server";
 import * as fs from "fs";
 import * as path from "path";
