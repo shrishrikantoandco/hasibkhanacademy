@@ -19,7 +19,7 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 - [x] Rate limiting on auth/register, leads, cbt start-guest
 - [x] Remove `.env` from git; update `.gitignore`
 - [x] Session refresh / remember-me handling
-- [ ] Firebase auth context wired to portal gating (provider present; enforcement pending)
+- [x] Firebase auth context wired to portal gating
 
 ## Phase 2 — Enrollment & Course Access (Week 2)
 - [x] Enrollment CRUD API (admin): create, update, revoke
