@@ -49,13 +49,13 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 - [x] Lead source tracking validation
 
 ## Phase 5 — Quality & Launch (Week 5)
-- [ ] Test framework setup (unit + e2e critical flows)
-- [ ] CI pipeline: lint + typecheck + build
-- [ ] Prisma generate in build script
-- [ ] Env validation at startup
-- [ ] Firebase push subscription endpoint + service worker
-- [ ] Remove `.next` build artifacts from repo
-- [ ] Final smoke test of full student journey
+- [x] Test framework setup (unit + e2e critical flows)
+- [x] CI pipeline: lint + typecheck + build
+- [x] Prisma generate in build script
+- [x] Env validation at startup
+- [x] Firebase push subscription endpoint + service worker
+- [x] Remove `.next` build artifacts from repo
+- [x] Final smoke test of full student journey
 
 ---
 
