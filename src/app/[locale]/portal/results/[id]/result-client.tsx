@@ -46,9 +46,11 @@ interface ResultClientProps {
     explanationEn?: string | null;
   }>;
   isFreeStudent: boolean;
+  canReview?: boolean;
+  reviewPolicy?: string;
 }
 
-export function ResultClient({ locale, attempt, sections, items, isFreeStudent }: ResultClientProps) {
+export function ResultClient({ locale, attempt, sections, items, isFreeStudent, canReview = true, reviewPolicy = "AFTER_SUBMIT" }: ResultClientProps) {
   const isBn = locale === "bn";
   const [activeTab, setActiveTab] = React.useState<"summary" | "review">("summary");
 
@@ -182,15 +184,17 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent }
         </button>
 
         <button
-          onClick={() => setActiveTab("review")}
+          onClick={() => canReview && setActiveTab("review")}
+          disabled={!canReview}
           className={`py-3 px-4 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
             activeTab === "review"
               ? "border-[var(--primary)] text-[var(--primary)]"
               : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-          }`}
+          } ${!canReview ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           <BookOpen className="w-4 h-4" />
           <span>{isBn ? "প্রশ্ন পর্যালোচনা ও ব্যাখ্যা" : "Question Review"}</span>
+          {!canReview && <span className="text-[10px]">({reviewPolicy === "NEVER" ? (isBn ? "বন্ধ" : "Disabled") : (isBn ? "উইন্ডো বন্ধের পর" : "After window close")})</span>}
         </button>
       </div>
 

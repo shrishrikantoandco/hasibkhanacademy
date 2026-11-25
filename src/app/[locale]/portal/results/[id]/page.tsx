@@ -68,6 +68,17 @@ export default async function TestResultPage({
 
   const isFreeStudent = (attempt.user?.enrollments?.length ?? 0) === 0;
 
+  let canReview = true;
+  {
+    const policy = (attempt.test as any).reviewPolicy || "AFTER_SUBMIT";
+    if (userRole === "ADMIN") canReview = true;
+    else if (policy === "NEVER") canReview = false;
+    else if (policy === "AFTER_WINDOW_CLOSE") {
+      const assignment = await prisma.assignment.findFirst({ where: { testId: attempt.testId, OR: [{ isPublic: true }, { course: { enrollments: { some: { userId: session.user.id, status: "VERIFIED" } } } }] }, orderBy: { createdAt: "desc" } });
+      if (assignment?.closesAt && new Date() < assignment.closesAt) canReview = false;
+    }
+  }
+
   // Format sections
   const sectionsMap = attempt.test.sections.map((s) => ({
     id: s.id,
@@ -76,10 +87,9 @@ export default async function TestResultPage({
   }));
 
   // Format items with explanations
-  const itemsFormatted = attempt.items.map((it) => {
+  const itemsFormatted = canReview ? attempt.items.map((it) => {
     const q = it.question;
     const answerKey = (q.answerKey as any) || {};
-    const content = (q.content as any) || {};
 
     return {
       id: it.id,
@@ -95,7 +105,7 @@ export default async function TestResultPage({
       explanationBn: q.explanationBn,
       explanationEn: q.explanationEn,
     };
-  });
+  }) : [];
 
   return (
     <ResultClient
@@ -117,6 +127,8 @@ export default async function TestResultPage({
       sections={sectionsMap}
       items={itemsFormatted}
       isFreeStudent={isFreeStudent}
+      canReview={canReview}
+      reviewPolicy={(attempt.test as any).reviewPolicy || "AFTER_SUBMIT"}
     />
   );
 }
