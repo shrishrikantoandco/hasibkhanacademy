@@ -31,44 +31,24 @@ export async function POST(
     }
 
     const now = new Date();
-
-    // 1. Update Payment status
-    const updatedPayment = await prisma.payment.update({
-      where: { id: payment.id },
-      data: {
-        status: "VERIFIED",
-        verifiedAt: now,
-      },
-    });
-
-    // 2. Activate Enrollment
-    await prisma.enrollment.update({
-      where: { id: payment.enrollmentId },
-      data: { status: "VERIFIED" },
-    });
-
-    // 3. Update Lead status to ENROLLED if lead exists for this user/phone
     const user = payment.enrollment.user;
-    if (user.phone || user.email) {
-      await prisma.lead.updateMany({
-        where: {
-          OR: [
-            ...(user.phone ? [{ phone: user.phone }] : []),
-            ...(user.email ? [{ email: user.email }] : []),
-          ],
-        },
-        data: { status: "ENROLLED" },
-      });
-    }
-
-    // 4. Auto-decrement early bird seats if course toggle is ON
     const course = payment.enrollment.course;
-    if (course.autoDecrementSeats && course.earlyBirdSeatsLeft && course.earlyBirdSeatsLeft > 0) {
-      await prisma.course.update({
-        where: { id: course.id },
-        data: { earlyBirdSeatsLeft: course.earlyBirdSeatsLeft - 1 },
-      });
-    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.payment.update({ where: { id: payment.id }, data: { status: "VERIFIED", verifiedAt: now } });
+      await tx.enrollment.update({ where: { id: payment.enrollmentId }, data: { status: "VERIFIED" } });
+      if (user.phone || user.email) {
+        await tx.lead.updateMany({
+          where: { OR: [...(user.phone ? [{ phone: user.phone }] : []), ...(user.email ? [{ email: user.email }] : [])] },
+          data: { status: "ENROLLED" },
+        });
+      }
+      if (course.autoDecrementSeats && course.earlyBirdSeatsLeft && course.earlyBirdSeatsLeft > 0) {
+        await tx.course.update({ where: { id: course.id }, data: { earlyBirdSeatsLeft: course.earlyBirdSeatsLeft - 1 } });
+      }
+    });
+
+    const updatedPayment = await prisma.payment.findUnique({ where: { id: payment.id } });
 
     // 5. Send Welcome Email via Custom SMTP
     if (user.email) {
