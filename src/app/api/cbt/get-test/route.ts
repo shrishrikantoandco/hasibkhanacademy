@@ -86,6 +86,7 @@ export async function GET(req: Request) {
       questions: sec.questions.map((tq) => {
         const q = tq.question;
         const content = q.content as { options?: Array<{ id: string; text: string; romaji?: string; bn?: string }> } | null;
+        const answerKey = q.answerKey as any;
         return {
           id: q.id,
           testQuestionId: tq.id,
@@ -98,6 +99,7 @@ export async function GET(req: Request) {
           playLimit: q.group?.playLimit || 2,
           passage: q.group?.passage || null,
           options: (content?.options || []).map((o) => ({ id: o.id, text: o.text, romaji: o.romaji || null, bn: o.bn || null })),
+          ...(test.practiceMode ? { correctOptionId: answerKey?.correctOptionId || null, explanationBn: q.explanationBn || null } : {}),
         };
       }),
     }));
@@ -115,7 +117,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       success: true,
-      test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, totalQuestions, course: test.course, sections: sanitizedSections },
+      test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, practiceMode: Boolean((test as any).practiceMode), reviewPolicy: (test as any).reviewPolicy, totalQuestions, course: test.course, sections: sanitizedSections },
       user: session?.user ? { name: session.user.name, email: session.user.email } : null,
       attempt: attemptPayload,
     });

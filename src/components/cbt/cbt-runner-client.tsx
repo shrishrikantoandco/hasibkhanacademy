@@ -35,6 +35,8 @@ interface CbtQuestion {
   audioUrl?: string | null;
   playLimit?: number;
   passage?: string | null;
+  correctOptionId?: string | null;
+  explanationBn?: string | null;
   options: Array<{
     id: string;
     text: string;
@@ -61,6 +63,8 @@ interface CbtRunnerClientProps {
     scaleTo: number;
     passScore: number;
     totalQuestions: number;
+    practiceMode?: boolean;
+    reviewPolicy?: string;
     sections: CbtSection[];
   };
   candidate: {
@@ -110,7 +114,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
   const [zoomImage, setZoomImage] = React.useState<string | null>(null);
   const [showFurigana, setShowFurigana] = React.useState(true);
   const [audit, setAudit] = React.useState({ tabBlurCount: 0, fullscreenExitCount: 0, copyAttempts: 0 });
+  const [practiceRevealed, setPracticeRevealed] = React.useState<Record<string, boolean>>({});
   const itemStatsRef = React.useRef<Record<string, { timeSpentMs: number; firstAnsweredMs?: number; answerChanges: number; enteredAt?: number }>>({});
+  const practiceMode = Boolean(test.practiceMode);
 
   // 1. Initialize from localStorage and sync expiration
   React.useEffect(() => {
@@ -231,6 +237,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
   const handleSelectOption = (optionId: string) => {
     if (!currentQ || isCurrentSectionLocked) return;
+    if (practiceMode && practiceRevealed[currentQ.id]) return;
     const qid = currentQ.id;
     const prev = answers[qid];
     setAnswers((a) => ({ ...a, [qid]: optionId }));
@@ -238,6 +245,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
     if (!st.firstAnsweredMs) st.firstAnsweredMs = Math.max(0, test.durationMin * 60 * 1000 - timeLeftSec * 1000);
     if (prev && prev !== optionId) st.answerChanges += 1;
     itemStatsRef.current[qid] = st;
+    if (practiceMode) setPracticeRevealed((p) => ({ ...p, [qid]: true }));
   };
 
   const handleToggleFlag = () => {
@@ -525,18 +533,30 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               <div className="space-y-3">
                 {currentQ?.options.map((opt) => {
                   const isSelected = answers[currentQ.id] === opt.id;
+                  const revealed = Boolean(practiceMode && practiceRevealed[currentQ.id]);
+                  const correctId = (currentQ as any).correctOptionId;
+                  const isCorrectOpt = revealed && correctId === opt.id;
+                  const isWrongSelected = revealed && isSelected && correctId && correctId !== opt.id;
                   return (
-                    <button key={opt.id} onClick={() => handleSelectOption(opt.id)} disabled={isCurrentSectionLocked}
-                      className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-4 ${isSelected ? "bg-emerald-50 border-emerald-500 text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"} disabled:cursor-not-allowed`}>
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${isSelected ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"}`}>{opt.id}</div>
+                    <button key={opt.id} onClick={() => handleSelectOption(opt.id)} disabled={isCurrentSectionLocked || revealed}
+                      className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-4 ${isCorrectOpt ? "bg-emerald-50 border-emerald-500 text-slate-900" : isWrongSelected ? "bg-rose-50 border-rose-400 text-slate-900" : isSelected ? "bg-emerald-50 border-emerald-500 text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"} disabled:cursor-not-allowed`}>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${isCorrectOpt ? "bg-emerald-600 text-white" : isWrongSelected ? "bg-rose-500 text-white" : isSelected ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"}`}>{opt.id}</div>
                       <div className="space-y-0.5 flex-1 pt-0.5">
                         <div className="text-base font-semibold text-slate-900 leading-relaxed"><RubyText html={opt.text} showFurigana={showFurigana} /></div>
                         {opt.romaji && <div className="text-[11px] text-slate-400 font-mono">{opt.romaji}</div>}
                         {opt.bn && <div className="text-xs text-slate-500">{opt.bn}</div>}
+                        {revealed && isCorrectOpt && <div className="text-[11px] font-bold text-emerald-700 mt-1">{t("সঠিক উত্তর", "Correct answer")}</div>}
+                        {revealed && isWrongSelected && <div className="text-[11px] font-bold text-rose-700 mt-1">{t("আপনার উত্তর ভুল", "Your answer is incorrect")}</div>}
                       </div>
                     </button>
                   );
                 })}
+                {practiceMode && practiceRevealed[currentQ?.id] && (currentQ as any)?.explanationBn && (
+                  <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-sm text-slate-800">
+                    <div className="font-bold text-emerald-800 mb-1">{t("ব্যাখ্যা", "Explanation")}</div>
+                    <div>{(currentQ as any).explanationBn}</div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
