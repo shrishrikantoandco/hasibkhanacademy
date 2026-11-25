@@ -7,6 +7,7 @@ import { EnrollModal } from "@/components/enroll-modal";
 import { BannerSlider } from "@/components/banner-slider";
 import { ZenJapanBackground } from "@/components/zen-japan-background";
 import { SuccessStoriesSlider, SuccessImageItem } from "@/components/success-stories-slider";
+import { JapanAiChatbot } from "@/components/chat/japan-ai-chatbot";
 import {
   Sparkles,
   ArrowRight,
@@ -528,6 +529,7 @@ export function LandingClient({
         selectedCourseId={selectedCourseId}
         locale={locale}
       />
+      <JapanAiChatbot locale={locale} />
       </div>
     </div>
   );
