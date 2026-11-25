@@ -39,14 +39,14 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 - [x] Anti-cheat: tab blur detection + auto-submit
 
 ## Phase 4 — Materials & Success Stories (Week 4)
-- [ ] Material upload/list/download API (PDF/recording/link)
-- [ ] Enrollment gating on materials
-- [ ] Success stories: delete with file cleanup
-- [ ] Success stories: ordering + featured flag
-- [ ] Success stories: public pagination
-- [ ] Lead management: conversion automation
-- [ ] Lead management: follow-up scheduling + status workflow
-- [ ] Lead source tracking validation
+- [x] Material upload/list/download API (PDF/recording/link)
+- [x] Enrollment gating on materials
+- [x] Success stories: delete with file cleanup
+- [x] Success stories: ordering + featured flag
+- [x] Success stories: public pagination
+- [x] Lead management: conversion automation
+- [x] Lead management: follow-up scheduling + status workflow
+- [x] Lead source tracking validation
 
 ## Phase 5 — Quality & Launch (Week 5)
 - [ ] Test framework setup (unit + e2e critical flows)
