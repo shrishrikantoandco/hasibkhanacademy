@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { sendVerificationEmail } from "@/lib/mailer";
+import { claimGuestAttemptsForUser } from "@/lib/cbt-claim";
+import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
 import { z } from "zod";
 
 const registerSchema = z.object({
@@ -21,8 +23,8 @@ export async function POST(req: Request) {
     const body = await req.json();
     const data = registerSchema.parse(body);
 
-    const phone = data.phone?.trim() || null;
-    const email = data.email?.trim().toLowerCase() || null;
+    const phone = normalizePhone(data.phone);
+    const email = normalizeEmail(data.email);
 
     // Check duplicate phone
     if (phone) {
@@ -75,6 +77,10 @@ export async function POST(req: Request) {
         source: data.source,
         status: "NEW",
       },
+    });
+
+    await claimGuestAttemptsForUser({ id: user.id, phone, email }, "register").catch((err) => {
+      console.error("Failed to claim guest attempts:", err);
     });
 
     // Send verification email asynchronously if email was provided

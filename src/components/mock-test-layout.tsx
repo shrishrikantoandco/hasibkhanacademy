@@ -22,4 +22,3 @@ export function MockTestLayout({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-EOF

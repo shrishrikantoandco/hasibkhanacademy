@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { testId, name, whatsapp } = body;
+    const { testId, name, whatsapp, email } = body;
+    const candidatePhone = normalizePhone(whatsapp);
+    const candidateEmail = normalizeEmail(email);
 
-    if (!testId || !name || !whatsapp) {
+    if (!testId || !name || !candidatePhone) {
       return NextResponse.json(
-        { success: false, error: "Test ID, candidate name, and WhatsApp number are required" },
+        { success: false, error: "Test ID, candidate name, and valid WhatsApp number are required" },
         { status: 400 }
       );
     }
@@ -17,8 +20,10 @@ export async function POST(req: Request) {
       where: { id: testId },
       include: {
         sections: {
+          orderBy: { order: "asc" },
           include: {
             questions: {
+              orderBy: { order: "asc" },
               include: { question: true },
             },
           },
@@ -33,57 +38,56 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Capture/Upsert Lead for Sensei's WhatsApp follow-up
     await prisma.lead.create({
       data: {
-        name: name.trim(),
-        phone: whatsapp.trim(),
+        name: String(name).trim(),
+        phone: candidatePhone,
+        email: candidateEmail,
         courseId: test.courseId || null,
         source: "free-mock-test",
         notes: `Free mock test attempted: ${test.titleEn} (${test.id})`,
       },
     });
 
-    // 2. Create Guest Attempt
     const now = new Date();
     const expiresAt = new Date(now.getTime() + (test.durationMin || 60) * 60 * 1000);
 
     const attempt = await prisma.attempt.create({
       data: {
         testId: test.id,
-        candidateName: name.trim(),
-        candidatePhone: whatsapp.trim(),
+        candidateName: String(name).trim(),
+        candidatePhone,
+        candidateEmail,
         status: "IN_PROGRESS",
         startedAt: now,
         expiresAt,
       },
     });
 
-    // 3. Create AttemptItems snapshot
+    const items: any[] = [];
     let orderIndex = 1;
     for (const sec of test.sections) {
       for (const tq of sec.questions) {
         const q = tq.question;
-        await prisma.attemptItem.create({
-          data: {
-            attemptId: attempt.id,
-            questionId: q.id,
-            sectionId: sec.id,
-            order: orderIndex++,
-            marks: tq.marks || q.defaultMarks || 1,
-            skill: q.skill,
-            tags: q.tags,
-            snapshot: {
-              prompt: q.prompt,
-              promptBn: q.promptBn,
-              imageUrl: q.imageUrl,
-              audioUrl: q.audioUrl,
-              options: q.content,
-            },
+        items.push({
+          attemptId: attempt.id,
+          questionId: q.id,
+          sectionId: sec.id,
+          order: orderIndex++,
+          marks: tq.marks || q.defaultMarks || 1,
+          skill: q.skill,
+          tags: q.tags,
+          snapshot: {
+            prompt: q.prompt,
+            promptBn: q.promptBn,
+            imageUrl: q.imageUrl,
+            audioUrl: q.audioUrl || (q as any).group?.mediaUrl || null,
+            options: q.content,
           },
         });
       }
     }
+    if (items.length) await prisma.attemptItem.createMany({ data: items });
 
     return NextResponse.json({
       success: true,

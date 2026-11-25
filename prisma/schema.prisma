@@ -361,6 +361,9 @@ model Attempt {
   user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
   candidateName  String?
   candidatePhone String?
+  candidateEmail String?
+  claimedAt      DateTime?
+  claimSource    String?
   attemptNo      Int           @default(1)
   status         AttemptStatus @default(IN_PROGRESS)
   startedAt      DateTime      @default(now())
@@ -382,6 +385,8 @@ model Attempt {
 
   @@index([userId, submittedAt])
   @@index([testId])
+  @@index([candidatePhone])
+  @@index([candidateEmail])
 }
 
 model AttemptItem {

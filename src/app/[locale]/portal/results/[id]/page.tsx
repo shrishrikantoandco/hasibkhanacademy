@@ -45,10 +45,25 @@ export default async function TestResultPage({
     notFound();
   }
 
-  // Authorize: user's own attempt or ADMIN
+  // Authorize: user's own attempt, claimed guest attempt, or ADMIN
   const userRole = (session.user as unknown as { role?: string })?.role;
-  if (attempt.userId !== session.user.id && userRole !== "ADMIN") {
-    notFound();
+  const isOwner = attempt.userId === session.user.id;
+  if (!isOwner && userRole !== "ADMIN") {
+    if (attempt.userId == null) {
+      const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { phone: true, email: true } });
+      const { normalizePhone, normalizeEmail } = await import("@/lib/cbt-identity");
+      const myPhone = normalizePhone(me?.phone);
+      const myEmail = normalizeEmail(me?.email);
+      const attPhone = normalizePhone(attempt.candidatePhone);
+      const attEmail = normalizeEmail((attempt as any).candidateEmail);
+      if ((myPhone && attPhone && myPhone === attPhone) || (myEmail && attEmail && myEmail === attEmail)) {
+        await prisma.attempt.update({ where: { id: attempt.id }, data: { userId: session.user.id, claimedAt: attempt.claimedAt || new Date(), claimSource: (attempt as any).claimSource || "portal_result_access" } }).catch(() => {});
+      } else {
+        notFound();
+      }
+    } else {
+      notFound();
+    }
   }
 
   const isFreeStudent = (attempt.user?.enrollments?.length ?? 0) === 0;

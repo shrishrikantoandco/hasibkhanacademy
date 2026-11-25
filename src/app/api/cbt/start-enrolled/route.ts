@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
 
 export async function POST(req: Request) {
   try {
@@ -16,38 +17,29 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "Test ID is required" }, { status: 400 });
     }
 
-    const test = await prisma.test.findUnique({
-      where: { id: testId },
-      include: {
-        sections: {
-          include: {
-            questions: {
-              include: { question: true },
+    const [test, dbUser] = await Promise.all([
+      prisma.test.findUnique({
+        where: { id: testId },
+        include: {
+          sections: {
+            orderBy: { order: "asc" },
+            include: {
+              questions: { orderBy: { order: "asc" }, include: { question: true } },
             },
           },
         },
-      },
-    });
+      }),
+      prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true, phone: true, email: true, name: true } }),
+    ]);
 
     if (!test) {
       return NextResponse.json({ success: false, error: "Test not found" }, { status: 404 });
     }
 
-    // Check enrollment if test is not free
     if (!test.isFree) {
-      const user = await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { role: true },
-      });
-
-      if (user?.role !== "ADMIN" && test.courseId) {
+      if (dbUser?.role !== "ADMIN" && test.courseId) {
         const enrollment = await prisma.enrollment.findUnique({
-          where: {
-            userId_courseId: {
-              userId: session.user.id,
-              courseId: test.courseId,
-            },
-          },
+          where: { userId_courseId: { userId: session.user.id, courseId: test.courseId } },
         });
         if (!enrollment || enrollment.status !== "VERIFIED") {
           return NextResponse.json(
@@ -58,7 +50,6 @@ export async function POST(req: Request) {
       }
     }
 
-    // Check if there is an in-progress unexpired attempt
     const now = new Date();
     const existing = await prisma.attempt.findFirst({
       where: {
@@ -76,23 +67,22 @@ export async function POST(req: Request) {
         attemptId: existing.id,
         startedAt: existing.startedAt.toISOString(),
         expiresAt: existing.expiresAt.toISOString(),
-        candidateName: existing.candidateName || session.user.name,
+        candidateName: existing.candidateName || dbUser?.name || session.user.name,
       });
     }
 
-    // Count past attempts
-    const pastCount = await prisma.attempt.count({
-      where: { testId: test.id, userId: session.user.id },
-    });
-
+    const pastCount = await prisma.attempt.count({ where: { testId: test.id, userId: session.user.id } });
     const expiresAt = new Date(now.getTime() + (test.durationMin || 60) * 60 * 1000);
+    const candidatePhone = normalizePhone(dbUser?.phone || (session.user as any)?.phone);
+    const candidateEmail = normalizeEmail(dbUser?.email || session.user.email);
 
     const attempt = await prisma.attempt.create({
       data: {
         testId: test.id,
         userId: session.user.id,
-        candidateName: session.user.name,
-        candidatePhone: (session.user as any)?.phone || null,
+        candidateName: dbUser?.name || session.user.name,
+        candidatePhone,
+        candidateEmail,
         attemptNo: pastCount + 1,
         status: "IN_PROGRESS",
         startedAt: now,
@@ -100,31 +90,30 @@ export async function POST(req: Request) {
       },
     });
 
-    // Create AttemptItems snapshot
+    const items: any[] = [];
     let orderIndex = 1;
     for (const sec of test.sections) {
       for (const tq of sec.questions) {
         const q = tq.question;
-        await prisma.attemptItem.create({
-          data: {
-            attemptId: attempt.id,
-            questionId: q.id,
-            sectionId: sec.id,
-            order: orderIndex++,
-            marks: tq.marks || q.defaultMarks || 1,
-            skill: q.skill,
-            tags: q.tags,
-            snapshot: {
-              prompt: q.prompt,
-              promptBn: q.promptBn,
-              imageUrl: q.imageUrl,
-              audioUrl: q.audioUrl,
-              options: q.content,
-            },
+        items.push({
+          attemptId: attempt.id,
+          questionId: q.id,
+          sectionId: sec.id,
+          order: orderIndex++,
+          marks: tq.marks || q.defaultMarks || 1,
+          skill: q.skill,
+          tags: q.tags,
+          snapshot: {
+            prompt: q.prompt,
+            promptBn: q.promptBn,
+            imageUrl: q.imageUrl,
+            audioUrl: q.audioUrl || (q as any).group?.mediaUrl || null,
+            options: q.content,
           },
         });
       }
     }
+    if (items.length) await prisma.attemptItem.createMany({ data: items });
 
     return NextResponse.json({
       success: true,

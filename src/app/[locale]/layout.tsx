@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Noto_Serif_Bengali, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -7,22 +6,9 @@ import { SessionProvider } from "@/components/session-provider";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { MobileCta } from "@/components/mobile-cta";
+import { SetHtmlLang } from "@/components/set-html-lang";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
-
-const notoSerifBn = Noto_Serif_Bengali({
-  subsets: ["bengali"],
-  variable: "--font-bn",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
-});
 
 export const metadata: Metadata = {
   title: "Hasib Khan Academy | হাসিব খান একাডেমি — Japanese Language & JFT-Basic",
@@ -45,7 +31,8 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <div className={`${notoSerifBn.variable} ${plusJakartaSans.variable} min-h-screen flex flex-col antialiased pb-16 sm:pb-0`}>
+    <div className="min-h-screen flex flex-col antialiased pb-16 sm:pb-0">
+      <SetHtmlLang lang={locale} />
       <SessionProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <NextIntlClientProvider locale={locale} messages={messages}>

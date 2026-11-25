@@ -11,7 +11,7 @@ export default function CbtLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 antialiased font-sans">
+    <div className="min-h-screen bg-[#f4f7fb] text-slate-900 antialiased font-sans">
       {children}
     </div>
   );

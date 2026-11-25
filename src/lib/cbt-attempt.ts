@@ -1,0 +1,145 @@
+import { prisma } from "@/lib/prisma";
+import { evaluateCbtAttempt } from "@/lib/cbt-evaluator";
+
+type SubmitArgs = { attemptId: string; answers?: Record<string, string>; flaggedIds?: string[]; timeSpentSec?: number; force?: boolean };
+
+function snapshotCorrectOption(snapshot: any, fallback?: string | null) {
+  const opts = Array.isArray(snapshot?.options) ? snapshot.options : Array.isArray(snapshot?.options?.options) ? snapshot.options.options : [];
+  const marked = opts.find((o: any) => o?.isCorrect || o?.correct);
+  return marked?.id || fallback || null;
+}
+
+export async function submitAttempt(args: SubmitArgs) {
+  const attempt = await prisma.attempt.findUnique({
+    where: { id: args.attemptId },
+    include: {
+      test: { select: { id: true, titleBn: true, titleEn: true, scaleTo: true, passScore: true, course: { select: { slug: true, titleBn: true } } } },
+      items: { orderBy: { order: "asc" } },
+    },
+  });
+  if (!attempt) return { ok: false as const, status: 404, error: "Attempt not found" };
+
+  if (attempt.status === "SUBMITTED") {
+    return {
+      ok: true as const,
+      alreadySubmitted: true,
+      result: {
+        attemptId: attempt.id,
+        testTitleBn: attempt.test.titleBn,
+        testTitleEn: attempt.test.titleEn,
+        courseSlug: attempt.test.course?.slug || null,
+        courseTitle: attempt.test.course?.titleBn || null,
+        candidateName: attempt.candidateName || "Candidate",
+        candidatePhone: attempt.candidatePhone || null,
+        submittedAt: (attempt.submittedAt || attempt.updatedAt).toISOString(),
+        timeSpentSec: attempt.timeSpentSec || 0,
+        evaluation: {
+          rawScore: Number(attempt.rawScore || 0),
+          maxScore: Number(attempt.maxScore || 0),
+          scaledScore: Number(attempt.scaledScore || 0),
+          percentage: Number(attempt.maxScore || 0) > 0 ? Math.round((Number(attempt.rawScore || 0) / Number(attempt.maxScore || 1)) * 100) : 0,
+          passed: Boolean(attempt.passed),
+          cefrBand: attempt.cefrBand || "Fail",
+          sectionScores: (attempt.sectionStats as any) || {},
+          itemResults: attempt.items.map((it) => ({
+            questionId: it.questionId,
+            sectionId: it.sectionId,
+            order: it.order,
+            marks: Number(it.marks || 0),
+            awarded: Number(it.awarded || 0),
+            isCorrect: Boolean(it.isCorrect),
+            chosenOptionId: (it.response as any)?.selectedOptionId || null,
+            correctOptionId: snapshotCorrectOption(it.snapshot),
+            explanationBn: (it.snapshot as any)?.explanationBn || null,
+            transcriptJp: (it.snapshot as any)?.transcriptJp || null,
+            transcriptBn: (it.snapshot as any)?.transcriptBn || null,
+          })),
+        },
+      },
+    };
+  }
+
+  const now = new Date();
+  const expired = now > attempt.expiresAt;
+  const answers = args.answers || {};
+  const flagged = new Set(args.flaggedIds || []);
+
+  // Fill correct answers from Question table only if missing in snapshot
+  const missingCorrectIds = attempt.items.filter((it) => !snapshotCorrectOption(it.snapshot)).map((it) => it.questionId);
+  const correctByQuestion = new Map<string, string | null>();
+  if (missingCorrectIds.length) {
+    const qs = await prisma.question.findMany({ where: { id: { in: missingCorrectIds } }, select: { id: true, answerKey: true, explanationBn: true, group: { select: { transcripts: true } } } });
+    for (const q of qs) {
+      const key = q.answerKey as any;
+      correctByQuestion.set(q.id, key?.correctOptionId || null);
+    }
+  }
+
+  const questions = attempt.items.map((it) => {
+    const snap: any = it.snapshot || {};
+    const transcripts = snap.transcriptJp || snap.transcriptBn ? { jp: snap.transcriptJp, bn: snap.transcriptBn } : null;
+    return {
+      id: it.questionId,
+      sectionId: it.sectionId,
+      sectionTitle: snap.sectionTitle || it.sectionId,
+      order: it.order,
+      marks: Number(it.marks || 1),
+      correctOptionId: snapshotCorrectOption(it.snapshot, correctByQuestion.get(it.questionId)) || "A",
+      explanationBn: snap.explanationBn || null,
+      transcriptJp: transcripts?.jp || null,
+      transcriptBn: transcripts?.bn || null,
+    };
+  });
+
+  const evaluation = evaluateCbtAttempt({ submittedAnswers: answers, questions, scaleTo: attempt.test.scaleTo || 250, passScore: attempt.test.passScore || 200 });
+  const timeSpentSec = Math.max(1, Math.min(Number(args.timeSpentSec || 0) || Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000), (attempt.test as any).durationMin ? (attempt.test as any).durationMin * 60 + 300 : 24 * 3600));
+
+  const updates = evaluation.itemResults.map((r) => {
+    const item = attempt.items.find((i) => i.questionId === r.questionId);
+    if (!item) return null;
+    return prisma.attemptItem.update({
+      where: { id: item.id },
+      data: {
+        response: r.chosenOptionId ? { selectedOptionId: r.chosenOptionId } : undefined,
+        isCorrect: r.isCorrect,
+        awarded: r.awarded,
+        flagged: flagged.has(r.questionId),
+      },
+    });
+  }).filter(Boolean) as any[];
+
+  await prisma.$transaction([
+    prisma.attempt.update({
+      where: { id: attempt.id },
+      data: {
+        status: "SUBMITTED",
+        submittedAt: now,
+        rawScore: evaluation.rawScore,
+        maxScore: evaluation.maxScore,
+        scaledScore: evaluation.scaledScore,
+        cefrBand: evaluation.cefrBand,
+        passed: evaluation.passed,
+        timeSpentSec,
+        sectionStats: evaluation.sectionScores,
+      },
+    }),
+    ...updates,
+  ]);
+
+  return {
+    ok: true as const,
+    expired,
+    result: {
+      attemptId: attempt.id,
+      testTitleBn: attempt.test.titleBn,
+      testTitleEn: attempt.test.titleEn,
+      courseSlug: attempt.test.course?.slug || null,
+      courseTitle: attempt.test.course?.titleBn || null,
+      candidateName: attempt.candidateName || "Candidate",
+      candidatePhone: attempt.candidatePhone || null,
+      submittedAt: now.toISOString(),
+      timeSpentSec,
+      evaluation,
+    },
+  };
+}

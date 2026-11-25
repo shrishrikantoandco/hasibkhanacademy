@@ -2,7 +2,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Link } from "@/i18n/routing";
 import { formatDate } from "@/lib/utils";
-import { History, Award, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { claimGuestAttemptsForUser } from "@/lib/cbt-claim";
 
 export default async function ResultsHistoryPage({
   params,
@@ -15,9 +16,12 @@ export default async function ResultsHistoryPage({
 
   if (!session?.user?.id) return null;
 
+  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { id: true, phone: true, email: true } });
+  if (user) await claimGuestAttemptsForUser(user, "portal_results").catch(() => {});
+
   const attempts = await prisma.attempt.findMany({
     where: { userId: session.user.id },
-    include: { test: true },
+    include: { test: { select: { id: true, titleBn: true, titleEn: true, scaleTo: true } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -90,7 +94,7 @@ export default async function ResultsHistoryPage({
                       )}
                     </td>
                     <td className="p-3.5 font-bold font-mono text-[var(--primary)] text-sm">
-                      {Number(att.scaledScore || 0)} / 250
+                      {Number(att.scaledScore || 0)} / {att.test.scaleTo || 250}
                     </td>
                     <td className="p-3.5 text-right">
                       {att.status === "SUBMITTED" ? (

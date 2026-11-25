@@ -1,4 +1,19 @@
 import "./globals.css";
+import { Noto_Serif_Bengali, Plus_Jakarta_Sans } from "next/font/google";
+
+const notoSerifBn = Noto_Serif_Bengali({
+  subsets: ["bengali"],
+  variable: "--font-bn",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+});
 
 export default function RootLayout({
   children,
@@ -7,7 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>{children}</body>
+      <body className={`${notoSerifBn.variable} ${plusJakartaSans.variable}`}>{children}</body>
     </html>
   );
 }

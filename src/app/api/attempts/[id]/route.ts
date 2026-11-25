@@ -15,4 +15,3 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
   return NextResponse.json({ success: true, attempt, serverNow: new Date().toISOString() });
 }
-EOF

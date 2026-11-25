@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { sendStudentOnboardingEmail } from "@/lib/mailer";
+import { claimGuestAttemptsForUser } from "@/lib/cbt-claim";
+import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 
@@ -14,9 +16,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "UID is required" }, { status: 400 });
     }
 
-    const cleanEmail = email ? (email as string).trim().toLowerCase() : null;
+    const cleanEmail = normalizeEmail(email);
     const cleanName = name ? (name as string).trim() : "Student";
     const cleanImage = image ? (image as string).trim() : null;
+    const cleanPhone = normalizePhone(phone);
 
     // Check if user exists by email or uid
     let user = null;
@@ -46,6 +49,9 @@ export async function POST(req: Request) {
       if (cleanName && user.name === "Student") {
         updateData.name = cleanName;
       }
+      if (cleanPhone && !user.phone) {
+        updateData.phone = cleanPhone;
+      }
 
       if (Object.keys(updateData).length > 0) {
         user = await prisma.user.update({
@@ -62,7 +68,7 @@ export async function POST(req: Request) {
           id: uid,
           name: cleanName,
           email: cleanEmail,
-          phone: phone || null,
+          phone: cleanPhone || null,
           image: cleanImage,
           passwordHash: randomHash,
           role: "STUDENT",
@@ -106,6 +112,10 @@ export async function POST(req: Request) {
         }).catch((err) => console.warn("Onboarding email error:", err));
       }
     }
+
+    await claimGuestAttemptsForUser({ id: user.id, phone: user.phone || cleanPhone, email: user.email || cleanEmail }, "auth-sync").catch((err) => {
+      console.warn("Failed to claim guest attempts on sync:", err);
+    });
 
     return NextResponse.json({
       success: true,
