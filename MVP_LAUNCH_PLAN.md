@@ -22,8 +22,8 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 - [ ] Firebase auth context wired to portal gating
 
 ## Phase 2 — Enrollment & Course Access (Week 2)
-- [ ] Enrollment CRUD API (admin): create, update, revoke
-- [ ] Student "my enrollments" endpoint
+- [x] Enrollment CRUD API (admin): create, update, revoke
+- [x] Student "my enrollments" endpoint
 - [ ] Access guard middleware for enrolled-only content
 - [ ] Course progress model + update on test submit
 - [ ] Atomic lead → user → enrollment conversion transaction
