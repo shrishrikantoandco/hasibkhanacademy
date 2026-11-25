@@ -19,20 +19,25 @@ export default async function CourseDetailPage({
       materials: {
         orderBy: { order: "asc" },
       },
-      tests: {
-        where: { status: "PUBLISHED", isFree: true },
-        select: {
-          id: true,
-          titleBn: true,
-          titleEn: true,
-          durationMin: true,
-          scaleTo: true,
-          passScore: true,
-          isFree: true,
-        },
-      },
     },
   });
+
+  // Fetch all published free tests (shown on every course page)
+  const freeTests: Array<{
+    id: string;
+    titleBn: string;
+    titleEn: string;
+    durationMin: number;
+    scaleTo: number;
+    passScore: number;
+    isFree: boolean;
+  }> = await prisma.$queryRaw`
+    SELECT id, "titleBn", "titleEn", "durationMin", "scaleTo", "passScore", "isFree"
+    FROM "Test"
+    WHERE status = 'PUBLISHED'
+      AND "isFree" = true
+    ORDER BY "titleEn" ASC
+  `;
 
   if (!course || !course.isPublished) {
     notFound();
@@ -81,7 +86,7 @@ export default async function CourseDetailPage({
           title: m.title,
           type: m.type,
         })),
-        freeTests: course.tests.map((t) => ({
+        freeTests: freeTests.map((t) => ({
           id: t.id,
           titleBn: t.titleBn,
           titleEn: t.titleEn,

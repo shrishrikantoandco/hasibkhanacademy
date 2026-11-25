@@ -122,6 +122,27 @@ export async function sendVerificationEmail(to: string, name: string, token: str
   }
 }
 
+export async function sendResetEmail(to: string, name: string, token: string) {
+  const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${token}`;
+  const contentHtml = `
+    <p style="margin-top: 0; font-size: 16px;">প্রিয় <strong>${name}</strong>,</p>
+    <p>আপনার পাসওয়ার্ড রিসেট করার অনুরোধ পাওয়া গেছে। নিচের বাটনে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন:</p>
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${resetUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block;">পাসওয়ার্ড রিসেট করুন</a>
+    </div>
+    <p style="font-size: 13px; color: #6B665E;">লিংকটি ১ ঘণ্টা সক্রিয় থাকবে।</p>
+  `;
+  const html = buildEmailTemplate({ headerTitle: "পাসওয়ার্ড রিসেট", contentHtml });
+  try {
+    const info = await mailer.sendMail({ from, to, subject: "পাসওয়ার্ড রিসেট — হাসিব খান একাডেমি", html });
+    return { success: true, messageId: info.messageId };
+  } catch (err) {
+    const error = err as Error;
+    console.error("[Mailer Error] sendResetEmail:", error);
+    return { success: false, error: error.message };
+  }
+}
+
 export async function sendWelcomeEmail({
   to,
   name,

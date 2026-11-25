@@ -15,15 +15,15 @@ export default async function CbtTestPage({
     notFound();
   }
 
-  const test = await prisma.test.findUnique({
-    where: { id: testId },
-    select: {
-      id: true,
-      courseId: true,
-      isFree: true,
-      status: true,
-    },
-  });
+  const [testRow] = await prisma.$queryRaw<
+    Array<{ id: string; courseId: string | null; isFree: boolean; status: string }>
+  >`
+    SELECT id, "courseId", "isFree", status
+    FROM "Test"
+    WHERE id = ${testId}
+    LIMIT 1
+  `;
+  const test = testRow ?? null;
 
   if (!test || test.status !== "PUBLISHED") {
     notFound();
