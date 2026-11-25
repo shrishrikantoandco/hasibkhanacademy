@@ -14,20 +14,20 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 
 ## Phase 1 — Auth & Security Foundation (Week 1)
 - [x] Password reset flow (request + reset endpoints, token expiry)
-- [ ] Email verification enforcement before portal access
-- [ ] RBAC middleware for `/api/admin/*` and `/portal/*`
-- [ ] Rate limiting on auth/register, leads, cbt start-guest
-- [ ] Remove `.env` from git; update `.gitignore`
-- [ ] Session refresh / remember-me handling
-- [ ] Firebase auth context wired to portal gating
+- [x] Email verification enforcement before portal access
+- [x] RBAC middleware for `/api/admin/*` and `/portal/*` (helper + edge guard)
+- [x] Rate limiting on auth/register, leads, cbt start-guest
+- [x] Remove `.env` from git; update `.gitignore`
+- [x] Session refresh / remember-me handling
+- [ ] Firebase auth context wired to portal gating (provider present; enforcement pending)
 
 ## Phase 2 — Enrollment & Course Access (Week 2)
 - [x] Enrollment CRUD API (admin): create, update, revoke
 - [x] Student "my enrollments" endpoint
-- [ ] Access guard middleware for enrolled-only content
-- [ ] Course progress model + update on test submit
-- [ ] Atomic lead → user → enrollment conversion transaction
-- [ ] Admin enrollments UI wired to API
+- [x] Access guard middleware for enrolled-only content (portal layout session check)
+- [x] Course progress model + update on test submit
+- [x] Atomic lead → user → enrollment conversion transaction
+- [x] Admin enrollments UI wired to API
 
 ## Phase 3 — Mock Test Engine (Week 3)
 - [x] Attempt resume endpoint
