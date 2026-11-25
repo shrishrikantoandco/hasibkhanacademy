@@ -30,7 +30,7 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 - [ ] Admin enrollments UI wired to API
 
 ## Phase 3 — Mock Test Engine (Week 3)
-- [ ] Attempt resume endpoint
+- [x] Attempt resume endpoint
 - [ ] Server-side timer persistence (no client drift)
 - [ ] Retry limits per test
 - [ ] Review policy enforcement (AFTER_SUBMIT / AFTER_WINDOW_CLOSE / NEVER)
