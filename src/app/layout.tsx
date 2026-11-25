@@ -1,4 +1,6 @@
 import "./globals.css";
+import { validateEnv } from "@/lib/env";
+validateEnv();
 import { Noto_Serif_Bengali, Plus_Jakarta_Sans } from "next/font/google";
 
 const notoSerifBn = Noto_Serif_Bengali({
