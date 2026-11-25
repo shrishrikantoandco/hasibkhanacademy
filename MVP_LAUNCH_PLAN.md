@@ -31,12 +31,12 @@ Project: Hasib Khan Academy (Next.js 16 + Prisma/PostgreSQL + NextAuth v5 + Fire
 
 ## Phase 3 — Mock Test Engine (Week 3)
 - [x] Attempt resume endpoint
-- [ ] Server-side timer persistence (no client drift)
-- [ ] Retry limits per test
-- [ ] Review policy enforcement (AFTER_SUBMIT / AFTER_WINDOW_CLOSE / NEVER)
-- [ ] Result detail API with per-question breakdown
-- [ ] Dedicated mock test layout (fullscreen, timer, auto-submit, tab-blur flag)
-- [ ] Anti-cheat: tab blur detection + auto-submit
+- [x] Server-side timer persistence (expiresAt)
+- [x] Retry limits per test
+- [x] Review policy enforcement (AFTER_SUBMIT / AFTER_WINDOW_CLOSE / NEVER)
+- [x] Result detail API with per-question breakdown
+- [x] Dedicated mock test layout (fullscreen, timer, auto-submit, tab-blur flag)
+- [x] Anti-cheat: tab blur detection + auto-submit
 
 ## Phase 4 — Materials & Success Stories (Week 4)
 - [ ] Material upload/list/download API (PDF/recording/link)
