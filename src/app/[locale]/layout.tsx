@@ -45,19 +45,17 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning className={`${notoSerifBn.variable} ${plusJakartaSans.variable}`}>
-      <body className="min-h-screen flex flex-col antialiased pb-16 sm:pb-0">
-        <SessionProvider>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-            <NextIntlClientProvider locale={locale} messages={messages}>
-              <Navbar />
-              <main className="flex-1 relative z-10">{children}</main>
-              <Footer />
-              <MobileCta />
-            </NextIntlClientProvider>
-          </ThemeProvider>
-        </SessionProvider>
-      </body>
-    </html>
+    <div className={`${notoSerifBn.variable} ${plusJakartaSans.variable} min-h-screen flex flex-col antialiased pb-16 sm:pb-0`}>
+      <SessionProvider>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <Navbar />
+            <main className="flex-1 relative z-10">{children}</main>
+            <Footer />
+            <MobileCta />
+          </NextIntlClientProvider>
+        </ThemeProvider>
+      </SessionProvider>
+    </div>
   );
 }
