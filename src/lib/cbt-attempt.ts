@@ -13,7 +13,7 @@ export async function submitAttempt(args: SubmitArgs) {
   const attempt = await prisma.attempt.findUnique({
     where: { id: args.attemptId },
     include: {
-      test: { select: { id: true, titleBn: true, titleEn: true, scaleTo: true, passScore: true, course: { select: { slug: true, titleBn: true } } } },
+      test: { select: { id: true, titleBn: true, titleEn: true, scaleTo: true, passScore: true, courseId: true, course: { select: { slug: true, titleBn: true } } } },
       items: { orderBy: { order: "asc" } },
     },
   });
@@ -114,6 +114,15 @@ export async function submitAttempt(args: SubmitArgs) {
 
   const mergedAudit = args.audit && typeof args.audit === "object" ? { ...((attempt.audit as any) || {}), ...args.audit, submittedExpired: expired } : { ...((attempt.audit as any) || {}), submittedExpired: expired };
 
+  const progressOps: any[] = [];
+  if (attempt.userId && attempt.test.courseId) {
+    progressOps.push(prisma.courseProgress.upsert({
+      where: { userId_courseId: { userId: attempt.userId, courseId: attempt.test.courseId } },
+      create: { userId: attempt.userId, courseId: attempt.test.courseId, progressPct: 0, completedTests: 1, lastActivityAt: now },
+      update: { completedTests: { increment: 1 }, lastActivityAt: now },
+    }));
+  }
+
   await prisma.$transaction([
     prisma.attempt.update({
       where: { id: attempt.id },
@@ -131,6 +140,7 @@ export async function submitAttempt(args: SubmitArgs) {
       },
     }),
     ...updates,
+    ...progressOps,
   ]);
 
   return {

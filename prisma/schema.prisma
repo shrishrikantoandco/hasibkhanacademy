@@ -90,6 +90,7 @@ model User {
 
   enrollments       Enrollment[]
   attempts          Attempt[]
+  courseProgress    CourseProgress[]
   leads             Lead[]
   successStories    SuccessStory[]
 
@@ -147,6 +148,7 @@ model Course {
   assignments        Assignment[]
   leads              Lead[]
   tests              Test[]
+  courseProgress     CourseProgress[]
 }
 
 model Batch {
@@ -198,6 +200,23 @@ model Payment {
   updatedAt       DateTime      @updatedAt
 
   @@index([enrollmentId])
+}
+
+model CourseProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progressPct Int      @default(0)
+  completedTests Int   @default(0)
+  lastActivityAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
 }
 
 model Material {
