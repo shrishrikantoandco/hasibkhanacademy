@@ -107,6 +107,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
   const [scorecardData, setScorecardData] = React.useState<any | null>(null);
   const [timeLeftSec, setTimeLeftSec] = React.useState<number>(test.durationMin * 60);
+  const [zoomImage, setZoomImage] = React.useState<string | null>(null);
 
   // 1. Initialize from localStorage and sync expiration
   React.useEffect(() => {
@@ -394,7 +395,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               {/* Visual Image / Poster */}
               {currentQ.imageUrl && (
                 <div className="p-3 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-                  <img src={currentQ.imageUrl} alt="Question Illustration" className="w-full max-h-72 object-contain rounded-xl mx-auto" />
+                  <button type="button" onClick={() => setZoomImage(currentQ.imageUrl!)} className="block w-full cursor-zoom-in" aria-label="Zoom image">
+                    <img src={currentQ.imageUrl} alt="Question Illustration" className="w-full max-h-72 object-contain rounded-xl mx-auto" />
+                  </button>
                 </div>
               )}
             </div>
@@ -533,7 +536,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
       )}
       {submitModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl text-slate-900 space-y-6">
+          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl text-slate-900 space-y-6">
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto"><CheckCircle2 className="w-6 h-6" /></div>
               <h2 className="text-lg font-black">{t("আপনি কি পরীক্ষা সাবমিট করতে চান?", "Submit your test?")}</h2>
@@ -544,12 +547,27 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               <div><span className="text-[10px] text-slate-500 block font-bold">{t("ফ্ল্যাগ করেছেন", "Flagged")}</span><span className="font-black text-amber-600 text-base">{flaggedCount}</span></div>
               <div><span className="text-[10px] text-slate-500 block font-bold">{t("বাকি আছে", "Remaining")}</span><span className="font-black text-rose-600 text-base">{unansweredCount}</span></div>
             </div>
-            {unansweredCount > 0 && <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs"><AlertTriangle className="w-4 h-4 shrink-0" /><span>{t(`আপনার এখনো ${unansweredCount}টি প্রশ্নের উত্তর দেওয়া বাকি আছে।`, `${unansweredCount} questions are still unanswered.`)}</span></div>}
+            {unansweredCount > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs"><AlertTriangle className="w-4 h-4 shrink-0" /><span>{t(`আপনার এখনো ${unansweredCount}টি প্রশ্নের উত্তর দেওয়া বাকি আছে।`, `${unansweredCount} questions are still unanswered.`)}</span></div>
+                <div className="max-h-28 overflow-y-auto flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
+                  {allQuestions.map((q, i) => !answers[q.id] ? (
+                    <button key={q.id} type="button" onClick={() => { setCurrentIndex(i); setSubmitModalOpen(false); setGridDrawerOpen(false); }} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white border border-rose-200 text-rose-700 hover:bg-rose-50">{i + 1}</button>
+                  ) : null)}
+                </div>
+              </div>
+            )}
             <div className="flex items-center justify-end gap-3 pt-2">
               <button type="button" onClick={() => setSubmitModalOpen(false)} className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs">{t("টেস্টে ফিরে যান", "Back to test")}</button>
               <button type="button" disabled={isSubmitting} onClick={handleFinalSubmit} className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm disabled:opacity-50">{isSubmitting ? t("মূল্যায়ন হচ্ছে...", "Submitting...") : t("হ্যাঁ, সাবমিট করুন", "Yes, submit")}</button>
             </div>
           </div>
+        </div>
+      )}
+      {zoomImage && (
+        <div className="fixed inset-0 z-[60] bg-black/80 p-4 flex items-center justify-center" onClick={() => setZoomImage(null)}>
+          <button type="button" className="absolute top-4 right-4 p-2 rounded-lg bg-white/10 text-white hover:bg-white/20" onClick={() => setZoomImage(null)}><X className="w-5 h-5" /></button>
+          <img src={zoomImage} alt="Zoomed question" className="max-w-full max-h-full object-contain rounded-lg" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>
