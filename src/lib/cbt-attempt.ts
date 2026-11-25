@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { evaluateCbtAttempt } from "@/lib/cbt-evaluator";
 
-type SubmitArgs = { attemptId: string; answers?: Record<string, string>; flaggedIds?: string[]; timeSpentSec?: number; force?: boolean };
+type SubmitArgs = { attemptId: string; answers?: Record<string, string>; flaggedIds?: string[]; timeSpentSec?: number; audit?: any; itemStats?: Record<string, { timeSpentMs?: number; firstAnsweredMs?: number; answerChanges?: number }>; force?: boolean };
 
 function snapshotCorrectOption(snapshot: any, fallback?: string | null) {
   const opts = Array.isArray(snapshot?.options) ? snapshot.options : Array.isArray(snapshot?.options?.options) ? snapshot.options.options : [];
@@ -97,6 +97,7 @@ export async function submitAttempt(args: SubmitArgs) {
   const updates = evaluation.itemResults.map((r) => {
     const item = attempt.items.find((i) => i.questionId === r.questionId);
     if (!item) return null;
+    const stats = args.itemStats?.[r.questionId] || {};
     return prisma.attemptItem.update({
       where: { id: item.id },
       data: {
@@ -104,9 +105,14 @@ export async function submitAttempt(args: SubmitArgs) {
         isCorrect: r.isCorrect,
         awarded: r.awarded,
         flagged: flagged.has(r.questionId),
+        ...(Number.isFinite(stats.timeSpentMs) ? { timeSpentMs: Math.max(0, Number(stats.timeSpentMs)) } : {}),
+        ...(Number.isFinite(stats.firstAnsweredMs) ? { firstAnsweredMs: Math.max(0, Number(stats.firstAnsweredMs)) } : {}),
+        ...(Number.isFinite(stats.answerChanges) ? { answerChanges: Math.max(0, Number(stats.answerChanges)) } : {}),
       },
     });
   }).filter(Boolean) as any[];
+
+  const mergedAudit = args.audit && typeof args.audit === "object" ? { ...((attempt.audit as any) || {}), ...args.audit, submittedExpired: expired } : { ...((attempt.audit as any) || {}), submittedExpired: expired };
 
   await prisma.$transaction([
     prisma.attempt.update({
@@ -121,6 +127,7 @@ export async function submitAttempt(args: SubmitArgs) {
         passed: evaluation.passed,
         timeSpentSec,
         sectionStats: evaluation.sectionScores,
+        audit: mergedAudit,
       },
     }),
     ...updates,

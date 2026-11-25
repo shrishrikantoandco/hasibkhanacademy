@@ -108,6 +108,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
   const [scorecardData, setScorecardData] = React.useState<any | null>(null);
   const [timeLeftSec, setTimeLeftSec] = React.useState<number>(test.durationMin * 60);
   const [zoomImage, setZoomImage] = React.useState<string | null>(null);
+  const [showFurigana, setShowFurigana] = React.useState(true);
+  const [audit, setAudit] = React.useState({ tabBlurCount: 0, fullscreenExitCount: 0, copyAttempts: 0 });
+  const itemStatsRef = React.useRef<Record<string, { timeSpentMs: number; firstAnsweredMs?: number; answerChanges: number; enteredAt?: number }>>({});
 
   // 1. Initialize from localStorage and sync expiration
   React.useEffect(() => {
@@ -121,6 +124,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
         if (parsed.lockedSectionIds) setLockedSectionIds(parsed.lockedSectionIds);
         if (typeof parsed.currentIndex === "number") setCurrentIndex(Math.min(Math.max(0, parsed.currentIndex), Math.max(0, allQuestions.length - 1)));
         if (parsed.lang === "bn" || parsed.lang === "en") setLang(parsed.lang);
+        if (typeof parsed.showFurigana === "boolean") setShowFurigana(parsed.showFurigana);
+        if (parsed.audit) setAudit((a) => ({ ...a, ...parsed.audit }));
+        if (parsed.itemStats) itemStatsRef.current = parsed.itemStats;
       }
     } catch {
       // ignore
@@ -141,23 +147,48 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
     return () => clearInterval(interval);
   }, [candidate.attemptId, candidate.expiresAt]);
 
+  React.useEffect(() => {
+    const onVis = () => { if (document.visibilityState === "hidden") setAudit((a) => ({ ...a, tabBlurCount: a.tabBlurCount + 1 })); };
+    const onFs = () => { const fs = Boolean(document.fullscreenElement); setIsFullscreen(fs); if (!fs) setAudit((a) => ({ ...a, fullscreenExitCount: a.fullscreenExitCount + 1 })); };
+    const onCopy = (e: ClipboardEvent) => { e.preventDefault(); setAudit((a) => ({ ...a, copyAttempts: a.copyAttempts + 1 })); };
+    document.addEventListener("visibilitychange", onVis);
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("copy", onCopy);
+    document.addEventListener("cut", onCopy);
+    document.addEventListener("contextmenu", onCopy as any);
+    return () => { document.removeEventListener("visibilitychange", onVis); document.removeEventListener("fullscreenchange", onFs); document.removeEventListener("copy", onCopy); document.removeEventListener("cut", onCopy); document.removeEventListener("contextmenu", onCopy as any); };
+  }, []);
+
+  React.useEffect(() => {
+    const qid = currentQ?.id;
+    if (!qid) return;
+    itemStatsRef.current[qid] = itemStatsRef.current[qid] || { timeSpentMs: 0, answerChanges: 0 };
+    itemStatsRef.current[qid].enteredAt = Date.now();
+    return () => {
+      const s = itemStatsRef.current[qid];
+      if (s?.enteredAt) { s.timeSpentMs += Date.now() - s.enteredAt; s.enteredAt = undefined; }
+    };
+  }, [currentQ?.id]);
+
   // Save to localStorage on changes
   React.useEffect(() => {
     const storageKey = `cbt_exam_${candidate.attemptId}`;
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ answers, flaggedIds, lockedSectionIds, lang, currentIndex, updatedAt: Date.now() })
+        JSON.stringify({ answers, flaggedIds, lockedSectionIds, lang, currentIndex, showFurigana, audit, itemStats: itemStatsRef.current, updatedAt: Date.now() })
       );
     } catch {
       // ignore
     }
-  }, [answers, flaggedIds, lockedSectionIds, lang, currentIndex, candidate.attemptId]);
+  }, [answers, flaggedIds, lockedSectionIds, lang, currentIndex, showFurigana, audit, candidate.attemptId]);
 
   // Background sync every 20 seconds
   React.useEffect(() => {
     const syncInterval = setInterval(() => {
       if (scorecardData || isSubmitting) return;
+      const qid = currentQ?.id;
+      if (qid && itemStatsRef.current[qid]?.enteredAt) { const st = itemStatsRef.current[qid]; st.timeSpentMs += Date.now() - (st.enteredAt || Date.now()); st.enteredAt = Date.now(); }
       fetch("/api/cbt/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -166,11 +197,13 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
           answers,
           flaggedIds,
           timeSpentSec: Math.max(1, test.durationMin * 60 - timeLeftSec),
+          audit,
+          itemStats: Object.fromEntries(Object.entries(itemStatsRef.current).map(([k,v]) => [k,{timeSpentMs:v.timeSpentMs,firstAnsweredMs:v.firstAnsweredMs,answerChanges:v.answerChanges}])),
         }),
       }).catch(() => {});
     }, 20000);
     return () => clearInterval(syncInterval);
-  }, [candidate.attemptId, answers, flaggedIds, timeLeftSec, test.durationMin, scorecardData, isSubmitting]);
+  }, [candidate.attemptId, answers, flaggedIds, timeLeftSec, test.durationMin, scorecardData, isSubmitting, audit, currentQ?.id]);
 
   const currentSection = React.useMemo(() => test.sections.find((s) => s.id === currentQ?.sectionId) || test.sections[0], [test.sections, currentQ?.sectionId]);
   const currentSectionIndex = Math.max(0, test.sections.findIndex((s) => s.id === currentSection?.id));
@@ -198,7 +231,13 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
   const handleSelectOption = (optionId: string) => {
     if (!currentQ || isCurrentSectionLocked) return;
-    setAnswers((prev) => ({ ...prev, [currentQ.id]: optionId }));
+    const qid = currentQ.id;
+    const prev = answers[qid];
+    setAnswers((a) => ({ ...a, [qid]: optionId }));
+    const st = itemStatsRef.current[qid] || { timeSpentMs: 0, answerChanges: 0 };
+    if (!st.firstAnsweredMs) st.firstAnsweredMs = Math.max(0, test.durationMin * 60 * 1000 - timeLeftSec * 1000);
+    if (prev && prev !== optionId) st.answerChanges += 1;
+    itemStatsRef.current[qid] = st;
   };
 
   const handleToggleFlag = () => {
@@ -250,6 +289,8 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
+      const qid = currentQ?.id;
+      if (qid && itemStatsRef.current[qid]?.enteredAt) { const st = itemStatsRef.current[qid]; st.timeSpentMs += Date.now() - (st.enteredAt || Date.now()); st.enteredAt = undefined; }
       const res = await fetch("/api/cbt/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -258,6 +299,8 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
           answers,
           flaggedIds,
           timeSpentSec: Math.max(1, test.durationMin * 60 - timeLeftSec),
+          audit,
+          itemStats: Object.fromEntries(Object.entries(itemStatsRef.current).map(([k,v]) => [k,{timeSpentMs:v.timeSpentMs,firstAnsweredMs:v.firstAnsweredMs,answerChanges:v.answerChanges}])),
         }),
       });
       const data = await res.json();
@@ -323,6 +366,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
           </div>
           <button onClick={() => setLang((l) => (l === "bn" ? "en" : "bn"))} className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-700">
             {lang === "bn" ? "EN" : "বাং"}
+          </button>
+          <button onClick={() => setShowFurigana((v) => !v)} className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-700 hidden sm:inline-flex">
+            {showFurigana ? "ふりがな ON" : "ふりがな OFF"}
           </button>
           <button onClick={() => setGridDrawerOpen(true)} className="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-700">
             <LayoutGrid className="w-4 h-4 text-emerald-600" />
@@ -469,7 +515,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
               <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2">
                 <div className="text-lg sm:text-xl font-medium text-slate-900 leading-loose tracking-wide">
-                  <RubyText html={currentQ?.prompt || ""} />
+                  <RubyText html={currentQ?.prompt || ""} showFurigana={showFurigana} />
                 </div>
                 {showPromptTranslation && currentQ?.promptBn && (
                   <div className="text-xs text-slate-500 pt-2 border-t border-slate-200 leading-relaxed" dangerouslySetInnerHTML={{ __html: currentQ.promptBn }} />
@@ -484,7 +530,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
                       className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-4 ${isSelected ? "bg-emerald-50 border-emerald-500 text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"} disabled:cursor-not-allowed`}>
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${isSelected ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"}`}>{opt.id}</div>
                       <div className="space-y-0.5 flex-1 pt-0.5">
-                        <div className="text-base font-semibold text-slate-900 leading-relaxed"><RubyText html={opt.text} /></div>
+                        <div className="text-base font-semibold text-slate-900 leading-relaxed"><RubyText html={opt.text} showFurigana={showFurigana} /></div>
                         {opt.romaji && <div className="text-[11px] text-slate-400 font-mono">{opt.romaji}</div>}
                         {opt.bn && <div className="text-xs text-slate-500">{opt.bn}</div>}
                       </div>

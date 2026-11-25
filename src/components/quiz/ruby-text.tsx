@@ -2,11 +2,10 @@
 
 import React from "react";
 
-export function RubyText({ html }: { html: string }) {
-  // Renders string containing <ruby>Kanji<rt>furigana</rt></ruby> safely
+export function RubyText({ html, className = "", showFurigana = true }: { html: string; className?: string; showFurigana?: boolean }) {
   return (
     <span
-      className="inline-block leading-loose tracking-wide text-lg sm:text-xl font-medium"
+      className={`inline-block leading-loose tracking-wide ${showFurigana ? "" : "[&_rt]:hidden"} ${className}`.trim()}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

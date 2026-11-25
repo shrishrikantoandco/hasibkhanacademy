@@ -289,6 +289,7 @@ model Test {
   shuffleOptions Boolean       @default(false)
   reviewPolicy   ReviewPolicy  @default(AFTER_SUBMIT)
   isFree         Boolean       @default(false)
+  practiceMode   Boolean       @default(false)
   status         String        @default("PUBLISHED") // "DRAFT" | "PUBLISHED"
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
@@ -378,6 +379,7 @@ model Attempt {
   sectionStats   Json?
   skillStats     Json?
   tagStats       Json?
+  audit          Json?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -406,6 +408,8 @@ model AttemptItem {
   awarded     Decimal?  @db.Decimal(5, 2)
   timeSpentMs Int       @default(0)
   flagged     Boolean   @default(false)
+  firstAnsweredMs Int?
+  answerChanges Int      @default(0)
 
   @@index([attemptId])
   @@index([questionId])
