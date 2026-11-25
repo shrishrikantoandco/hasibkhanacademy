@@ -360,9 +360,50 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
         })}
       </div>
 
-      <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
+      <main className="flex-1 overflow-hidden relative">
         <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: "url('/images/hasib-khan-logo.png')", backgroundRepeat: "repeat", backgroundSize: "280px 280px", backgroundPosition: "center", transform: "rotate(-12deg) scale(1.15)" }} /></div>
-        <div className="relative max-w-5xl mx-auto space-y-6">
+        <div className="relative h-full grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <aside className="hidden lg:flex flex-col border-r border-slate-200 bg-white/95 backdrop-blur-sm overflow-y-auto p-4 space-y-4">
+            <div>
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t("প্রশ্ন নেভিগেশন", "Question Navigator")}</div>
+              <div className="mt-2 grid grid-cols-3 gap-2 text-[10px] text-center font-bold">
+                <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">{answeredCount}</div>
+                <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700">{flaggedCount}</div>
+                <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-500">{unansweredCount}</div>
+              </div>
+            </div>
+            {test.sections.map((sec, sIdx) => {
+              const secQuestions = allQuestions.map((q, i) => ({ ...q, idx: i })).filter((q) => q.sectionId === sec.id);
+              const secAnswered = secQuestions.filter((q) => answers[q.id]).length;
+              const isCurrentSec = currentQ?.sectionId === sec.id;
+              const isLocked = lockedSectionIds.includes(sec.id);
+              return (
+                <div key={sec.id} className={`rounded-xl border p-3 ${isCurrentSec ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white"}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-xs font-bold text-slate-800 truncate">{sIdx + 1}. {sec.title.split("(")[0]}</div>
+                    <div className="text-[10px] text-slate-500 font-mono">{secAnswered}/{secQuestions.length}{isLocked ? " 🔒" : ""}</div>
+                  </div>
+                  <div className="mt-2 grid grid-cols-5 gap-1.5">
+                    {secQuestions.map((q) => {
+                      const isAns = Boolean(answers[q.id]);
+                      const isFlag = flaggedIds.includes(q.id);
+                      const isCurr = q.idx === currentIndex;
+                      const canJump = !isLocked || q.sectionId === currentQ.sectionId;
+                      return (
+                        <button key={q.id} disabled={!canJump} onClick={() => setCurrentIndex(q.idx)} className={`h-8 rounded-md text-[11px] font-bold relative ${isCurr ? "ring-2 ring-emerald-500" : ""} ${isAns ? "bg-emerald-600 text-white" : isFlag ? "bg-amber-400 text-black" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} disabled:opacity-40`}>
+                          {q.idx + 1}
+                          {isFlag && <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-700" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </aside>
+
+          <div className="overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <div className="max-w-5xl mx-auto space-y-6">
           {isCurrentSectionLocked && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800">
               {t("এই পার্টটি লক করা হয়েছে। উত্তর পরিবর্তন করা যাবে না।", "This part is locked. Answers cannot be changed.")}
@@ -452,6 +493,8 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
                 })}
               </div>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </main>
