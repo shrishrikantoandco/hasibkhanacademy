@@ -30,6 +30,7 @@ export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
     },
   ]);
   const listRef = React.useRef<HTMLDivElement>(null);
+  const [robotIconFailed, setRobotIconFailed] = React.useState(false);
 
   React.useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -88,7 +89,16 @@ export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
           <div className="px-4 py-3 bg-gradient-to-r from-red-600 via-red-600 to-rose-500 text-white flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center border border-white/20">
-                <Sparkles className="w-4 h-4" />
+                {!robotIconFailed ? (
+                  <img
+                    src="/icons/japan-robot.png"
+                    alt="Japanese robot assistant"
+                    className="w-4 h-4 object-contain"
+                    onError={() => setRobotIconFailed(true)}
+                  />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-[var(--primary)]" />
+                )}
               </div>
               <div>
                 <div className="text-sm font-bold leading-tight">Hikari Sensei AI</div>
