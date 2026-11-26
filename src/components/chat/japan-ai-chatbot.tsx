@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { X, Send, Sparkles, Bot as BotIcon, User, Loader2, Languages, BookOpen, GraduationCap, Phone } from "lucide-react";
+import { X, Send, User, Loader2, Languages, BookOpen, GraduationCap, Phone } from "lucide-react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -19,12 +19,30 @@ function renderSimple(text: string) {
   return withBold.split("\n").map((l) => `<div>${l || "&nbsp;"}</div>`).join("");
 }
 
+const Robot = ({ className = "w-5 h-5", fill = "currentColor" }: { className?: string; fill?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={fill}
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect width="12" height="12" x="6" y="6" rx="2" ry="2" />
+    <circle cx="10" cy="9" r="1" fill={fill} />
+    <circle cx="14" cy="9" r="1" fill={fill} />
+    <line x1="9" y1="12" x2="15" y2="12" />
+    <path d="M9 16h6l0.5 2H8.5z" />
+  </svg>
+);
+
 export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
   const isBn = locale === "bn";
   const [open, setOpen] = React.useState(false);
   const [input, setInput] = React.useState("");
   const [loading, setLoading] = React.useState(false);
-  const [robotIconFailed, setRobotIconFailed] = React.useState(false);
 
   const [messages, setMessages] = React.useState<Msg[]>([
     {
@@ -93,16 +111,10 @@ export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
       >
         <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white animate-pulse" />
         {!open ? (
-          <img
-            src="/icons/japan-robot.png"
-            alt="Japanese robot assistant"
-            className="w-5 h-5 object-contain rotate-0 transition-transform hover:-rotate-12 duration-300"
-            onError={() => setRobotIconFailed(true)}
-          />
+          <Robot className="w-5 h-5 text-red-900" />
         ) : (
           <X className="w-5 h-5" />
         )}
-        {robotIconFailed && !open && <Sparkles className="w-5 h-5 text-white" />}
       </button>
 
       {/* Overlay */}
@@ -112,19 +124,10 @@ export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
         >
           {/* Header */}
           <div className="px-4 py-3.5 bg-gradient-to-r from-red-600 via-red-600 to-rose-500 text-white flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="relative w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 overflow-hidden">
-                {!robotIconFailed ? (
-                  <img
-                    src="/icons/japan-robot.png"
-                    alt="Japanese robot assistant"
-                    className="w-5 h-5 object-contain"
-                    onError={() => setRobotIconFailed(true)}
-                  />
-                ) : (
-                  <Sparkles className="w-5 h-5 text-[var(--primary)]" />
-                )}
-              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 overflow-hidden">
+                  <Robot className="w-5 h-5 text-white" fill="currentColor" />
+                </div>
               <div>
                 <div className="text-sm font-bold tracking-tight leading-tight">Hikari Sensei</div>
                 <div className="text-[10px] text-red-100 opacity-90 leading-tight">
@@ -155,8 +158,8 @@ export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
             {messages.map((m, i) => (
               <div key={i} className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 {m.role === "assistant" && (
-                  <div className="w-7 h-7 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0 flex-shrink-0 mt-0.5">
-                    <BotIcon className="w-4 h-4" />
+                  <div className="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 flex-shrink-0 mt-0.5">
+                    <Robot className="w-4 h-4" />
                   </div>
                 )}
                 <div
@@ -179,9 +182,9 @@ export function JapanAiChatbot({ locale = "bn" }: { locale?: string }) {
             ))}
             {loading && (
               <div className="flex gap-2.5 justify-start">
-                <div className="w-7 h-7 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0 flex-shrink-0 mt-0.5">
-                  <BotIcon className="w-4 h-4" />
-                </div>
+                <div className="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 flex-shrink-0 mt-0.5">
+                    <Robot className="w-4 h-4" />
+                  </div>
                 <div className="px-3 py-2.5 rounded-[1rem] bg-white border border-red-100/50 text-slate-700 rounded-bl-[1rem] rounded-tl-[0.25rem] shadow-sm animate-pulse">
                   <Loader2 className="w-4 h-4 animate-spin text-red-600" />
                 </div>
