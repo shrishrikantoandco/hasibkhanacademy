@@ -614,7 +614,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               </div>
             </div>
             <button onClick={() => { setGridDrawerOpen(false); setSubmitModalOpen(true); }} className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm">
-              {t("পরীক্ষা সম্পন্ন করে সাবমিট করুন", "Submit Test")}
+              {t("টেস্ট শেষ করে জমা দিন", "Submit Test")}
             </button>
           </div>
         </div>
@@ -625,7 +625,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl text-slate-900 space-y-4">
             <h2 className="text-lg font-black">{t("পরের পার্টে যাবেন?", "Move to next part?")}</h2>
-            <p className="text-sm text-slate-500">{t("এই পার্ট থেকে বের হলে এর উত্তর পরে পরিবর্তন করা যাবে না।", "After leaving this part, its answers cannot be changed.")}</p>
+            <p className="text-sm text-slate-500">{t("এই পার্ট থেকে বের হলে আর আগের উত্তর বদলানো যাবে না।", "After leaving this part, its answers cannot be changed.")}</p>
             <div className="flex justify-end gap-2">
               <button onClick={() => { setConfirmNextPartOpen(false); setPendingNextIndex(null); }} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">{t("থাকুন", "Stay")}</button>
               <button onClick={confirmNextPart} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">{t("পরের পার্টে যান", "Next Part")}</button>
@@ -648,8 +648,8 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
           <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl text-slate-900 space-y-6">
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto"><CheckCircle2 className="w-6 h-6" /></div>
-              <h2 className="text-lg font-black">{t("আপনি কি পরীক্ষা সাবমিট করতে চান?", "Submit your test?")}</h2>
-              <p className="text-xs text-slate-500">{t("একবার সাবমিট করলে উত্তর পরিবর্তন করা যাবে না।", "After submission, answers cannot be changed.")}</p>
+              <h2 className="text-lg font-black">{t("টেস্টটি জমা দেবেন?", "Submit your test?")}</h2>
+              <p className="text-xs text-slate-500">{t("একবার জমা দিলে আর উত্তর বদলানো যাবে না।", "After submission, answers cannot be changed.")}</p>
             </div>
             <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs">
               <div><span className="text-[10px] text-slate-500 block font-bold">{t("উত্তর দিয়েছেন", "Answered")}</span><span className="font-black text-emerald-600 text-base">{answeredCount}</span></div>
@@ -658,7 +658,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
             </div>
             {unansweredCount > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs"><AlertTriangle className="w-4 h-4 shrink-0" /><span>{t(`আপনার এখনো ${unansweredCount}টি প্রশ্নের উত্তর দেওয়া বাকি আছে।`, `${unansweredCount} questions are still unanswered.`)}</span></div>
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs"><AlertTriangle className="w-4 h-4 shrink-0" /><span>{t(`এখনো ${unansweredCount}টি প্রশ্নের উত্তর বাকি আছে।`, `${unansweredCount} questions are still unanswered.`)}</span></div>
                 <div className="max-h-28 overflow-y-auto flex flex-wrap gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
                   {allQuestions.map((q, i) => !answers[q.id] ? (
                     <button key={q.id} type="button" onClick={() => { setCurrentIndex(i); setSubmitModalOpen(false); setGridDrawerOpen(false); }} className="px-2 py-1 rounded-md text-[11px] font-bold bg-white border border-rose-200 text-rose-700 hover:bg-rose-50">{i + 1}</button>
@@ -668,7 +668,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
             )}
             <div className="flex items-center justify-end gap-3 pt-2">
               <button type="button" onClick={() => setSubmitModalOpen(false)} className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs">{t("টেস্টে ফিরে যান", "Back to test")}</button>
-              <button type="button" disabled={isSubmitting} onClick={handleFinalSubmit} className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm disabled:opacity-50">{isSubmitting ? t("মূল্যায়ন হচ্ছে...", "Submitting...") : t("হ্যাঁ, সাবমিট করুন", "Yes, submit")}</button>
+              <button type="button" disabled={isSubmitting} onClick={handleFinalSubmit} className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm disabled:opacity-50">{isSubmitting ? t("রেজাল্ট তৈরি হচ্ছে...", "Submitting...") : t("হ্যাঁ, জমা দিন", "Yes, submit")}</button>
             </div>
           </div>
         </div>

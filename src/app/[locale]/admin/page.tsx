@@ -135,7 +135,7 @@ export default async function AdminDashboardPage({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[var(--muted-foreground)]">
-              {isBn ? "নিবন্ধিত শিক্ষার্থী" : "Registered Students"}
+              {isBn ? "মোট শিক্ষার্থী" : "Registered Students"}
             </span>
             <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-600">
               <UserPlus className="w-4 h-4" />
@@ -158,7 +158,7 @@ export default async function AdminDashboardPage({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[var(--muted-foreground)]">
-              {isBn ? "সক্রিয় কোর্স অ্যাক্সেস" : "Active Access"}
+              {isBn ? "চালু কোর্স অ্যাক্সেস" : "Active Access"}
             </span>
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600">
               <CheckCircle2 className="w-4 h-4" />
@@ -203,7 +203,7 @@ export default async function AdminDashboardPage({
         <div className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[var(--muted-foreground)]">
-              {isBn ? "মোট রাজস্ব (ভেরিফাইড)" : "Verified Revenue"}
+              {isBn ? "মোট আয় (ভেরিফাইড)" : "Verified Revenue"}
             </span>
             <div className="w-8 h-8 rounded-lg bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)]">
               <CreditCard className="w-4 h-4" />

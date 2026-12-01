@@ -27,14 +27,14 @@ export default async function FreeMockTestListPage({
       <div className="text-center max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] text-xs font-bold mb-3">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>{isBn ? "সম্পূর্ণ বিনামূল্যে" : "100% Free Demo Tests"}</span>
+          <span>{isBn ? "একদম ফ্রি" : "100% Free Demo Tests"}</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-black text-[var(--foreground)] tracking-tight">
-          {isBn ? "বিনামূল্যে JFT ডেমো মক টেস্ট" : "Free JFT-Basic Demo Mock Tests"}
+          {isBn ? "ফ্রি JFT ডেমো মক টেস্ট" : "Free JFT-Basic Demo Mock Tests"}
         </h1>
         <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed">
           {isBn
-            ? "আসল জাপান ফাউন্ডেশন টেস্টের আদলে তৈরি প্রশ্ন, অডিও লিসেনিং, রিডিং প্যাসেজ এবং তাৎক্ষণিক ফলাফল। নিজের স্কোর যাচাই করতে এখনই টেস্ট দিন।"
+            ? "আসল জাপান ফাউন্ডেশন পরীক্ষার মতোই প্রশ্ন, অডিও লিসেনিং, প্যাসেজ আর সাথে সাথে রেজাল্ট। নিজের প্রস্তুতি যাচাই করতে এখনই টেস্ট দিন।"
             : "Simulates the official exam format with timer, audio listening, and instant score reports. Experience the test environment free of charge."}
         </p>
       </div>

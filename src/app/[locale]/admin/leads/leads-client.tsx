@@ -60,11 +60,11 @@ export function LeadsClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-            {isBn ? "লিডস ও শিক্ষার্থী ফলো-আপ" : "Leads & Follow-up CRM"}
+            {isBn ? "আগ্রহী শিক্ষার্থী ও ফলো-আপ" : "Leads & Follow-up CRM"}
           </h1>
           <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
             {isBn
-              ? "ওয়েবসাইট ও ফ্রি মক টেস্ট থেকে আসা সকল আগ্রহীর তালিকা ও হোয়াটসঅ্যাপ যোগাযোগ।"
+              ? "ওয়েবসাইট ও ফ্রি মক টেস্ট থেকে আসা সব আগ্রহী শিক্ষার্থীর তালিকা ও WhatsApp যোগাযোগ।"
               : "Track incoming leads from the enroll form and free mock test registrations."}
           </p>
         </div>

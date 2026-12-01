@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
+import {
+  CBT_GUEST_COOKIE,
+  sanitizeSnapshotOptions,
+  signGuestAttemptId,
+} from "@/lib/cbt-auth";
 
 export async function POST(req: Request) {
   const rl = rateLimit(`cbt-guest:${clientIp(req)}`, 15, 10 * 60_000);
@@ -27,7 +32,7 @@ export async function POST(req: Request) {
           include: {
             questions: {
               orderBy: { order: "asc" },
-              include: { question: true },
+              include: { question: { include: { group: true } } },
             },
           },
         },
@@ -41,31 +46,8 @@ export async function POST(req: Request) {
       );
     }
 
-    await prisma.lead.create({
-      data: {
-        name: String(name).trim(),
-        phone: candidatePhone,
-        email: candidateEmail,
-        courseId: test.courseId || null,
-        source: "free-mock-test",
-        notes: `Free mock test attempted: ${test.titleEn} (${test.id})`,
-      },
-    });
-
     const now = new Date();
     const expiresAt = new Date(now.getTime() + (test.durationMin || 60) * 60 * 1000);
-
-    const attempt = await prisma.attempt.create({
-      data: {
-        testId: test.id,
-        candidateName: String(name).trim(),
-        candidatePhone,
-        candidateEmail,
-        status: "IN_PROGRESS",
-        startedAt: now,
-        expiresAt,
-      },
-    });
 
     const items: any[] = [];
     let orderIndex = 1;
@@ -73,7 +55,6 @@ export async function POST(req: Request) {
       for (const tq of sec.questions) {
         const q = tq.question;
         items.push({
-          attemptId: attempt.id,
           questionId: q.id,
           sectionId: sec.id,
           order: orderIndex++,
@@ -84,15 +65,39 @@ export async function POST(req: Request) {
             prompt: q.prompt,
             promptBn: q.promptBn,
             imageUrl: q.imageUrl,
-            audioUrl: q.audioUrl || (q as any).group?.mediaUrl || null,
-            options: q.content,
+            audioUrl: q.audioUrl || q.group?.mediaUrl || null,
+            options: sanitizeSnapshotOptions(q.content),
           },
         });
       }
     }
-    if (items.length) await prisma.attemptItem.createMany({ data: items });
 
-    return NextResponse.json({
+    const [, attempt] = await Promise.all([
+      prisma.lead.create({
+        data: {
+          name: String(name).trim(),
+          phone: candidatePhone,
+          email: candidateEmail,
+          courseId: test.courseId || null,
+          source: "free-mock-test",
+          notes: `Free mock test attempted: ${test.titleEn} (${test.id})`,
+        },
+      }),
+      prisma.attempt.create({
+        data: {
+          testId: test.id,
+          candidateName: String(name).trim(),
+          candidatePhone,
+          candidateEmail,
+          status: "IN_PROGRESS",
+          startedAt: now,
+          expiresAt,
+          ...(items.length ? { items: { createMany: { data: items } } } : {}),
+        },
+      }),
+    ]);
+
+    const res = NextResponse.json({
       success: true,
       attemptId: attempt.id,
       startedAt: attempt.startedAt.toISOString(),
@@ -100,6 +105,14 @@ export async function POST(req: Request) {
       candidateName: attempt.candidateName,
       candidatePhone: attempt.candidatePhone,
     });
+    res.cookies.set(CBT_GUEST_COOKIE, signGuestAttemptId(attempt.id), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: Math.max(3600, (test.durationMin || 60) * 60 + 3600),
+    });
+    return res;
   } catch (err: unknown) {
     const error = err as Error;
     console.error("[CBT Start Guest Error]:", error);

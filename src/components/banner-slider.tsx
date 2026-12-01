@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Play, ChevronLeft, ChevronRight, X, Sparkles } from "lucide-react";
+import { Play, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { HeroVideoDialog } from "@/components/ui/hero-video-dialog";
 
 export interface BannerSlide {
   id: string;
@@ -34,7 +35,7 @@ export const DEFAULT_BANNER_SLIDES: BannerSlide[] = [
     badgeBn: "ক্লাস ডেমো",
     badgeEn: "Class Demo",
     descriptionBn:
-      "এটি JFT কোর্সের প্রথম ক্লাসের recorded ভিডিও, এই ভিডিওটি সম্পূর্ণ দেখলে আমাদের JFT ক্লাসের ধরন, ক্লাস গুলো কেমন হয় সেই সম্পর্কে ধারণা পাবেন আশা করছি এবং কোর্সে ভর্তি হবার ব্যাপারে সিদ্ধান্ত গ্রহণ করতে পারবেন।",
+      "এটি JFT কোর্সের প্রথম ক্লাসের রেকর্ড করা ভিডিও। পুরো ভিডিওটি দেখলে আমাদের ক্লাস কেমন হয় সে সম্পর্কে পরিষ্কার ধারণা পাবেন এবং ভর্তি হওয়ার সিদ্ধান্ত নিতে পারবেন।",
     descriptionEn:
       "This is the recorded video of the first class of our JFT course. Watching this completely will give you a clear understanding of our class format, teaching method, and help you make an informed enrollment decision.",
     videoUrl: "https://youtu.be/pmRVq-ec6Q8?si=EjZChwfQV1vxUIqP",
@@ -58,14 +59,6 @@ interface BannerSliderProps {
   slides?: BannerSlide[];
   locale: string;
   className?: string;
-}
-
-function extractYouTubeId(url: string): string {
-  if (!url) return "";
-  const match = url.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/
-  );
-  return match ? match[1] : url;
 }
 
 export function BannerSlider({
@@ -96,21 +89,16 @@ export function BannerSlider({
     return () => clearInterval(interval);
   }, [isHovered, activeVideo, nextSlide, total]);
 
-  // Keyboard navigation & escape to close modal
+  // Keyboard navigation
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeVideo) {
-        if (e.key === "Escape") setActiveVideo(null);
-        return;
-      }
+      if (activeVideo) return;
       if (e.key === "ArrowLeft") prevSlide();
       if (e.key === "ArrowRight") nextSlide();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeVideo, nextSlide, prevSlide]);
-
-  const currentVideoId = activeVideo ? extractYouTubeId(activeVideo.videoUrl) : "";
 
   return (
     <div className={`relative w-full ${className}`}>
@@ -221,66 +209,23 @@ export function BannerSlider({
         </div>
       </div>
 
-      {/* Video Modal Overlay */}
-      {activeVideo && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setActiveVideo(null)}
-        >
-          <div
-            className="relative w-full max-w-4xl rounded-2xl overflow-hidden bg-[var(--surface)] border border-[var(--border)] shadow-2xl text-[var(--foreground)] space-y-0"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[var(--surface)] border-b border-[var(--border)]">
-              <div className="flex items-center gap-2.5 truncate pr-4">
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--primary)] animate-pulse shrink-0" />
-                <h4 className="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">
-                  {isBn ? activeVideo.titleBn : activeVideo.titleEn}
-                </h4>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveVideo(null)}
-                aria-label="Close Video"
-                className="p-1.5 rounded-lg bg-[var(--surface-muted)] hover:bg-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Responsive 16:9 Video Player */}
-            <div className="relative w-full aspect-video bg-black">
-              {currentVideoId ? (
-                <iframe
-                  src={`https://www.youtube.com/embed/${currentVideoId}?autoplay=1&rel=0&modestbranding=1`}
-                  title={isBn ? activeVideo.titleBn : activeVideo.titleEn}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-sm text-[var(--muted-foreground)]">
-                  {isBn ? "ভিডিও লোড করা যাচ্ছে না" : "Could not load video"}
-                </div>
-              )}
-            </div>
-
-            {/* Video Description Note Footer */}
-            {activeVideo.descriptionBn && (
-              <div className="p-4 sm:p-5 bg-[var(--surface)] border-t border-[var(--border)] max-h-48 overflow-y-auto">
-                <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed font-medium">
-                  {isBn
-                    ? activeVideo.descriptionBn
-                    : activeVideo.descriptionEn || activeVideo.descriptionBn}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Magic UI Hero Video Dialog */}
+      <HeroVideoDialog
+        open={Boolean(activeVideo)}
+        onOpenChange={(open) => {
+          if (!open) setActiveVideo(null);
+        }}
+        animationStyle="from-center"
+        videoSrc={activeVideo?.videoUrl || ""}
+        title={activeVideo ? (isBn ? activeVideo.titleBn : activeVideo.titleEn) : undefined}
+        description={
+          activeVideo?.descriptionBn
+            ? isBn
+              ? activeVideo.descriptionBn
+              : activeVideo.descriptionEn || activeVideo.descriptionBn
+            : undefined
+        }
+      />
     </div>
   );
 }

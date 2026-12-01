@@ -29,11 +29,11 @@ export default async function ResultsHistoryPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-          {isBn ? "আমার মক টেস্ট ইতিহাস" : "My Test Attempt History"}
+          {isBn ? "আগের মক টেস্টের রেজাল্ট" : "My Test Attempt History"}
         </h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-1">
           {isBn
-            ? "আপনার বিগত সকল টেস্টের ফলাফল, স্কোর ও রিভিউ বিস্তারিত।"
+            ? "আগে দেওয়া সব টেস্টের রেজাল্ট, স্কোর আর উত্তরের ব্যাখ্যা।"
             : "Detailed scores, pass status, and question explanations for all your past attempts."}
         </p>
       </div>
@@ -41,7 +41,7 @@ export default async function ResultsHistoryPage({
       {attempts.length === 0 ? (
         <div className="p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-center space-y-3">
           <p className="text-sm text-[var(--muted-foreground)]">
-            {isBn ? "আপনি এখনও কোনো টেস্ট দেননি।" : "No attempts recorded yet."}
+            {isBn ? "আপনি এখনো কোনো টেস্ট দেননি।" : "No attempts recorded yet."}
           </p>
           <Link
             href="/portal/tests"
@@ -58,10 +58,10 @@ export default async function ResultsHistoryPage({
                 <tr>
                   <th className="p-3.5">টেস্টের নাম</th>
                   <th className="p-3.5">তারিখ</th>
-                  <th className="p-3.5">চেষ্টা নং</th>
-                  <th className="p-3.5">স্ট্যাটাস</th>
-                  <th className="p-3.5">স্কেল স্কোর</th>
-                  <th className="p-3.5 text-right">অ্যাকশন</th>
+                  <th className="p-3.5">টেস্ট নং</th>
+                  <th className="p-3.5">অবস্থা</th>
+                  <th className="p-3.5">স্কোর</th>
+                  <th className="p-3.5 text-right">দেখুন</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">

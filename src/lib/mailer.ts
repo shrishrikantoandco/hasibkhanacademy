@@ -3,9 +3,18 @@ import nodemailer from "nodemailer";
 const host = process.env.SMTP_HOST || "spark.balancedserver.com";
 const port = parseInt(process.env.SMTP_PORT || "465", 10);
 const user = process.env.SMTP_USER || "hka@growwithowl.com";
-const pass = process.env.SMTP_PASS || "3TQC=HV8pjgnE3W7";
+const pass = process.env.SMTP_PASS || "";
 const from = process.env.SMTP_FROM || '"Hasib Khan Academy" <hka@growwithowl.com>';
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 export const mailer = nodemailer.createTransport({
   host,
@@ -78,32 +87,34 @@ function buildEmailTemplate({
 }
 
 export async function sendVerificationEmail(to: string, name: string, token: string) {
-  const verifyUrl = `${appUrl}/api/auth/verify-email?token=${token}`;
+  const verifyUrl = `${appUrl}/api/auth/verify-email?token=${encodeURIComponent(token)}`;
+  const safeName = escapeHtml(name);
+  const safeVerifyUrl = escapeHtml(verifyUrl);
 
   const contentHtml = `
-    <p style="margin-top: 0; font-size: 16px;">প্রিয় <strong>${name}</strong>,</p>
-    <p>হাসিব খান একাডেমিতে আপনাকে আন্তরিক স্বাগতম! আপনার অ্যাকাউন্টটি সক্রিয় ও যাচাই করতে নিচের বাটনে ক্লিক করুন:</p>
+    <p style="margin-top: 0; font-size: 16px;">হ্যালো <strong>${safeName}</strong>,</p>
+    <p>হাসিব খান একাডেমিতে স্বাগতম! আপনার অ্যাকাউন্টটি চালু ও ইমেইল ভেরিফাই করতে নিচের বাটনে ক্লিক করুন:</p>
 
     <div style="text-align: center; margin: 32px 0;">
-      <a href="${verifyUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; font-family: 'Noto Serif Bengali', 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(188, 0, 45, 0.25);">
-        ইমেইল যাচাই করুন (Verify Email)
+      <a href="${safeVerifyUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; font-family: 'Noto Serif Bengali', 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(188, 0, 45, 0.25);">
+        ইমেইল ভেরিফাই করুন
       </a>
     </div>
 
     <div style="background-color: #FAF7F2; border: 1px solid #E4DED3; border-radius: 8px; padding: 12px 16px; margin: 24px 0; font-size: 13px; color: #6B665E;">
-      <p style="margin: 0;">বাটন কাজ না করলে নিচের লিংকটি আপনার ব্রাউজারে কপি করে পেস্ট করুন:</p>
+      <p style="margin: 0;">বাটন কাজ না করলে নিচের লিংকটি কপি করে ব্রাউজারে ওপেন করুন:</p>
       <p style="margin: 6px 0 0 0; word-break: break-all;">
-        <a href="${verifyUrl}" style="color: #BC002D; text-decoration: underline;">${verifyUrl}</a>
+        <a href="${safeVerifyUrl}" style="color: #BC002D; text-decoration: underline;">${safeVerifyUrl}</a>
       </p>
     </div>
 
     <p style="font-size: 13px; color: #6B665E; margin-bottom: 0;">
-      এই যাচাইকরণ লিংকটি আগামী ২৪ ঘণ্টা সক্রিয় থাকবে। আপনি যদি এই অনুরোধ না করে থাকেন, তবে নির্দ্বিধায় এই বার্তাটি উপেক্ষা করতে পারেন।
+      এই লিংকটি ২৪ ঘণ্টা কাজ করবে। আপনি এই অনুরোধ না করে থাকলে মেইলটি ইগনোর করতে পারেন।
     </p>
   `;
 
   const html = buildEmailTemplate({
-    headerTitle: "ইমেইল ঠিকানা যাচাইকরণ",
+    headerTitle: "ইমেইল ভেরিফিকেশন",
     contentHtml,
   });
 
@@ -111,7 +122,7 @@ export async function sendVerificationEmail(to: string, name: string, token: str
     const info = await mailer.sendMail({
       from,
       to,
-      subject: "হাসিব খান একাডেমি — ইমেইল যাচাইকরণ",
+      subject: "হাসিব খান একাডেমি — ইমেইল ভেরিফাই করুন",
       html,
     });
     return { success: true, messageId: info.messageId };
@@ -123,14 +134,16 @@ export async function sendVerificationEmail(to: string, name: string, token: str
 }
 
 export async function sendResetEmail(to: string, name: string, token: string) {
-  const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${token}`;
+  const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  const safeName = escapeHtml(name);
+  const safeResetUrl = escapeHtml(resetUrl);
   const contentHtml = `
-    <p style="margin-top: 0; font-size: 16px;">প্রিয় <strong>${name}</strong>,</p>
-    <p>আপনার পাসওয়ার্ড রিসেট করার অনুরোধ পাওয়া গেছে। নিচের বাটনে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন:</p>
+    <p style="margin-top: 0; font-size: 16px;">হ্যালো <strong>${safeName}</strong>,</p>
+    <p>আপনার পাসওয়ার্ড রিসেট করার জন্য নিচের বাটনে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন:</p>
     <div style="text-align: center; margin: 32px 0;">
-      <a href="${resetUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block;">পাসওয়ার্ড রিসেট করুন</a>
+      <a href="${safeResetUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block;">পাসওয়ার্ড রিসেট করুন</a>
     </div>
-    <p style="font-size: 13px; color: #6B665E;">লিংকটি ১ ঘণ্টা সক্রিয় থাকবে।</p>
+    <p style="font-size: 13px; color: #6B665E;">এই লিংকটি ১ ঘণ্টা কাজ করবে।</p>
   `;
   const html = buildEmailTemplate({ headerTitle: "পাসওয়ার্ড রিসেট", contentHtml });
   try {
@@ -159,34 +172,39 @@ export async function sendWelcomeEmail({
   tempPassword?: string;
 }) {
   const loginUrl = `${appUrl}/login`;
+  const safeName = escapeHtml(name);
+  const safeCourseTitle = escapeHtml(courseTitle);
+  const safeBatchName = batchName ? escapeHtml(batchName) : "";
+  const safeMeetLink = meetLink ? escapeHtml(meetLink) : "";
+  const safeTempPassword = tempPassword ? escapeHtml(tempPassword) : "";
 
   const contentHtml = `
-    <p style="margin-top: 0; font-size: 16px;">অভিনন্দন <strong>${name}</strong>!</p>
-    <p>আপনার পেমেন্ট সফলভাবে যাচাই করা হয়েছে এবং আপনি <strong>${courseTitle}</strong> কোর্সে সফলভাবে এনরোল হয়েছেন।</p>
+    <p style="margin-top: 0; font-size: 16px;">অভিনন্দন <strong>${safeName}</strong>!</p>
+    <p>আপনার পেমেন্ট ভেরিফাই হয়েছে এবং <strong>${safeCourseTitle}</strong> কোর্সে আপনার ভর্তি কনফার্ম হয়েছে।</p>
     
     <div style="background-color: #FAF7F2; border: 1px solid #E4DED3; border-left: 4px solid #BC002D; border-radius: 8px; padding: 18px; margin: 24px 0;">
       <h3 style="margin: 0 0 12px 0; color: #BC002D; font-size: 16px; font-weight: 700;">আপনার ভর্তির বিবরণ:</h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
         <tr>
           <td style="padding: 4px 0; color: #6B665E; width: 130px;">কোর্সের নাম:</td>
-          <td style="padding: 4px 0; font-weight: 600; color: #1C1B1A;">${courseTitle}</td>
+          <td style="padding: 4px 0; font-weight: 600; color: #1C1B1A;">${safeCourseTitle}</td>
         </tr>
-        ${batchName ? `
+        ${safeBatchName ? `
         <tr>
           <td style="padding: 4px 0; color: #6B665E;">ব্যাচের নাম:</td>
-          <td style="padding: 4px 0; font-weight: 600; color: #1C1B1A;">${batchName}</td>
+          <td style="padding: 4px 0; font-weight: 600; color: #1C1B1A;">${safeBatchName}</td>
         </tr>
         ` : ""}
-        ${meetLink ? `
+        ${safeMeetLink ? `
         <tr>
           <td style="padding: 4px 0; color: #6B665E;">লাইভ ক্লাস লিংক:</td>
-          <td style="padding: 4px 0;"><a href="${meetLink}" target="_blank" style="color: #BC002D; font-weight: 600; text-decoration: underline;">গুগল মিটে যোগ দিন</a></td>
+          <td style="padding: 4px 0;"><a href="${safeMeetLink}" target="_blank" style="color: #BC002D; font-weight: 600; text-decoration: underline;">গুগল মিটে যোগ দিন</a></td>
         </tr>
         ` : ""}
-        ${tempPassword ? `
+        ${safeTempPassword ? `
         <tr>
           <td style="padding: 6px 0; color: #8C1D18; vertical-align: top;">লগইন পাসওয়ার্ড:</td>
-          <td style="padding: 6px 0;"><code style="background: #FBE9EC; color: #8C1D18; padding: 3px 8px; border-radius: 4px; font-size: 14px; font-weight: bold;">${tempPassword}</code><br><span style="font-size: 12px; color: #6B665E;">(লগইন করার পর অবশ্যই নিজের পছন্দমতো পাসওয়ার্ড পরিবর্তন করে নেবেন)</span></td>
+          <td style="padding: 6px 0;"><code style="background: #FBE9EC; color: #8C1D18; padding: 3px 8px; border-radius: 4px; font-size: 14px; font-weight: bold;">${safeTempPassword}</code><br><span style="font-size: 12px; color: #6B665E;">(লগইন করার পর অবশ্যই নিজের পছন্দমতো পাসওয়ার্ড পরিবর্তন করে নেবেন)</span></td>
         </tr>
         ` : ""}
       </table>
@@ -234,18 +252,20 @@ export async function sendStudentOnboardingEmail({
   name: string;
 }) {
   const portalUrl = `${appUrl}/portal`;
+  const safeName = escapeHtml(name);
+  const safeTo = escapeHtml(to);
 
   const contentHtml = `
-    <p style="margin-top: 0; font-size: 16px;">স্বাগতম <strong>${name}</strong>!</p>
-    <p>হাসিব খান একাডেমিতে আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে। জাপানি ভাষা শিক্ষা ও JLPT প্রস্তুতির যাত্রায় আপনাকে স্বাগতম।</p>
+    <p style="margin-top: 0; font-size: 16px;">স্বাগতম <strong>${safeName}</strong>!</p>
+    <p>হাসিব খান একাডেমিতে আপনার অ্যাকাউন্ট তৈরি হয়েছে। জাপানি ভাষা শেখার যাত্রায় আপনাকে স্বাগতম!</p>
     
     <div style="background-color: #FAF7F2; border: 1px solid #E4DED3; border-left: 4px solid #BC002D; border-radius: 8px; padding: 18px; margin: 24px 0;">
-      <h3 style="margin: 0 0 10px 0; color: #BC002D; font-size: 16px; font-weight: 700;">আপনার শিক্ষার্থী প্রোফাইল সক্রিয়:</h3>
+      <h3 style="margin: 0 0 10px 0; color: #BC002D; font-size: 16px; font-weight: 700;">আপনার অ্যাকাউন্ট এখন চালু:</h3>
       <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #1C1B1A; line-height: 1.8;">
-        <li>আপনার নিবন্ধিত ইমেইল: <strong>${to}</strong></li>
-        <li>বিনামূল্যে ফ্রি JLPT মক টেস্ট প্র্যাকটিস করুন।</li>
-        <li>কোর্সে ভর্তি হয়ে সরাসরি হাসিব খান স্যারের লাইভ ক্লাস এবং ম্যাটেরিয়ালস পান।</li>
-        <li>রিয়েল-টাইম নোটিফিকেশন ও রেজাল্ট হিস্ট্রি পর্যবেক্ষণ করুন।</li>
+        <li>আপনার ইমেইল: <strong>${safeTo}</strong></li>
+        <li>ফ্রি JLPT ও JFT মক টেস্ট প্র্যাকটিস করুন।</li>
+        <li>কোর্সে ভর্তি হয়ে হাসিব খান স্যারের লাইভ ক্লাস আর সব নোটস পান।</li>
+        <li>যেকোনো আপডেট ও আগের টেস্টের রেজাল্ট এক জায়গায় দেখুন।</li>
       </ul>
     </div>
 
@@ -256,7 +276,7 @@ export async function sendStudentOnboardingEmail({
     </div>
 
     <p style="font-size: 13px; color: #6B665E; margin-bottom: 0;">
-      কোনো সহযোগিতার প্রয়োজন হলে নির্দ্বিধায় আমাদের ওয়েবসাইটের মাধ্যমে যোগাযোগ করতে পারেন।
+      যেকোনো সাহায্যের জন্য আমাদের ওয়েবসাইট বা WhatsApp-এ যোগাযোগ করতে পারেন।
     </p>
   `;
 

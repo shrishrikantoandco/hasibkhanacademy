@@ -50,7 +50,7 @@ export default function LoginPage() {
 
     const trimmed = identifier.trim();
     if (!trimmed || !password) {
-      setErrorMsg("অনুগ্রহ করে ইমেইল/ফোন এবং পাসওয়ার্ড প্রদান করুন।");
+      setErrorMsg("ইমেইল বা ফোন নম্বর আর পাসওয়ার্ড দিন।");
       setLoading(false);
       return;
     }
@@ -89,7 +89,7 @@ export default function LoginPage() {
       }
 
       // If both attempts failed
-      throw new Error("ভুল ইমেইল/ফোন অথবা পাসওয়ার্ড। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
+      throw new Error("ইমেইল/ফোন নম্বর অথবা পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।");
     } catch (err: unknown) {
       const error = err as { code?: string; message?: string };
       if (
@@ -97,11 +97,11 @@ export default function LoginPage() {
         error.code === "auth/user-not-found" ||
         error.code === "auth/wrong-password"
       ) {
-        setErrorMsg("ভুল ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে পুনরায় চেষ্টা করুন।");
+        setErrorMsg("ইমেইল বা পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।");
       } else if (error.code === "auth/too-many-requests") {
-        setErrorMsg("অতিরিক্ত ব্যর্থ প্রচেষ্টার কারণে অ্যাকাউন্টটি সাময়িকভাবে লক করা হয়েছে। কিছুক্ষণ পর চেষ্টা করুন।");
+        setErrorMsg("বারবার ভুল পাসওয়ার্ড দেওয়ায় অ্যাকাউন্টটি কিছুক্ষণের জন্য লক হয়েছে। একটু পর আবার চেষ্টা করুন।");
       } else {
-        setErrorMsg(error.message || "লগইন করতে ব্যর্থ হয়েছে। সঠিক তথ্য প্রদান করুন।");
+        setErrorMsg(error.message || "লগইন করা যায়নি। সঠিক তথ্য দিয়ে চেষ্টা করুন।");
       }
     } finally {
       setLoading(false);
@@ -149,7 +149,7 @@ export default function LoginPage() {
         {isVerified && (
           <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2">
             <CheckCircle className="w-4 h-4 shrink-0" />
-            <span>আপনার ইমেইল সফলভাবে যাচাই করা হয়েছে! অনুগ্রহ করে লগইন করুন।</span>
+            <span>আপনার ইমেইল ভেরিফাই হয়েছে! এখন লগইন করুন।</span>
           </div>
         )}
 
@@ -229,7 +229,7 @@ export default function LoginPage() {
             disabled={loading || googleLoading}
             className="w-full py-3 rounded-lg bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50"
           >
-            {loading ? "অপেক্ষা করুন..." : t("loginButton")}
+            {loading ? "লগইন হচ্ছে..." : t("loginButton")}
           </button>
         </form>
 

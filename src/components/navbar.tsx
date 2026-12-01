@@ -30,14 +30,11 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
+  const navLinks: Array<{ href: string; label: string; highlight?: boolean }> = [
     { href: "/", label: t("home") },
     { href: "/courses", label: t("courses") },
-    { href: "/free-mock-test", label: t("freeMockTest"), highlight: true },
     { href: "/success-stories", label: t("successStories") },
     { href: "/teacher", label: t("teacher") },
-    { href: "/notices", label: t("notices") },
-    { href: "/faq", label: t("faq") },
     { href: "/contact", label: t("contact") },
   ];
 

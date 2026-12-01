@@ -93,6 +93,7 @@ model User {
   courseProgress    CourseProgress[]
   leads             Lead[]
   successStories    SuccessStory[]
+  aiChatSessions    AiChatSession[]
 
   @@index([phone])
   @@index([email])
@@ -467,5 +468,30 @@ model PushSubscription {
   auth      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model AiChatSession {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String          @default("New Chat")
+  locale    String          @default("bn")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  messages  AiChatMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiChatMessage {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String        @db.Text
+  provider  String?
+  createdAt DateTime      @default(now())
+
+  @@index([sessionId, createdAt])
 }
 

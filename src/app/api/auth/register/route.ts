@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       });
       if (existingPhone) {
         return NextResponse.json(
-          { success: false, error: "এই ফোন নম্বর দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।" },
+          { success: false, error: "এই ফোন নম্বর দিয়ে আগেই একটি অ্যাকাউন্ট খোলা আছে। লগইন করুন।" },
           { status: 400 }
         );
       }
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       });
       if (existingEmail) {
         return NextResponse.json(
-          { success: false, error: "এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।" },
+          { success: false, error: "এই ইমেইল দিয়ে আগেই একটি অ্যাকাউন্ট খোলা আছে। লগইন করুন।" },
           { status: 400 }
         );
       }
@@ -103,8 +103,8 @@ export async function POST(req: Request) {
         role: user.role,
       },
       message: email
-        ? "রেজিস্ট্রেশন সফল হয়েছে! আপনার ইমেইল যাচাই করার জন্য একটি লিংক পাঠানো হয়েছে।"
-        : "রেজিস্ট্রেশন সফল হয়েছে! আপনি এখন লগইন করতে পারেন।",
+        ? "রেজিস্ট্রেশন হয়ে গেছে! আপনার ইমেইল ভেরিফাই করতে ইনবক্সে একটি লিংক পাঠানো হয়েছে।"
+        : "রেজিস্ট্রেশন হয়ে গেছে! এখন লগইন করতে পারেন।",
     });
   } catch (err: unknown) {
     const error = err as Error;

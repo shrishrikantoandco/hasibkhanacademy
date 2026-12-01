@@ -35,17 +35,15 @@ export function SuccessStoriesSlider({
   const [isPaused, setIsPaused] = React.useState(false);
   const [previewImage, setPreviewImage] = React.useState<SuccessImageItem | null>(null);
 
-  if (!images || images.length === 0) {
-    return null;
-  }
-
-  const total = images.length;
+  const total = images?.length || 0;
 
   const nextSlide = React.useCallback(() => {
+    if (total === 0) return;
     setCurrentIndex((prev) => (prev + 1) % total);
   }, [total]);
 
   const prevSlide = React.useCallback(() => {
+    if (total === 0) return;
     setCurrentIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
@@ -73,6 +71,10 @@ export function SuccessStoriesSlider({
     };
   }, [previewImage]);
 
+  if (!images || images.length === 0) {
+    return null;
+  }
+
   return (
     <section className="relative overflow-hidden py-16 sm:py-20 bg-gradient-to-b from-[var(--background)] via-[var(--primary)]/[0.02] to-[var(--background)] border-y border-[var(--border)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -81,14 +83,14 @@ export function SuccessStoriesSlider({
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary-tint)] border border-[var(--primary)]/20 text-[var(--primary)] text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>{isBn ? "সফলতার প্রমাণ" : "Success Records"}</span>
+              <span>{isBn ? "আসল সাফল্য" : "Success Records"}</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[var(--foreground)]">
               {isBn ? (
                 <>
                   আমাদের শিক্ষার্থীদের{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-amber-600 dark:to-amber-400">
-                    সাফল্যের মুহূর্তসমূহ
+                    সাফল্যের গল্প
                   </span>
                 </>
               ) : (
@@ -102,7 +104,7 @@ export function SuccessStoriesSlider({
             </h2>
             <p className="text-sm text-[var(--muted-foreground)]">
               {isBn
-                ? "জাপানি ভাষা পরীক্ষায় উত্তীর্ণ ও জাপানে ভিসা প্রাপ্ত শিক্ষার্থীদের সার্টিফিকেট ও সফলতার দলিল।"
+                ? "জাপানি ভাষা পরীক্ষায় পাশ ও জাপানের ভিসা পাওয়া শিক্ষার্থীদের সার্টিফিকেট ও ছবির গ্যালারি।"
                 : "Real test results, JLPT/JFT certificates, and visa milestone moments."}
             </p>
           </div>
@@ -113,7 +115,7 @@ export function SuccessStoriesSlider({
               href="/success-stories"
               className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--primary)]/30 hover:border-[var(--primary)] text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary-tint)] transition-all shadow-sm"
             >
-              <span>{isBn ? "সকল সফলতার গ্যালারি" : "View Full Gallery"}</span>
+              <span>{isBn ? "সব সাফল্যের ছবি দেখুন" : "View Full Gallery"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
 

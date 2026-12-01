@@ -307,10 +307,10 @@ export function UserNavDropdown({
                 </div>
                 <div className="flex-1 min-w-0 text-left">
                   <span className="block font-bold text-xs text-[var(--foreground)] group-hover:text-[var(--primary)]">
-                    বিজ্ঞপ্তি (Notifications)
+                    নোটিফিকেশন
                   </span>
                   <span className="block text-[10px] text-[var(--muted-foreground)] font-normal">
-                    {unreadCount > 0 ? `${unreadCount} টি নতুন বার্তা` : "নোটিফিকেশন সেন্টার"}
+                    {unreadCount > 0 ? `${unreadCount}টি নতুন মেসেজ` : "সব নোটিফিকেশন"}
                   </span>
                 </div>
                 {unreadCount > 0 ? (
@@ -352,7 +352,7 @@ export function UserNavDropdown({
                       <div className="py-6 px-3 text-center space-y-1">
                         <Bell className="w-5 h-5 mx-auto text-[var(--muted-foreground)] opacity-40" />
                         <p className="text-xs font-medium text-[var(--muted-foreground)]">
-                          কোনো নতুন বিজ্ঞপ্তি নেই
+                          কোনো নতুন নোটিফিকেশন নেই
                         </p>
                       </div>
                     ) : (
@@ -443,7 +443,7 @@ export function UserNavDropdown({
                     {t("logout")}
                   </span>
                   <span className="block text-[10px] text-[var(--muted-foreground)] font-normal">
-                    একাউন্ট থেকে নিরাপদ প্রস্থান
+                    অ্যাকাউন্ট থেকে লগআউট করুন
                   </span>
                 </div>
               </button>

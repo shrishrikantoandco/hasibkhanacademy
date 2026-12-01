@@ -94,23 +94,24 @@ export async function submitAttempt(args: SubmitArgs) {
   const evaluation = evaluateCbtAttempt({ submittedAnswers: answers, questions, scaleTo: attempt.test.scaleTo || 250, passScore: attempt.test.passScore || 200 });
   const timeSpentSec = Math.max(1, Math.min(Number(args.timeSpentSec || 0) || Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000), (attempt.test as any).durationMin ? (attempt.test as any).durationMin * 60 + 300 : 24 * 3600));
 
-  const updates = evaluation.itemResults.map((r) => {
-    const item = attempt.items.find((i) => i.questionId === r.questionId);
-    if (!item) return null;
-    const stats = args.itemStats?.[r.questionId] || {};
-    return prisma.attemptItem.update({
-      where: { id: item.id },
-      data: {
-        response: r.chosenOptionId ? { selectedOptionId: r.chosenOptionId } : undefined,
+  const itemByQuestionId = new Map(attempt.items.map((i) => [i.questionId, i]));
+  const itemRows = evaluation.itemResults
+    .map((r) => {
+      const item = itemByQuestionId.get(r.questionId);
+      if (!item) return null;
+      const stats = args.itemStats?.[r.questionId] || {};
+      return {
+        id: item.id,
+        response: r.chosenOptionId ? { selectedOptionId: r.chosenOptionId } : null,
         isCorrect: r.isCorrect,
         awarded: r.awarded,
         flagged: flagged.has(r.questionId),
-        ...(Number.isFinite(stats.timeSpentMs) ? { timeSpentMs: Math.max(0, Number(stats.timeSpentMs)) } : {}),
-        ...(Number.isFinite(stats.firstAnsweredMs) ? { firstAnsweredMs: Math.max(0, Number(stats.firstAnsweredMs)) } : {}),
-        ...(Number.isFinite(stats.answerChanges) ? { answerChanges: Math.max(0, Number(stats.answerChanges)) } : {}),
-      },
-    });
-  }).filter(Boolean) as any[];
+        timeSpentMs: Number.isFinite(stats.timeSpentMs) ? Math.max(0, Math.round(Number(stats.timeSpentMs))) : null,
+        firstAnsweredMs: Number.isFinite(stats.firstAnsweredMs) ? Math.max(0, Math.round(Number(stats.firstAnsweredMs))) : null,
+        answerChanges: Number.isFinite(stats.answerChanges) ? Math.max(0, Math.round(Number(stats.answerChanges))) : null,
+      };
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== null);
 
   const mergedAudit = args.audit && typeof args.audit === "object" ? { ...((attempt.audit as any) || {}), ...args.audit, submittedExpired: expired } : { ...((attempt.audit as any) || {}), submittedExpired: expired };
 
@@ -122,6 +123,33 @@ export async function submitAttempt(args: SubmitArgs) {
       update: { completedTests: { increment: 1 }, lastActivityAt: now },
     }));
   }
+
+  const batchItemUpdate = itemRows.length
+    ? [
+        prisma.$executeRaw`
+          UPDATE "AttemptItem" AS ai
+          SET
+            "response" = COALESCE(v.response, ai."response"),
+            "isCorrect" = v."isCorrect",
+            "awarded" = v."awarded",
+            "flagged" = v."flagged",
+            "timeSpentMs" = COALESCE(v."timeSpentMs", ai."timeSpentMs"),
+            "firstAnsweredMs" = COALESCE(v."firstAnsweredMs", ai."firstAnsweredMs"),
+            "answerChanges" = COALESCE(v."answerChanges", ai."answerChanges")
+          FROM jsonb_to_recordset(${JSON.stringify(itemRows)}::jsonb) AS v(
+            "id" text,
+            "response" jsonb,
+            "isCorrect" boolean,
+            "awarded" numeric(5, 2),
+            "flagged" boolean,
+            "timeSpentMs" integer,
+            "firstAnsweredMs" integer,
+            "answerChanges" integer
+          )
+          WHERE ai."id" = v."id"
+        `,
+      ]
+    : [];
 
   await prisma.$transaction([
     prisma.attempt.update({
@@ -139,7 +167,7 @@ export async function submitAttempt(args: SubmitArgs) {
         audit: mergedAudit,
       },
     }),
-    ...updates,
+    ...batchItemUpdate,
     ...progressOps,
   ]);
 

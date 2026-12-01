@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import { validateEnv } from "@/lib/env";
 validateEnv();
 import { Noto_Serif_Bengali, Plus_Jakarta_Sans } from "next/font/google";
+
+export const metadata: Metadata = {
+  icons: {
+    icon: "/images/hasib-khan-logo.png",
+    shortcut: "/images/hasib-khan-logo.png",
+    apple: "/images/hasib-khan-logo.png",
+  },
+};
 
 const notoSerifBn = Noto_Serif_Bengali({
   subsets: ["bengali"],

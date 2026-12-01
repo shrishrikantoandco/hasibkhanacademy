@@ -43,11 +43,11 @@ export default async function StudentTestsPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-          {isBn ? "মক টেস্ট তালিকা ও CBT এক্সাম" : "Available Mock Tests & CBT Exam"}
+          {isBn ? "মক টেস্ট ও CBT পরীক্ষা" : "Available Mock Tests & CBT Exam"}
         </h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-1">
           {isBn
-            ? "আপনার এনরোল্ড কোর্স অনুযায়ী সম্পূর্ণ অফিসিয়াল জাপান ফাউন্ডেশন CBT প্রমেট্রিক পরিবেশে মক পরীক্ষা দিন।"
+            ? "আপনার কোর্সের সাথে যুক্ত আসল জাপান ফাউন্ডেশন CBT পরীক্ষার মতো মক টেস্ট দিন।"
             : "Practice under real Prometric Computer-Based Testing (CBT) conditions for your enrolled courses."}
         </p>
       </div>
@@ -85,10 +85,10 @@ export default async function StudentTestsPage({
                         : "Free Demo"
                       : isUnlocked
                       ? isBn
-                        ? "আনলকড কোর্স টেস্ট"
+                        ? "আনলক করা টেস্ট"
                         : "Unlocked"
                       : isBn
-                      ? "🔒 কোর্স এনরোলমেন্ট প্রয়োজন"
+                      ? "🔒 কোর্সে ভর্তি হতে হবে"
                       : "Locked"}
                   </span>
 
@@ -128,7 +128,7 @@ export default async function StudentTestsPage({
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>
                         {isBn
-                          ? `অংশগ্রহণ করেছেন ${pastAttempts.length} বার (সর্বোচ্চ স্কোর: ${bestScore})`
+                          ? `দিয়েছেন ${pastAttempts.length} বার (সেরা স্কোর: ${bestScore})`
                           : `Attempts: ${pastAttempts.length} (Best: ${bestScore})`}
                       </span>
                     </p>

@@ -13,10 +13,10 @@ export async function generateMetadata({
 
   return {
     title: isBn
-      ? "শিক্ষার্থীদের সাফল্যের গৌরবগাঁথা ও ভিসা অর্জন | হাসিব খান একাডেমি"
+      ? "শিক্ষার্থীদের সাফল্যের গল্প ও ভিসা অর্জন | হাসিব খান একাডেমি"
       : "Student Wall of Fame & Japan Visa Milestones | Hasib Khan Academy",
     description: isBn
-      ? "হাসিব খান একাডেমি থেকে জাপানি ভাষা শিখে JFT-Basic, JLPT ও NAT-TEST উত্তীর্ণ হয়ে জাপানের স্টুডেন্ট ও জব ভিসা অর্জনকারী শিক্ষার্থীদের শতভাগ আসল সনদ ও অর্জনের প্রদর্শনী।"
+      ? "হাসিব খান একাডেমি থেকে জাপানি ভাষা শিখে JFT-Basic, JLPT ও NAT-TEST পাশ করে জাপানের স্টুডেন্ট ও জব ভিসা পাওয়া শিক্ষার্থীদের আসল সার্টিফিকেট ও সাফল্যের গল্প।"
       : "Authentic JLPT/NAT-TEST score sheets, Certificates of Eligibility (COE), and Japanese Visa achievements from Hasib Khan Academy students.",
   };
 }
@@ -40,7 +40,7 @@ export default async function SuccessStoriesPage({
       const data = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
       driftItems = data.map((item: any, idx: number) => ({
         image: item.secure_url,
-        title: isBn ? `অফিসিয়াল সনদ #${idx + 1}` : `Official Credential #${idx + 1}`,
+        title: isBn ? `সার্টিফিকেট #${idx + 1}` : `Official Credential #${idx + 1}`,
       }));
     }
   } catch (error) {

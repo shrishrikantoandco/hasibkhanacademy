@@ -99,7 +99,7 @@ export function SuccessStoriesPageClient({
               <Award className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               <span>
                 {isBn
-                  ? "জাপান দূতাবাস ও ইমিগ্রেশন কর্তৃক স্বীকৃত সাফল্য"
+                  ? "ভিসা ও জাপানি ভাষা পরীক্ষায় আসল সাফল্য"
                   : "Verified Japan Visa & Exam Milestones"}
               </span>
             </div>
@@ -110,7 +110,7 @@ export function SuccessStoriesPageClient({
                 <>
                   আমাদের শিক্ষার্থীদের{" "}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 via-amber-600 to-rose-600">
-                    সাফল্যের গৌরবগাঁথা
+                    সাফল্যের গল্প
                   </span>
                 </>
               ) : (
@@ -126,7 +126,7 @@ export function SuccessStoriesPageClient({
             {/* Subtitle with High-Trust Academic Copy */}
             <p className="text-base sm:text-lg text-[var(--muted-foreground)] leading-relaxed max-w-3xl mx-auto font-normal">
               {isBn
-                ? "জাপানি ভাষা পরীক্ষায় (JLPT, JFT-Basic, NAT-TEST) অভাবনীয় সাফল্য এবং জাপান সরকারের সিওই (COE) ও ভিসা অর্জনকারী শিক্ষার্থীদের শতভাগ আসল সনদপত্র। প্রতিটি দলিল আমাদের একাগ্র দিকনির্দেশনা ও শিক্ষার্থীদের কঠোর সাধনার জীবন্ত প্রমাণ।"
+                ? "জাপানি ভাষা পরীক্ষায় (JLPT, JFT-Basic, NAT-TEST) পাশ এবং জাপানের COE ও ভিসা পাওয়া শিক্ষার্থীদের আসল সার্টিফিকেট ও ভিসার ছবি। প্রতিটি ছবি আমাদের শিক্ষার্থীদের পরিশ্রম ও সঠিক গাইডেন্সের প্রমাণ।"
                 : "Authentic score sheets, Certificates of Eligibility (COE), and Japanese Visa approvals earned by our students. Each document stands as living testament to structured preparation and relentless dedication."}
             </p>
 
@@ -134,12 +134,12 @@ export function SuccessStoriesPageClient({
             <div className="pt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-[var(--muted-foreground)]">
               <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]/80">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{isBn ? "১৫০+ ভেরিফায়েড সনদ" : "150+ Verified Credentials"}</span>
+                <span>{isBn ? "১৫০+ ভেরিফায়েড সার্টিফিকেট" : "150+ Verified Credentials"}</span>
               </div>
               <span className="hidden sm:inline text-[var(--border)]">•</span>
               <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]/80">
                 <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
-                <span>{isBn ? "১০০% অকৃত্রিম সাফল্যের রেকর্ড" : "100% Genuine Track Record"}</span>
+                <span>{isBn ? "১০০% আসল সাফল্যের রেকর্ড" : "100% Genuine Track Record"}</span>
               </div>
               <span className="hidden sm:inline text-[var(--border)]">•</span>
               <div className="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]/80">
@@ -149,7 +149,7 @@ export function SuccessStoriesPageClient({
               <span className="hidden sm:inline text-[var(--border)]">•</span>
               <div className="inline-flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400">
                 <ZoomIn className="w-4 h-4 shrink-0" />
-                <span>{isBn ? "উচ্চ রেজোলিউশনে দেখতে ক্লিক করুন" : "Click to Inspect High-Res"}</span>
+                <span>{isBn ? "বড় করে দেখতে ছবিতে ক্লিক করুন" : "Click to Inspect High-Res"}</span>
               </div>
             </div>
           </div>
@@ -164,7 +164,7 @@ export function SuccessStoriesPageClient({
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="font-semibold text-[var(--foreground)]/90">
               {isBn
-                ? `অফিসিয়াল গ্যালারি: মোট ${items.length}টি অর্জনের দলিল`
+                ? `গ্যালারি: মোট ${items.length}টি সার্টিফিকেট ও ভিসার ছবি`
                 : `Official Gallery: ${items.length} Verified Records`}
             </span>
           </div>
@@ -172,7 +172,7 @@ export function SuccessStoriesPageClient({
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span>
               {isBn
-                ? "যেকোনো সনদে ক্লিক করে পূর্ণাঙ্গ সার্টিফিকেট যাচাই করুন"
+                ? "যেকোনো ছবিতে ক্লিক করে পুরো সার্টিফিকেট দেখুন"
                 : "Click any document to inspect full certificate"}
             </span>
           </div>
@@ -231,7 +231,7 @@ export function SuccessStoriesPageClient({
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-50 pointer-events-auto">
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-white text-xs font-semibold border border-white/10 shadow-lg">
               <Award className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span>{isBn ? "অফিসিয়াল সনদ নথি" : "Official Credential"}</span>
+              <span>{isBn ? "সার্টিফিকেট" : "Official Credential"}</span>
               <span className="text-white/40">•</span>
               <span>
                 {previewIndex + 1} / {items.length}
@@ -251,7 +251,7 @@ export function SuccessStoriesPageClient({
                 rel="noreferrer noopener"
                 onClick={(e) => e.stopPropagation()}
                 className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-                title={isBn ? "মূল সনদ দেখুন" : "View original certificate"}
+                title={isBn ? "আসল ছবি দেখুন" : "View original certificate"}
               >
                 <ExternalLink className="w-5 h-5" />
               </a>
@@ -293,9 +293,9 @@ export function SuccessStoriesPageClient({
             />
             {/* Keyboard shortcut hint */}
             <div className="mt-3 hidden sm:flex items-center gap-4 text-xs text-white/50">
-              <span>← {isBn ? "পূর্ববর্তী" : "Previous"}</span>
+              <span>← {isBn ? "আগের ছবি" : "Previous"}</span>
               <span>•</span>
-              <span>{isBn ? "পরবর্তী" : "Next"} →</span>
+              <span>{isBn ? "পরের ছবি" : "Next"} →</span>
               <span>•</span>
               <span>Esc {isBn ? "বন্ধ করতে" : "to close"}</span>
             </div>
@@ -324,16 +324,16 @@ export function SuccessStoriesPageClient({
           <div className="relative z-10 max-w-2xl mx-auto space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-              {isBn ? "আপনার সাফল্যের পালা" : "Your Journey Starts Here"}
+              {isBn ? "এবার আপনার পালা" : "Your Journey Starts Here"}
             </span>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
               {isBn
-                ? "পরবর্তী সফলতার মুখটি হতে পারে আপনার!"
+                ? "পরের সফল মুখটি হতে পারে আপনারই!"
                 : "The Next Success Story Could Be Yours!"}
             </h2>
             <p className="text-sm sm:text-base text-white/90 leading-relaxed">
               {isBn
-                ? "হাসিব খান সেনসেই-এর নিবিড় তত্ত্বাবধানে পরিকল্পিত প্রস্তুতি নিয়ে আপনার জাপান যাত্রার স্বপ্নকে বাস্তবে রূপ দিন।"
+                ? "হাসিব খান সেন্সেই-এর সরাসরি গাইডেন্সে সঠিক নিয়মে প্রস্তুতি নিন এবং আপনার জাপান যাওয়ার স্বপ্ন পূরণ করুন।"
                 : "Join Hasib Khan Academy, master Japanese step-by-step, and prepare your pathway to Japan with proven excellence."}
             </p>
           </div>

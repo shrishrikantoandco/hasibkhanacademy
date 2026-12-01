@@ -6,27 +6,57 @@ import { claimGuestAttemptsForUser } from "@/lib/cbt-claim";
 import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { verifyFirebaseIdToken } from "@/lib/firebase-token";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { uid, email, name, image, phone } = body;
+    const authHeader = req.headers.get("authorization");
+    const bearerToken = authHeader?.startsWith("Bearer ")
+      ? authHeader.slice(7).trim()
+      : undefined;
+    const idToken =
+      bearerToken || (typeof body.idToken === "string" ? body.idToken : undefined);
 
-    if (!uid) {
-      return NextResponse.json({ success: false, error: "UID is required" }, { status: 400 });
+    if (!idToken) {
+      return NextResponse.json(
+        { success: false, error: "Firebase ID token is required" },
+        { status: 401 }
+      );
     }
 
-    const cleanEmail = normalizeEmail(email);
-    const cleanName = name ? (name as string).trim() : "Student";
-    const cleanImage = image ? (image as string).trim() : null;
+    const verified = await verifyFirebaseIdToken(idToken);
+    if (!verified) {
+      return NextResponse.json(
+        { success: false, error: "Invalid or expired Firebase ID token" },
+        { status: 401 }
+      );
+    }
+
+    const uid = verified.uid;
+    const { name, image, phone } = body;
+
+    const cleanEmail = normalizeEmail(verified.email);
+    const cleanName = name
+      ? (name as string).trim()
+      : verified.name?.trim() || "Student";
+    const cleanImage = image
+      ? (image as string).trim()
+      : verified.picture?.trim() || null;
     const cleanPhone = normalizePhone(phone);
 
-    // Check if user exists by email or uid
+    // Check if user exists by email, phone, or uid
     let user = null;
     if (cleanEmail) {
       user = await prisma.user.findFirst({
         where: { email: { equals: cleanEmail, mode: "insensitive" } },
       });
+    }
+
+    if (!user && cleanPhone) {
+      user = await prisma.user.findUnique({
+        where: { phone: cleanPhone },
+      }).catch(() => null);
     }
 
     if (!user) {
@@ -43,14 +73,17 @@ export async function POST(req: Request) {
       if (cleanImage && user.image !== cleanImage) {
         updateData.image = cleanImage;
       }
-      if (!user.emailVerifiedAt && cleanEmail) {
+      if (!user.emailVerifiedAt && cleanEmail && verified.emailVerified) {
         updateData.emailVerifiedAt = new Date();
       }
       if (cleanName && user.name === "Student") {
         updateData.name = cleanName;
       }
       if (cleanPhone && !user.phone) {
-        updateData.phone = cleanPhone;
+        const phoneOwner = await prisma.user.findUnique({ where: { phone: cleanPhone }, select: { id: true } }).catch(() => null);
+        if (!phoneOwner || phoneOwner.id === user.id) {
+          updateData.phone = cleanPhone;
+        }
       }
 
       if (Object.keys(updateData).length > 0) {
@@ -73,7 +106,7 @@ export async function POST(req: Request) {
           passwordHash: randomHash,
           role: "STUDENT",
           locale: "bn",
-          emailVerifiedAt: new Date(),
+          emailVerifiedAt: verified.emailVerified ? new Date() : null,
         },
       });
 
@@ -94,7 +127,7 @@ export async function POST(req: Request) {
         const welcomeNotifRef = doc(db, "users", user.id, "notifications", "welcome-" + Date.now());
         await setDoc(welcomeNotifRef, {
           title: "হাসিব খান একাডেমিতে স্বাগতম! 🇯🇵",
-          message: `${cleanName}, আপনার শিক্ষার্থী অ্যাকাউন্ট সফলভাবে সক্রিয় হয়েছে। ফ্রি মক টেস্ট দিন এবং আপনার প্রয়োজনীয় জাপানি ভাষা কোর্স বেছে নিন।`,
+          message: `${cleanName}, আপনার অ্যাকাউন্ট চালু হয়েছে। ফ্রি মক টেস্ট দিন অথবা আপনার পছন্দের কোর্স বেছে নিন।`,
           type: "announcement",
           link: "/portal",
           read: false,

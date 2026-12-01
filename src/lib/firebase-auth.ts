@@ -9,7 +9,7 @@ import {
   User,
   UserCredential,
 } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { signIn as nextAuthSignIn, signOut as nextAuthSignOut } from "next-auth/react";
 
@@ -36,11 +36,9 @@ export interface UserProfile {
  */
 export async function syncSessionWithNextAuth(user: User): Promise<void> {
   if (typeof window === "undefined") return;
+  const idToken = await user.getIdToken();
   const res = await nextAuthSignIn("firebase-auth", {
-    uid: user.uid,
-    email: user.email || "",
-    name: user.displayName || user.email?.split("@")[0] || "Student",
-    image: user.photoURL || "",
+    idToken,
     redirect: false,
   });
   if (res?.error) {
@@ -68,10 +66,12 @@ export async function syncUserToFirestore(
 
   try {
     const userRef = doc(db, "users", user.uid);
+    const existing = await getDoc(userRef);
     await setDoc(
       userRef,
       {
         ...profile,
+        ...(existing.exists() ? {} : { createdAt: serverTimestamp() }),
         updatedAt: serverTimestamp(),
       },
       { merge: true }
@@ -123,12 +123,15 @@ export async function signInWithGoogle(): Promise<UserCredential> {
 
   // 1. Synchronize user to Neon PostgreSQL database (auto-provision student, CRM lead, welcome notification)
   try {
+    const idToken = await cred.user.getIdToken();
     await fetch("/api/auth/sync", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
       body: JSON.stringify({
-        uid: cred.user.uid,
-        email: cred.user.email,
+        idToken,
         name: cred.user.displayName,
         image: cred.user.photoURL,
         phone: cred.user.phoneNumber,

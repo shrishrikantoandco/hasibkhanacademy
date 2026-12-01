@@ -58,11 +58,11 @@ export default function ContactPage() {
           {isBn ? "যোগাযোগ" : "Contact Us"}
         </span>
         <h1 className="text-3xl sm:text-4xl font-black text-[var(--foreground)] tracking-tight mt-1">
-          {isBn ? "আমাদের সাথে যুক্ত হন" : "Get In Touch With Sensei"}
+          {isBn ? "আমাদের সাথে যোগাযোগ করুন" : "Get In Touch With Sensei"}
         </h1>
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
           {isBn
-            ? "কোর্স সংক্রান্ত যেকোনো তথ্য বা জাপানি ভাষা শেখার পরামর্শের জন্য সরাসরি যোগাযোগ করুন।"
+            ? "কোর্স বা জাপানি ভাষা শেখা নিয়ে যেকোনো প্রশ্ন থাকলে সরাসরি যোগাযোগ করুন।"
             : "Reach out for course inquiries, study guidance, or JFT test preparations."}
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function ContactPage() {
               {isBn ? "সরাসরি WhatsApp" : "Direct WhatsApp"}
             </h3>
             <p className="text-xs text-[var(--muted-foreground)]">
-              {isBn ? "দ্রুততম উত্তরের জন্য সেন্সেই-এর হোয়াটসঅ্যাপে বার্তা দিন।" : "Message Sensei directly on WhatsApp for fastest reply."}
+              {isBn ? "সবচেয়ে দ্রুত উত্তর পেতে সেন্সেই-কে WhatsApp-এ মেসেজ দিন।" : "Message Sensei directly on WhatsApp for fastest reply."}
             </p>
             <div className="pt-2">
               <a
@@ -98,13 +98,13 @@ export default function ContactPage() {
               <Mail className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-base text-[var(--foreground)]">
-              {isBn ? "ইমেইল যোগাযোগ" : "Email Support"}
+              {isBn ? "ইমেইল সাপোর্ট" : "Email Support"}
             </h3>
             <p className="text-xs text-[var(--muted-foreground)]">
-              {isBn ? "অফিসিয়াল যোগাযোগ ও ইমেইল সংক্রান্ত জিজ্ঞাস্য।" : "Official inquiries and academic communications."}
+              {isBn ? "অফিসিয়াল তথ্য বা ইমেইলে যোগাযোগের জন্য।" : "Official inquiries and academic communications."}
             </p>
             <p className="text-xs font-semibold text-[var(--foreground)]">
-              hka@growwithowl.com
+              hasibkhan.jpl@gmail.com
             </p>
           </div>
 
@@ -113,10 +113,10 @@ export default function ContactPage() {
               <MapPin className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-base text-[var(--foreground)]">
-              {isBn ? "ক্লাসরুম মাধ্যম" : "Class Delivery"}
+              {isBn ? "ক্লাস মাধ্যম" : "Class Delivery"}
             </h3>
             <p className="text-xs text-[var(--muted-foreground)]">
-              {isBn ? "সকল ক্লাস অনলাইন Google Meet-এর মাধ্যমে লাইভ পরিচালিত হয়।" : "All classes are held live online via Google Meet."}
+              {isBn ? "সব ক্লাস অনলাইনে Google Meet-এর মাধ্যমে লাইভ নেওয়া হয়।" : "All classes are held live online via Google Meet."}
             </p>
           </div>
         </div>
@@ -130,10 +130,10 @@ export default function ContactPage() {
                   <CheckCircle className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-lg text-[var(--foreground)]">
-                  {isBn ? "বার্তা সফলভাবে পাঠানো হয়েছে!" : "Message Sent Successfully!"}
+                  {isBn ? "মেসেজ পাঠানো হয়েছে!" : "Message Sent Successfully!"}
                 </h3>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  {isBn ? "আমরা দ্রুতই আপনার সাথে যোগাযোগ করব।" : "We will get back to you shortly."}
+                  {isBn ? "আমরা খুব তাড়াতাড়ি আপনার সাথে যোগাযোগ করব।" : "We will get back to you shortly."}
                 </p>
               </div>
             ) : (
@@ -192,14 +192,14 @@ export default function ContactPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
-                    {isBn ? "আপনার বার্তা বা জিজ্ঞাসা *" : "Your Message *"}
+                    {isBn ? "আপনার প্রশ্ন বা মেসেজ *" : "Your Message *"}
                   </label>
                   <textarea
                     rows={4}
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder={isBn ? "আপনি কীভাবে জাপানি ভাষা শুরু করতে চান বা আপনার প্রশ্ন লিখুন..." : "Your questions or goals..."}
+                    placeholder={isBn ? "জাপানি ভাষা শেখা বা কোর্স সম্পর্কে আপনার প্রশ্ন লিখুন..." : "Your questions or goals..."}
                     className="w-full px-3 py-2 text-sm rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] resize-none"
                   />
                 </div>

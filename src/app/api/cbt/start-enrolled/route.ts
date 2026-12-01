@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
+import { sanitizeSnapshotOptions } from "@/lib/cbt-auth";
 
 export async function POST(req: Request) {
   try {
@@ -24,7 +25,10 @@ export async function POST(req: Request) {
           sections: {
             orderBy: { order: "asc" },
             include: {
-              questions: { orderBy: { order: "asc" }, include: { question: true } },
+              questions: {
+                orderBy: { order: "asc" },
+                include: { question: { include: { group: true } } },
+              },
             },
           },
         },
@@ -72,6 +76,40 @@ export async function POST(req: Request) {
     }
 
     const pastCount = await prisma.attempt.count({ where: { testId: test.id, userId: session.user.id } });
+
+    if (dbUser?.role !== "ADMIN") {
+      const assignment = await prisma.assignment.findFirst({
+        where: {
+          testId: test.id,
+          OR: [
+            { isPublic: true },
+            ...(test.courseId
+              ? [{ course: { enrollments: { some: { userId: session.user.id, status: "VERIFIED" as const } } } }]
+              : []),
+          ],
+        },
+      });
+      if (assignment) {
+        if (assignment.opensAt && now < assignment.opensAt) {
+          return NextResponse.json(
+            { success: false, error: "This test assignment is not open yet." },
+            { status: 403 }
+          );
+        }
+        if (assignment.closesAt && now > assignment.closesAt) {
+          return NextResponse.json(
+            { success: false, error: "This test assignment deadline has passed." },
+            { status: 403 }
+          );
+        }
+        if (assignment.maxAttempts && pastCount >= assignment.maxAttempts) {
+          return NextResponse.json(
+            { success: false, error: `Maximum allowed attempts (${assignment.maxAttempts}) reached.` },
+            { status: 400 }
+          );
+        }
+      }
+    }
     const expiresAt = new Date(now.getTime() + (test.durationMin || 60) * 60 * 1000);
     const candidatePhone = normalizePhone(dbUser?.phone || (session.user as any)?.phone);
     const candidateEmail = normalizeEmail(dbUser?.email || session.user.email);
@@ -107,8 +145,8 @@ export async function POST(req: Request) {
             prompt: q.prompt,
             promptBn: q.promptBn,
             imageUrl: q.imageUrl,
-            audioUrl: q.audioUrl || (q as any).group?.mediaUrl || null,
-            options: q.content,
+            audioUrl: q.audioUrl || q.group?.mediaUrl || null,
+            options: sanitizeSnapshotOptions(q.content),
           },
         });
       }

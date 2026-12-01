@@ -23,7 +23,8 @@ export async function POST(req: Request) {
     if (!admin.ok) return admin.response;
 
     const body = await req.json();
-    let { userId, name, phone, email, courseId, batchId, amount, method, note, autoVerify } = body;
+    const { userId: rawUserId, name, phone, email, courseId, batchId, amount, method, note, autoVerify } = body;
+    let userId = rawUserId;
 
     // If userId not provided, create user or find existing by phone/email
     if (!userId) {
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ success: false, error: "Either phone or email required" }, { status: 400 });
       }
 
-      let existing = await prisma.user.findFirst({
+      const existing = await prisma.user.findFirst({
         where: {
           OR: [
             ...(phone ? [{ phone }] : []),

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Lock, BookOpen, MessageCircle, ArrowRight, ShieldCheck } from "lucide-react";
 
 interface CbtLockedViewProps {
@@ -34,7 +35,7 @@ export function CbtLockedView({
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-bold">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>কোর্স এনরোলমেন্ট প্রয়োজনীয়</span>
+            <span>কোর্সে ভর্তি হতে হবে</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white">{testTitleBn}</h1>
           <p className="text-xs text-slate-400">{testTitleEn}</p>
@@ -42,14 +43,14 @@ export function CbtLockedView({
 
         <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left text-xs space-y-2">
           <div className="text-slate-300">
-            এই মক টেস্টটি শুধুমাত্র{" "}
+            এই মক টেস্টটি শুধু{" "}
             <span className="font-bold text-amber-400">
               {courseTitle || "JFT Pro Mock Test Course"}
             </span>
-            -এ ভর্তিকৃত শিক্ষার্থীদের জন্য উন্মুক্ত।
+            -এ ভর্তি হওয়া শিক্ষার্থীদের জন্য।
           </div>
           <div className="text-[11px] text-slate-400">
-            কোর্সে ভর্তি হওয়ার পর স্টুডেন্ট পোর্টাল থেকে আনলিমিটেড মক টেস্ট, অডিও প্র্যাকটিস ও সেন্সেই-এর ব্যক্তিগত ফিডব্যাক পাওয়া যাবে।
+            কোর্সে ভর্তি হলে স্টুডেন্ট পোর্টালে আনলিমিটেড মক টেস্ট, অডিও প্র্যাকটিস আর সেন্সেই-এর সরাসরি ফিডব্যাক পাবেন।
           </div>
         </div>
 
@@ -64,13 +65,13 @@ export function CbtLockedView({
             <span>WhatsApp-এ যোগাযোগ করে ভর্তি হোন</span>
           </a>
 
-          <a
+          <Link
             href="/bn/login"
             className="w-full py-3 px-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
           >
-            <span>ইতোমধ্যে ভর্তি হয়ে থাকলে লগইন করুন</span>
+            <span>আগে থেকেই ভর্তি থাকলে লগইন করুন</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500 pt-2 border-t border-slate-800/60">

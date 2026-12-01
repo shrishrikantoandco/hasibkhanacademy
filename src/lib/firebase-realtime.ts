@@ -20,17 +20,16 @@ export function useRealtimeDoc<T = DocumentData>(
   docId: string | null | undefined
 ) {
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [resolvedKey, setResolvedKey] = useState<string | null>(null);
   const [error, setError] = useState<FirestoreError | null>(null);
 
+  const activeKey = docId ? `${collectionName}:${docId}` : null;
+
   useEffect(() => {
-    if (!docId) {
-      setData(null);
-      setLoading(false);
+    if (!docId || !activeKey) {
       return;
     }
 
-    setLoading(true);
     const docRef = doc(db, collectionName, docId);
 
     const unsubscribe = onSnapshot(
@@ -41,19 +40,20 @@ export function useRealtimeDoc<T = DocumentData>(
         } else {
           setData(null);
         }
-        setLoading(false);
+        setResolvedKey(activeKey);
       },
       (err) => {
         console.error(`Error in useRealtimeDoc [${collectionName}/${docId}]:`, err);
         setError(err);
-        setLoading(false);
+        setResolvedKey(activeKey);
       }
     );
 
     return () => unsubscribe();
-  }, [collectionName, docId]);
+  }, [collectionName, docId, activeKey]);
 
-  return { data, loading, error };
+  const loading = Boolean(activeKey && resolvedKey !== activeKey);
+  return { data: docId ? data : null, loading, error };
 }
 
 /**
@@ -64,11 +64,10 @@ export function useRealtimeCollection<T = DocumentData>(
   ...queryConstraints: QueryConstraint[]
 ) {
   const [data, setData] = useState<T[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [resolvedCollection, setResolvedCollection] = useState<string | null>(null);
   const [error, setError] = useState<FirestoreError | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     const colRef = collection(db, collectionName);
     const q = queryConstraints.length > 0 ? query(colRef, ...queryConstraints) : query(colRef);
 
@@ -80,17 +79,19 @@ export function useRealtimeCollection<T = DocumentData>(
           ...d.data(),
         })) as T[];
         setData(items);
-        setLoading(false);
+        setResolvedCollection(collectionName);
       },
       (err) => {
         console.error(`Error in useRealtimeCollection [${collectionName}]:`, err);
         setError(err);
-        setLoading(false);
+        setResolvedCollection(collectionName);
       }
     );
 
     return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collectionName, queryConstraints.length]);
 
+  const loading = resolvedCollection !== collectionName;
   return { data, loading, error };
 }

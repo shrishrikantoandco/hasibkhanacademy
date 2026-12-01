@@ -36,7 +36,7 @@ export default async function MaterialsPage({
         </h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-1">
           {isBn
-            ? "আপনার এনরোল করা কোর্সের সমস্ত বই, শিট, পিডিএফ ও রেকর্ডকৃত ক্লাসের লিঙ্ক।"
+            ? "আপনার কোর্সের সব বই, শিট, PDF আর ক্লাসের রেকর্ডিং লিংক এখানে পাবেন।"
             : "All books, study sheets, PDFs, and class recordings for your enrolled courses."}
         </p>
       </div>
@@ -45,7 +45,7 @@ export default async function MaterialsPage({
         <div className="p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-center space-y-3">
           <p className="text-sm text-[var(--muted-foreground)]">
             {isBn
-              ? "আপনি এখনও কোনো সক্রিয় কোর্সে যুক্ত হননি। কোর্স ভেরিফাই হওয়ার পর ম্যাটেরিয়ালস এখানে প্রদর্শিত হবে।"
+              ? "আপনি এখনো কোনো পেইড কোর্সে যুক্ত হননি। কোর্স ভেরিফাই হলেই সব ম্যাটেরিয়াল এখানে চলে আসবে।"
               : "Materials will appear here once your course enrollment is verified."}
           </p>
           <Link

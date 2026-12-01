@@ -99,7 +99,7 @@ export async function POST(req: Request) {
 
     if (!title?.trim() || !message?.trim()) {
       return NextResponse.json(
-        { success: false, error: "বিজ্ঞপ্তির শিরোনাম এবং বিস্তারিত বার্তা আবশ্যক।" },
+        { success: false, error: "নোটিফিকেশনের শিরোনাম আর বিস্তারিত মেসেজ দিন।" },
         { status: 400 }
       );
     }
@@ -190,7 +190,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `বিজ্ঞপ্তি সফলভাবে ${recipientCount} জন শিক্ষার্থীর কাছে পাঠানো হয়েছে।`,
+      message: `${recipientCount} জন শিক্ষার্থীর কাছে নোটিফিকেশন পাঠানো হয়েছে।`,
       recipientCount,
       broadcastId,
     });

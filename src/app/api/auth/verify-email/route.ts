@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   const user = await prisma.user.findFirst({ where: { verificationToken: token } });
   if (!user) return NextResponse.redirect(new URL("/login?error=invalid-token", req.url));
   await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date(), verificationToken: null } });
-  return NextResponse.redirect(new URL("/login?verified=1", req.url));
+  return NextResponse.redirect(new URL("/login?verified=true", req.url));
 }
 
 export async function POST(req: Request) {

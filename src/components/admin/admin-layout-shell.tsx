@@ -112,19 +112,19 @@ export function AdminLayoutShell({
       items: [
         {
           href: "/admin/notifications",
-          label: isBn ? "বিজ্ঞপ্তি ও অফার ব্রডকাস্ট" : "Notification Broadcast",
+          label: isBn ? "নোটিফিকেশন ও অফার" : "Notification Broadcast",
           icon: Megaphone,
         },
         {
           href: "/admin/leads",
-          label: isBn ? "লিডস সিআরএম" : "Leads CRM",
+          label: isBn ? "আগ্রহী শিক্ষার্থী (Leads)" : "Leads CRM",
           icon: Users,
           badge: metrics.newLeads > 0 ? `+${metrics.newLeads}` : null,
           badgeColor: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
         },
         {
           href: "/admin/site-content",
-          label: isBn ? "সাইট কনটেন্ট CMS" : "Site Content",
+          label: isBn ? "সাইট কনটেন্ট" : "Site Content",
           icon: FileEdit,
         },
         {
@@ -137,17 +137,17 @@ export function AdminLayoutShell({
   ];
 
   const currentPageTitle = (() => {
-    if (pathname === "/admin") return isBn ? "অ্যাডমিন ওভারভিউ" : "Admin Dashboard";
-    if (pathname.includes("/admin/notifications")) return isBn ? "বিজ্ঞপ্তি ও অফার ব্রডকাস্ট" : "Notification & Offer Broadcaster";
-    if (pathname.includes("/admin/students")) return isBn ? "শিক্ষার্থী তালিকা ও অ্যাক্সেস কন্ট্রোল" : "Students & Course Access";
+    if (pathname === "/admin") return isBn ? "অ্যাডমিন ড্যাশবোর্ড" : "Admin Dashboard";
+    if (pathname.includes("/admin/notifications")) return isBn ? "নোটিফিকেশন ও অফার" : "Notification & Offer Broadcaster";
+    if (pathname.includes("/admin/students")) return isBn ? "শিক্ষার্থী ও কোর্স অ্যাক্সেস" : "Students & Course Access";
     if (pathname.includes("/admin/enrollments")) return isBn ? "ভর্তি ও পেমেন্ট ভেরিফিকেশন" : "Enrollment & Payment Verification";
-    if (pathname.includes("/admin/courses")) return isBn ? "কোর্স ও ব্যাচ ব্যবস্থাপনা" : "Courses & Batches";
-    if (pathname.includes("/admin/tests")) return isBn ? "মক টেস্ট ও কোর্স রিসোর্স" : "Mock Tests & Course Resources";
+    if (pathname.includes("/admin/courses")) return isBn ? "কোর্স ও ব্যাচ" : "Courses & Batches";
+    if (pathname.includes("/admin/tests")) return isBn ? "মক টেস্ট ও রিসোর্স" : "Mock Tests & Course Resources";
     if (pathname.includes("/admin/questions")) return isBn ? "মক টেস্ট প্রশ্ন ব্যাংক" : "Question Bank & Import";
-    if (pathname.includes("/admin/leads")) return isBn ? "লিডস সিআরএম" : "Leads CRM";
-    if (pathname.includes("/admin/site-content")) return isBn ? "সাইট কনটেন্ট ম্যানেজমেন্ট" : "Site Content CMS";
-    if (pathname.includes("/admin/success-stories")) return isBn ? "সফলতার গল্প ব্যবস্থাপনা" : "Success Stories Manager";
-    if (pathname.includes("/admin/analytics")) return isBn ? "পারফরম্যান্স অ্যানালিটিক্স" : "Performance Analytics";
+    if (pathname.includes("/admin/leads")) return isBn ? "আগ্রহী শিক্ষার্থী (Leads)" : "Leads CRM";
+    if (pathname.includes("/admin/site-content")) return isBn ? "সাইট কনটেন্ট" : "Site Content CMS";
+    if (pathname.includes("/admin/success-stories")) return isBn ? "সফলতার গল্প" : "Success Stories Manager";
+    if (pathname.includes("/admin/analytics")) return isBn ? "অ্যানালিটিক্স" : "Performance Analytics";
     return isBn ? "অ্যাডমিন প্যানেল" : "Admin Panel";
   })();
 

@@ -999,7 +999,7 @@ export function StudentsClient({
 
                 <a
                   href={`https://wa.me/${activeStudentForDrawer.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                    `স্বাগতম ${activeStudentForDrawer.name}! হাসিব খান একাডেমি-তে আপনার কোর্স অ্যাক্সেস সক্রিয় হয়েছে। স্টুডেন্ট পোর্টাল: http://localhost:3000/portal`
+                    `স্বাগতম ${activeStudentForDrawer.name}! হাসিব খান একাডেমি-তে আপনার কোর্স অ্যাক্সেস সক্রিয় হয়েছে। স্টুডেন্ট পোর্টাল: ${typeof window !== "undefined" ? window.location.origin : process.env.NEXT_PUBLIC_APP_URL || "https://hasibkhanacademy.vercel.app"}/portal`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

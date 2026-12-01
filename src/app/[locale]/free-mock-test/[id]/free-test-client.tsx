@@ -113,7 +113,7 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold mb-3">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{isBn ? "অফিসিয়াল ফরম্যাট মক টেস্ট" : "Official Format Mock Test"}</span>
+              <span>{isBn ? "আসল পরীক্ষার মতো মক টেস্ট" : "Official Format Mock Test"}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight">
               {isBn ? test.titleBn : test.titleEn}
@@ -122,12 +122,12 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
 
           <div className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-              {isBn ? "পরীক্ষার নিয়মাবলী" : "Test Instructions"}
+              {isBn ? "টেস্টের নিয়ম" : "Test Instructions"}
             </h3>
 
             <div className="space-y-3 text-xs sm:text-sm text-[var(--foreground)]/90">
               <div className="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
-                <span className="text-[var(--muted-foreground)]">{isBn ? "সময়সীমা:" : "Duration:"}</span>
+                <span className="text-[var(--muted-foreground)]">{isBn ? "সময়:" : "Duration:"}</span>
                 <span className="font-bold flex items-center gap-1">
                   <Clock className="w-4 h-4 text-[var(--primary)]" />
                   {test.durationMin} {isBn ? "মিনিট" : "Minutes"}
@@ -145,15 +145,15 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
               </div>
 
               <div className="flex items-center justify-between py-1.5">
-                <span className="text-[var(--muted-foreground)]">{isBn ? "পাস মার্কস:" : "Passing Score:"}</span>
+                <span className="text-[var(--muted-foreground)]">{isBn ? "পাশ মার্ক:" : "Passing Score:"}</span>
                 <span className="font-bold text-[var(--primary)]">{test.passScore} / {test.scaleTo}</span>
               </div>
             </div>
 
             <div className="pt-2 text-[11px] text-[var(--muted-foreground)] space-y-1">
-              <p>• {isBn ? "টেস্ট শুরু হওয়ার সাথে সাথে সার্ভার টাইমার চালু হবে।" : "Timer runs on server once started."}</p>
-              <p>• {isBn ? "প্রতিটি উত্তরের পর স্বয়ংক্রিয়ভাবে সেভ হবে।" : "Answers autosave in background."}</p>
-              <p>• {isBn ? "সাবমিট করার পর পূর্ণাঙ্গ ফলাফল দেখতে পাবেন।" : "Instant score and review after submitting."}</p>
+              <p>• {isBn ? "টেস্ট শুরু করলে টাইমার চালু হয়ে যাবে।" : "Timer runs on server once started."}</p>
+              <p>• {isBn ? "প্রতিটি উত্তর দেওয়ার সাথে সাথে সেভ হয়ে যাবে।" : "Answers autosave in background."}</p>
+              <p>• {isBn ? "জমা দেওয়ার সাথে সাথেই পুরো রেজাল্ট দেখতে পাবেন।" : "Instant score and review after submitting."}</p>
             </div>
           </div>
         </div>
@@ -179,7 +179,7 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
                   </h3>
                   <p className="text-xs text-[var(--muted-foreground)] mt-1">
                     {isBn
-                      ? "আপনি এখন প্রস্তুত থাকলে নিচের বাটনে ক্লিক করে পরীক্ষা শুরু করুন।"
+                      ? "প্রস্তুত থাকলে নিচের বাটনে ক্লিক করে টেস্ট শুরু করুন।"
                       : "When you are ready, click below to start the timed exam."}
                   </p>
                 </div>
@@ -190,7 +190,7 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
                   className="w-full py-3.5 px-6 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Play className="w-4 h-4 fill-white" />
-                  <span>{loading ? (isBn ? "টেস্ট লোড হচ্ছে..." : "Loading Quiz...") : (isBn ? "পরীক্ষা শুরু করুন" : "Start Test Now")}</span>
+                  <span>{loading ? (isBn ? "টেস্ট লোড হচ্ছে..." : "Loading Quiz...") : (isBn ? "টেস্ট শুরু করুন" : "Start Test Now")}</span>
                 </button>
               </div>
             ) : (
@@ -200,11 +200,11 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
                     {isBn ? "১ মিনিটে রেজিস্ট্রেশন" : "Quick 1-Minute Signup"}
                   </span>
                   <h3 className="text-lg font-bold text-[var(--foreground)] mt-1">
-                    {isBn ? "বিনামূল্যে টেস্ট দিতে তথ্য দিন" : "Enter Details to Start Test"}
+                    {isBn ? "ফ্রি টেস্ট দিতে তথ্য দিন" : "Enter Details to Start Test"}
                   </h3>
                   <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
                     {isBn
-                      ? "আপনার ফলাফল ও অ্যানালিটিক্স সংরক্ষণ করার জন্য অ্যাকাউন্টটি ব্যবহৃত হবে।"
+                      ? "আপনার টেস্টের রেজাল্ট ও স্কোর সেভ রাখতে এই অ্যাকাউন্ট লাগবে।"
                       : "Your account saves your attempt score and analytics."}
                   </p>
                 </div>
@@ -249,13 +249,13 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
                       className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
                     />
                     <span className="text-[10px] text-[var(--muted-foreground)] block mt-0.5">
-                      {isBn ? "ফোন নম্বর বা ইমেইলের যেকোনো একটি প্রদান করুন।" : "Provide either phone or email."}
+                      {isBn ? "ফোন নম্বর বা ইমেইল—যেকোনো একটি দিন।" : "Provide either phone or email."}
                     </span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
-                      {isBn ? "পাসওয়ার্ড *" : "Password *"} (কমপক্ষে ৬ অক্ষর)
+                      {isBn ? "পাসওয়ার্ড *" : "Password *"} (অন্তত ৬ অক্ষর)
                     </label>
                     <input
                       type="password"
@@ -273,7 +273,7 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
                     disabled={loading}
                     className="w-full py-3 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    <span>{loading ? (isBn ? "প্রস্তুত হচ্ছে..." : "Preparing...") : (isBn ? "রেজিস্ট্রেশন ও টেস্ট শুরু" : "Register & Start Test")}</span>
+                    <span>{loading ? (isBn ? "শুরু হচ্ছে..." : "Preparing...") : (isBn ? "রেজিস্ট্রেশন করে টেস্ট শুরু" : "Register & Start Test")}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
@@ -282,7 +282,7 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
                       href={`/login?callbackUrl=/free-mock-test/${test.id}`}
                       className="text-xs font-semibold text-[var(--primary)] hover:underline"
                     >
-                      {isBn ? "ইতিমধ্যে অ্যাকাউন্ট আছে? লগইন করুন" : "Already registered? Log In"}
+                      {isBn ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন" : "Already registered? Log In"}
                     </Link>
                   </div>
                 </form>

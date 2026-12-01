@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 
 export async function PATCH(
   req: Request,
@@ -39,13 +40,22 @@ export async function PATCH(
       return NextResponse.json({ success: false, error: "Test time has expired" }, { status: 400 });
     }
 
+    // Verify item belongs to this attempt before updating
+    const existingItem = await prisma.attemptItem.findFirst({
+      where: { id: itemId, attemptId },
+      select: { id: true },
+    });
+    if (!existingItem) {
+      return NextResponse.json({ success: false, error: "Item not found for this attempt" }, { status: 404 });
+    }
+
     // Update item
-    const updateData: any = {};
+    const updateData: Prisma.AttemptItemUpdateInput = {};
     if (selectedOptionId !== undefined || selectedOptionIds !== undefined) {
       updateData.response = {
-        selectedOptionId,
-        selectedOptionIds,
-      };
+        selectedOptionId: selectedOptionId ?? null,
+        selectedOptionIds: selectedOptionIds ?? null,
+      } as Prisma.InputJsonValue;
     }
     if (flagged !== undefined) {
       updateData.flagged = Boolean(flagged);
@@ -55,7 +65,7 @@ export async function PATCH(
     }
 
     const updatedItem = await prisma.attemptItem.update({
-      where: { id: itemId },
+      where: { id: existingItem.id },
       data: updateData,
     });
 

@@ -41,7 +41,7 @@ export function CbtGuestModal({
       await onSubmit(name.trim(), whatsapp.trim());
     } catch (err: unknown) {
       const errObj = err as Error;
-      setError(errObj.message || "পরীক্ষা শুরু করতে ব্যর্থ হয়েছে।");
+      setError(errObj.message || "টেস্ট শুরু করা যায়নি।");
       setLoading(false);
     }
   };
@@ -52,7 +52,7 @@ export function CbtGuestModal({
         <div className="space-y-2 text-center">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>বিনামূল্যে মক টেস্ট (Free CBT Demo)</span>
+            <span>ফ্রি CBT মক টেস্ট</span>
           </div>
           <h2 className="text-xl font-black text-white">{testTitleBn}</h2>
           <p className="text-xs text-slate-400">{testTitleEn}</p>
@@ -60,11 +60,11 @@ export function CbtGuestModal({
 
         <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-center text-xs">
           <div>
-            <span className="text-[11px] text-slate-400 block">সময়সীমা</span>
+            <span className="text-[11px] text-slate-400 block">সময়</span>
             <span className="font-bold text-white text-sm">{durationMin} মিনিট</span>
           </div>
           <div>
-            <span className="text-[11px] text-slate-400 block">প্রশ্ন সংখ্যা</span>
+            <span className="text-[11px] text-slate-400 block">মোট প্রশ্ন</span>
             <span className="font-bold text-emerald-400 text-sm">{totalQuestions} টি</span>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function CbtGuestModal({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
             <label className="font-bold text-slate-200 block mb-1.5">
-              আপনার পুরো নাম (Candidate Full Name) <span className="text-rose-400">*</span>
+              আপনার পুরো নাম <span className="text-rose-400">*</span>
             </label>
             <input
               type="text"
@@ -86,7 +86,7 @@ export function CbtGuestModal({
 
           <div>
             <label className="font-bold text-slate-200 block mb-1.5">
-              হোয়াটসঅ্যাপ নম্বর (WhatsApp Number) <span className="text-rose-400">*</span>
+              WhatsApp নম্বর <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <input
@@ -100,7 +100,7 @@ export function CbtGuestModal({
               <MessageSquare className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
             <span className="text-[10px] text-slate-400 mt-1 block">
-              ফলাফল ও মূল্যায়ন সেন্সেই-এর সাথে পর্যালোচনা করতে নম্বরটি দিন। কোনো পাসওয়ার্ড প্রয়োজন নেই।
+              আপনার রেজাল্ট ও ফিডব্যাক দিতে এই নম্বরটি লাগবে। কোনো পাসওয়ার্ড লাগবে না।
             </span>
           </div>
 
@@ -117,13 +117,13 @@ export function CbtGuestModal({
             className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             <Play className="w-4 h-4 fill-white" />
-            <span>{loading ? "পরীক্ষা প্রস্তুত হচ্ছে..." : "এখনই পরীক্ষা শুরু করুন"}</span>
+            <span>{loading ? "শুরু হচ্ছে..." : "এখনই টেস্ট শুরু করুন"}</span>
           </button>
         </form>
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
           <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
-          <span>অফিসিয়াল জাপান ফাউন্ডেশন / প্রমেট্রিক CBT পরীক্ষার আদলে প্রস্তুতকৃত</span>
+          <span>জাপান ফাউন্ডেশন / প্রমেট্রিক CBT পরীক্ষার নিয়মে তৈরি</span>
         </div>
       </div>
     </div>

@@ -129,7 +129,7 @@ export async function POST(
 
       return NextResponse.json({
         success: true,
-        message: `${enrollment.course.titleBn} কোর্সে পূর্ণ অ্যাক্সেস সক্রিয় করা হয়েছে!`,
+        message: `${enrollment.course.titleBn} কোর্সের পূর্ণ অ্যাক্সেস চালু করা হয়েছে!`,
         enrollment,
       });
     }
@@ -146,7 +146,7 @@ export async function POST(
 
       return NextResponse.json({
         success: true,
-        message: "কোর্সের পূর্ণ অ্যাক্সেস সাময়িকভাবে স্থগিত করা হয়েছে।",
+        message: "কোর্সের অ্যাক্সেস সাময়িকভাবে বন্ধ করা হয়েছে।",
         enrollment: updated,
       });
     }

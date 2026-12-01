@@ -68,7 +68,7 @@ export default async function StudentPortalPage({
           </h1>
           <p className="text-xs text-[var(--muted-foreground)]">
             {isBn
-              ? "হাসিব খান একাডেমি স্টুডেন্ট পোর্টালে আপনার কোর্সের বিস্তারিত ও পরীক্ষা ব্যবস্থাপনা করুন।"
+              ? "আপনার কোর্সের ক্লাস, ম্যাটেরিয়াল ও মক টেস্ট এখান থেকেই দেখুন।"
               : "Access your enrolled courses, Google Meet classes, study materials, and tests."}
           </p>
         </div>
@@ -80,7 +80,7 @@ export default async function StudentPortalPage({
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs shadow hover:bg-emerald-700 transition-colors"
         >
           <MessageCircle className="w-4 h-4" />
-          <span>{isBn ? "সেন্সেই-এর সাথে যোগাযোগ" : "Sensei WhatsApp"}</span>
+          <span>{isBn ? "সেন্সেই-কে মেসেজ দিন" : "Sensei WhatsApp"}</span>
         </a>
       </div>
 
@@ -90,11 +90,11 @@ export default async function StudentPortalPage({
           <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <span className="font-bold block">
-              {isBn ? "পেমেন্ট ভেরিফিকেশন প্রক্রিয়াধীন রয়েছে" : "Payment Verification in Progress"}
+              {isBn ? "পেমেন্ট যাচাই চলছে" : "Payment Verification in Progress"}
             </span>
             <p>
               {isBn
-                ? `আপনি ${pendingEnrollments[0].course.titleBn} এ ভর্তির আবেদন করেছেন। অ্যাডমিন আপনার পেমেন্ট যাচাই করার সাথে সাথে সম্পূর্ণ ক্লাস অ্যাক্সেস ও ম্যাটেরিয়ালস উন্মুক্ত হবে।`
+                ? `আপনি ${pendingEnrollments[0].course.titleBn} কোর্সে ভর্তির আবেদন করেছেন। পেমেন্ট ভেরিফাই হলেই ক্লাস ও ম্যাটেরিয়াল চালু হয়ে যাবে।`
                 : `Your enrollment is awaiting admin payment verification.`}
             </p>
           </div>
@@ -106,7 +106,7 @@ export default async function StudentPortalPage({
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-[var(--foreground)] flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-[var(--primary)]" />
-            <span>{isBn ? "আমার সক্রিয় কোর্সসমূহ" : "My Active Courses"}</span>
+            <span>{isBn ? "আমার কোর্সসমূহ" : "My Active Courses"}</span>
           </h2>
         </div>
 
@@ -114,7 +114,7 @@ export default async function StudentPortalPage({
           <div className="p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-center space-y-4">
             <p className="text-sm text-[var(--muted-foreground)]">
               {isBn
-                ? "আপনি এখনও কোনো পেইড কোর্সে ভর্তি হননি। আপনি সম্পূর্ণ ফ্রিতে ডেমো মক টেস্ট দিতে পারেন অথবা আমাদের নতুন ব্যাচে ভর্তি হতে পারেন।"
+                ? "আপনি এখনো কোনো পেইড কোর্সে ভর্তি হননি। চাইলে ফ্রি ডেমো মক টেস্ট দিতে পারেন অথবা নতুন ব্যাচে ভর্তি হতে পারেন।"
                 : "You are not enrolled in any active course yet. You can try our free mock tests or enroll in a batch."}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -141,7 +141,7 @@ export default async function StudentPortalPage({
               >
                 <div>
                   <span className="text-[11px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded">
-                    {isBn ? "ভর্তি সক্রিয় (Verified)" : "Enrolled"}
+                    {isBn ? "ভর্তি চালু (Verified)" : "Enrolled"}
                   </span>
                   <h3 className="text-lg font-bold text-[var(--foreground)] mt-2">
                     {isBn ? enr.course.titleBn : enr.course.titleEn}
@@ -209,21 +209,21 @@ export default async function StudentPortalPage({
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-[var(--foreground)] flex items-center gap-2">
             <Award className="w-5 h-5 text-[var(--primary)]" />
-            <span>{isBn ? "সাম্প্রতিক টেস্টের ফলাফল" : "Recent Test Attempts"}</span>
+            <span>{isBn ? "সাম্প্রতিক টেস্টের রেজাল্ট" : "Recent Test Attempts"}</span>
           </h2>
           {recentAttempts.length > 0 && (
             <Link
               href="/portal/results"
               className="text-xs font-bold text-[var(--primary)] hover:underline"
             >
-              {isBn ? "সকল ফলাফল →" : "View All →"}
+              {isBn ? "সব রেজাল্ট →" : "View All →"}
             </Link>
           )}
         </div>
 
         {recentAttempts.length === 0 ? (
           <div className="p-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-center text-xs text-[var(--muted-foreground)]">
-            {isBn ? "আপনি এখনও কোনো টেস্ট দেননি।" : "You have not attempted any tests yet."}
+            {isBn ? "আপনি এখনো কোনো টেস্ট দেননি।" : "You have not attempted any tests yet."}
           </div>
         ) : (
           <div className="space-y-2">
@@ -237,7 +237,7 @@ export default async function StudentPortalPage({
                     {isBn ? att.test.titleBn : att.test.titleEn}
                   </h4>
                   <span className="text-[11px] text-[var(--muted-foreground)]">
-                    {formatDate(att.createdAt, locale)} • {isBn ? `চেষ্টা নং ${att.attemptNo}` : `Attempt #${att.attemptNo}`}
+                    {formatDate(att.createdAt, locale)} • {isBn ? `টেস্ট #${att.attemptNo}` : `Attempt #${att.attemptNo}`}
                   </span>
                 </div>
 

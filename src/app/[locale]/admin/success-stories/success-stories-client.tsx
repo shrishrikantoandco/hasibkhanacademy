@@ -108,6 +108,7 @@ export function SuccessStoriesClient({
     try {
       const data = new FormData();
       data.append("file", file);
+      data.append("purpose", "success-story");
 
       const res = await fetch("/api/admin/upload", {
         method: "POST",

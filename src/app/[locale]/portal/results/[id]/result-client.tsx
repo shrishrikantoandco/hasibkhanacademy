@@ -66,7 +66,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-            {isBn ? "মক টেস্ট মূল্যায়ন" : "Mock Test Evaluation"}
+            {isBn ? "মক টেস্টের রেজাল্ট" : "Mock Test Evaluation"}
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight">
             {isBn ? attempt.testTitleBn : attempt.testTitleEn}
@@ -102,12 +102,12 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
           <div>
             <h2 className="text-2xl font-black">
               {attempt.passed
-                ? (isBn ? "অভিনন্দন! আপনি উত্তীর্ণ হয়েছেন" : "Congratulations! You Passed")
-                : (isBn ? "পাস মার্কস অর্জিত হয়নি" : "Did Not Meet Pass Score")}
+                ? (isBn ? "অভিনন্দন! আপনি পাশ করেছেন" : "Congratulations! You Passed")
+                : (isBn ? "এবার পাশ মার্ক ওঠেনি" : "Did Not Meet Pass Score")}
             </h2>
             <p className="text-xs opacity-80 mt-1">
               {isBn
-                ? `পাস নম্বর ছিল ${attempt.passScore} (স্কেল ${attempt.scaleTo})`
+                ? `পাশ মার্ক ছিল ${attempt.passScore} (মোট ${attempt.scaleTo})`
                 : `Passing mark was ${attempt.passScore} out of ${attempt.scaleTo}`}
             </p>
           </div>
@@ -116,7 +116,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
         {/* Score Pill */}
         <div className="text-center sm:text-right">
           <span className="text-xs font-semibold opacity-75 block">
-            {isBn ? "স্কেল স্কোর" : "Scaled Score"}
+            {isBn ? "মোট স্কোর" : "Scaled Score"}
           </span>
           <div className="flex items-baseline justify-center sm:justify-end gap-1">
             <span className="text-4xl font-black text-[var(--primary)]">
@@ -125,7 +125,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
             <span className="text-sm font-semibold opacity-60">/ {attempt.scaleTo}</span>
           </div>
           <span className="text-[11px] text-[var(--muted-foreground)] block mt-0.5">
-            {isBn ? `ব্যয়িত সময়: ${formatSec(attempt.timeSpentSec)}` : `Time: ${formatSec(attempt.timeSpentSec)}`}
+            {isBn ? `সময় লেগেছে: ${formatSec(attempt.timeSpentSec)}` : `Time: ${formatSec(attempt.timeSpentSec)}`}
           </span>
         </div>
       </div>
@@ -143,7 +143,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
               </h3>
               <p className="text-xs text-[var(--muted-foreground)] leading-relaxed max-w-xl">
                 {isBn
-                  ? "লাইভ ক্লাসে হাসিব সেন্সেই-এর স্পেশাল লিসেনিং ও কাঞ্জি টেকনিক শিখুন। সকল স্টাডি ম্যাটেরিয়াল ও আনলিমিটেড মক টেস্ট সুবিধা পান।"
+                  ? "লাইভ ক্লাসে হাসিব সেন্সেই-এর কাছ থেকে লিসেনিং ও কাঞ্জি শেখার সহজ কৌশল শিখুন। সাথে পাবেন সব PDF নোটস ও আনলিমিটেড মক টেস্ট।"
                   : "Master listening audio and grammar with live classes on Google Meet. Get full study PDFs and unlimited mock tests."}
               </p>
             </div>
@@ -180,7 +180,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
           }`}
         >
           <BarChart3 className="w-4 h-4" />
-          <span>{isBn ? "সেকশন ভিত্তিক ফলাফল" : "Section Breakdown"}</span>
+          <span>{isBn ? "সেকশন অনুযায়ী রেজাল্ট" : "Section Breakdown"}</span>
         </button>
 
         <button
@@ -193,7 +193,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
           } ${!canReview ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           <BookOpen className="w-4 h-4" />
-          <span>{isBn ? "প্রশ্ন পর্যালোচনা ও ব্যাখ্যা" : "Question Review"}</span>
+          <span>{isBn ? "উত্তর ও ব্যাখ্যা দেখুন" : "Question Review"}</span>
           {!canReview && <span className="text-[10px]">({reviewPolicy === "NEVER" ? (isBn ? "বন্ধ" : "Disabled") : (isBn ? "উইন্ডো বন্ধের পর" : "After window close")})</span>}
         </button>
       </div>
@@ -225,7 +225,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
 
                   <div className="flex justify-between text-xs text-[var(--muted-foreground)]">
                     <span>{isBn ? `সঠিক উত্তর: ${stat.correct} / ${stat.total}` : `Correct: ${stat.correct} of ${stat.total}`}</span>
-                    <span>{isBn ? `প্রাপ্ত নম্বর: ${stat.awarded} / ${stat.max}` : `Marks: ${stat.awarded} / ${stat.max}`}</span>
+                    <span>{isBn ? `আপনার নম্বর: ${stat.awarded} / ${stat.max}` : `Marks: ${stat.awarded} / ${stat.max}`}</span>
                   </div>
                 </div>
               );

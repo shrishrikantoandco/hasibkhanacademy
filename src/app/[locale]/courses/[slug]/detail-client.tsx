@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Link } from "@/i18n/routing";
 import { formatPrice, formatDate } from "@/lib/utils";
+import { HeroVideoDialog } from "@/components/ui/hero-video-dialog";
 import {
   Clock,
   Calendar,
@@ -196,10 +197,10 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
                   </span>
                   <div>
                     <span className="text-[10px] uppercase tracking-wider font-extrabold text-emerald-600 dark:text-emerald-400 block">
-                      {isBn ? "বিনামূল্যে প্র্যাকটিস" : "Free CBT Mock Test"}
+                      {isBn ? "ফ্রি প্র্যাকটিস" : "Free CBT Mock Test"}
                     </span>
                     <h3 className="text-base font-black text-[var(--foreground)]">
-                      {isBn ? "কোর্সের ফ্রি মক টেস্টে নিজের দক্ষতা যাচাই করুন" : "Free CBT Mock Test Available"}
+                      {isBn ? "কোর্সের ফ্রি মক টেস্ট দিয়ে নিজেকে যাচাই করুন" : "Free CBT Mock Test Available"}
                     </h3>
                   </div>
                 </div>
@@ -282,18 +283,17 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
                 <span>{isBn ? "কোর্স ডেমো ভিডিও" : "Course Demo Video"}</span>
               </h3>
               <p className="text-xs text-[var(--muted-foreground)]">
-                {isBn ? "ক্লাসের ধরন ও পাঠদান পদ্ধতি দেখতে ভিডিওটি দেখুন:" : "Watch a recorded class demo to see the teaching style:"}
+                {isBn ? "আমাদের ক্লাস কেমন হয় তা দেখতে ডেমো ভিডিওটি দেখুন:" : "Watch a recorded class demo to see the teaching style:"}
               </p>
               <div className="pt-2">
-                <a
-                  href={course.demoVideoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--primary-tint)] text-[var(--primary)] font-bold text-xs hover:opacity-90 transition-opacity"
+                <HeroVideoDialog
+                  videoSrc={course.demoVideoUrl}
+                  title={isBn ? "কোর্স ডেমো ভিডিও" : "Course Demo Video"}
+                  triggerClassName="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--primary-tint)] text-[var(--primary)] font-bold text-xs hover:opacity-90 transition-opacity"
                 >
                   <PlayCircle className="w-4 h-4" />
-                  <span>{isBn ? "ইউটিউবে ডেমো ক্লাস দেখুন" : "Watch on YouTube"}</span>
-                </a>
+                  <span>{isBn ? "ডেমো ক্লাস দেখুন" : "Watch Demo Class"}</span>
+                </HeroVideoDialog>
               </div>
             </div>
           )}
@@ -354,11 +354,11 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
                   <CheckCircle className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold text-[var(--foreground)]">
-                  {isBn ? "আবেদন সফলভাবে গৃহীত হয়েছে!" : "Application Submitted!"}
+                  {isBn ? "ভর্তি আবেদন জমা হয়েছে!" : "Application Submitted!"}
                 </h3>
                 <p className="text-xs text-[var(--muted-foreground)]">
                   {isBn
-                    ? "পেমেন্ট নিশ্চিত করে স্টুডেন্ট অ্যাকাউন্টের অ্যাক্সেস পেতে সরাসরি হোয়াটসঅ্যাপে মেসেজ পাঠান।"
+                    ? "পেমেন্ট কনফার্ম করে ক্লাস অ্যাক্সেস পেতে WhatsApp-এ মেসেজ দিন।"
                     : "Confirm your payment details over WhatsApp to activate your student account."}
                 </p>
                 <a
@@ -368,13 +368,13 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-emerald-600 text-white font-bold text-xs shadow hover:bg-emerald-700 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>{isBn ? "হোয়াটসঅ্যাপে চ্যাট করুন" : "Open WhatsApp"}</span>
+                  <span>{isBn ? "WhatsApp-এ মেসেজ দিন" : "Open WhatsApp"}</span>
                 </a>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <h3 className="text-base font-bold text-[var(--foreground)]">
-                  {isBn ? "এই কোর্সে ভর্তি হতে আবেদন করুন" : "Enroll in this Course"}
+                  {isBn ? "এই কোর্সে ভর্তি হওয়ার ফর্ম" : "Enroll in this Course"}
                 </h3>
 
                 {errorMsg && (
@@ -426,13 +426,13 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
 
                 <div>
                   <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
-                    {isBn ? "বার্তা বা জিজ্ঞাসা (ঐচ্ছিক)" : "Notes (Optional)"}
+                    {isBn ? "কিছু জানার থাকলে লিখুন (ঐচ্ছিক)" : "Notes (Optional)"}
                   </label>
                   <textarea
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder={isBn ? "আপনার কোনো বিশেষ জিজ্ঞাসা থাকলে লিখুন..." : "Any queries..."}
+                    placeholder={isBn ? "কোনো প্রশ্ন থাকলে এখানে লিখুন..." : "Any queries..."}
                     className="w-full px-3 py-2 text-sm rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] resize-none"
                   />
                 </div>
@@ -448,7 +448,7 @@ export function CourseDetailClient({ locale, course, allCourses }: CourseDetailC
 
                 <p className="text-[11px] text-[var(--muted-foreground)] text-center">
                   {isBn
-                    ? "আবেদন জমা দেওয়ার পর আপনাকে আমাদের অফিসিয়াল WhatsApp-এ নিয়ে যাওয়া হবে।"
+                    ? "ফর্ম জমা দেওয়ার পর আপনাকে আমাদের WhatsApp-এ নিয়ে যাওয়া হবে।"
                     : "You will be redirected to WhatsApp to confirm your seat."}
                 </p>
               </form>

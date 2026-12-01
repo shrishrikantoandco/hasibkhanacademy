@@ -176,19 +176,19 @@ export async function sendTestNotification(
   const sampleNotifications = [
     {
       title: customTitle || "নতুন জাপানি ক্লাস আপডেট! 🇯🇵",
-      message: customBody || "হাসিব খান স্যারের JLPT N5 এর নতুন লাইভ ক্লাস লিংক যুক্ত করা হয়েছে।",
+      message: customBody || "হাসিব খান স্যারের JLPT N5-এর নতুন লাইভ ক্লাস লিংক দেওয়া হয়েছে।",
       type: "course" as const,
       link: "/portal",
     },
     {
-      title: customTitle || "মক টেস্টের ফলাফল প্রকাশিত হয়েছে! 📝",
-      message: customBody || "আপনার সাম্প্রতিক Kanji & Vocabulary টেস্টের স্কোর যাচাই করুন।",
+      title: customTitle || "মক টেস্টের রেজাল্ট বের হয়েছে! 📝",
+      message: customBody || "আপনার শেষ Kanji & Vocabulary টেস্টের স্কোর দেখে নিন।",
       type: "quiz" as const,
       link: "/portal/results",
     },
     {
       title: customTitle || "হাসিব খান একাডেমি নোটিশ 📢",
-      message: customBody || "আসন্ন JLPT পরীক্ষার রেজিস্ট্রেশন শুরু হয়েছে। বিস্তারিত নোটিশে দেখুন।",
+      message: customBody || "আসন্ন JLPT পরীক্ষার রেজিস্ট্রেশন শুরু হয়েছে। বিস্তারিত নোটিশ বোর্ডে দেখুন।",
       type: "announcement" as const,
       link: "/notices",
     },

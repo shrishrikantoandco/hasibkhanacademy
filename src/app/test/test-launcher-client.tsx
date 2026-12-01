@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { CbtRunnerClient } from "@/components/cbt/cbt-runner-client";
 import { CbtGuestModal } from "@/components/cbt/cbt-guest-modal";
 import { CbtLockedView } from "@/components/cbt/cbt-locked-view";
@@ -33,10 +34,12 @@ export function TestLauncherClient({
 
   React.useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
     async function loadTest() {
       try {
-        const res = await fetch(`/api/cbt/get-test?testId=${testId}`);
+        const res = await fetch(`/api/cbt/get-test?testId=${testId}`, { signal: controller.signal });
         const data = await res.json();
+        if (!isMounted) return;
         if (!res.ok || !data.success) {
           if (data.code === "ENROLLMENT_REQUIRED" || data.code === "AUTH_REQUIRED") {
             setTestData(data.test);
@@ -44,7 +47,6 @@ export function TestLauncherClient({
           }
           throw new Error(data.error || "Failed to load test");
         }
-        if (!isMounted) return;
         setTestData(data.test);
         if (data.attempt) {
           setCandidateData({
@@ -59,14 +61,17 @@ export function TestLauncherClient({
           setStarted(true);
         }
       } catch (err: unknown) {
-        if (!isMounted) return;
+        if (!isMounted || (err as Error).name === "AbortError") return;
         setError((err as Error).message || "Failed to initialize test");
       } finally {
         if (isMounted) setLoading(false);
       }
     }
     loadTest();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
   }, [testId]);
 
   const startAttempt = async () => {
@@ -156,7 +161,7 @@ export function TestLauncherClient({
           <AlertCircle className="w-10 h-10 text-rose-500 mx-auto" />
           <h2 className="text-lg font-bold">{lang === "bn" ? "টেস্ট লোড করতে সমস্যা হয়েছে" : "Failed to load test"}</h2>
           <p className="text-xs text-slate-500">{error}</p>
-          <a href="/" className="inline-block px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200">{lang === "bn" ? "হোমপেজে ফিরুন" : "Go home"}</a>
+          <Link href="/" className="inline-block px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200">{lang === "bn" ? "হোমপেজে ফিরুন" : "Go home"}</Link>
         </div>
       </div>
     );
@@ -216,9 +221,9 @@ export function TestLauncherClient({
             <div className="absolute inset-0 overflow-hidden pointer-events-none"><div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url('/images/hasib-khan-logo.png')", backgroundRepeat: "repeat", backgroundSize: "320px 320px", backgroundPosition: "center", transform: "rotate(-12deg) scale(1.15)" }} /></div>
             <div className="relative space-y-6">
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">{t("পরীক্ষার প্রস্তুতি", "Test Ready")}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-600">{t("টেস্ট প্রস্তুত", "Test Ready")}</p>
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900">{lang === "bn" ? testData.titleBn : testData.titleEn || testData.titleBn}</h1>
-                <p className="text-sm text-slate-500">{t("শুরু করার আগে নির্দেশনা পড়ুন। Start চাপলে টাইমার শুরু হবে।", "Read the instructions before starting. The timer begins when you press Start.")}</p>
+                <p className="text-sm text-slate-500">{t("শুরু করার আগে নিয়মগুলো পড়ে নিন। Start চাপলেই টাইমার চালু হবে।", "Read the instructions before starting. The timer begins when you press Start.")}</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">

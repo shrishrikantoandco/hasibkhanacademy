@@ -28,7 +28,7 @@ export default async function ProfilePage({
           {isBn ? "আমার প্রোফাইল" : "My Profile"}
         </h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-1">
-          {isBn ? "আপনার ব্যক্তিগত অ্যাকাউন্টের বিবরণ ও তথ্য।" : "Your account credentials and details."}
+          {isBn ? "আপনার অ্যাকাউন্টের তথ্য।" : "Your account credentials and details."}
         </p>
       </div>
 
@@ -54,7 +54,7 @@ export default async function ProfilePage({
               <Phone className="w-4 h-4 text-[var(--primary)]" />
               <span>{isBn ? "ফোন নম্বর:" : "Phone:"}</span>
             </span>
-            <span className="font-semibold text-[var(--foreground)]">{user.phone || (isBn ? "প্রদান করা হয়নি" : "None")}</span>
+            <span className="font-semibold text-[var(--foreground)]">{user.phone || (isBn ? "দেওয়া হয়নি" : "None")}</span>
           </div>
 
           <div className="flex items-center justify-between py-2 border-b border-[var(--border)]">
@@ -63,7 +63,7 @@ export default async function ProfilePage({
               <span>{isBn ? "ইমেইল অ্যাড্রেস:" : "Email:"}</span>
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-[var(--foreground)]">{user.email || (isBn ? "প্রদান করা হয়নি" : "None")}</span>
+              <span className="font-semibold text-[var(--foreground)]">{user.email || (isBn ? "দেওয়া হয়নি" : "None")}</span>
               {user.email && (
                 user.emailVerifiedAt ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded">

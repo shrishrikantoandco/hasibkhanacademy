@@ -101,11 +101,11 @@ export function EnrollModal({
               <CheckCircle className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-[var(--foreground)]">
-              {isBn ? "ভর্তি আবেদন সফলভাবে গৃহীত হয়েছে!" : "Enrollment Request Received!"}
+              {isBn ? "ভর্তি আবেদন জমা হয়েছে!" : "Enrollment Request Received!"}
             </h3>
             <p className="text-sm text-[var(--muted-foreground)] max-w-md mx-auto">
               {isBn
-                ? "আমাদের টিম আপনার আবেদনটি গ্রহণ করেছে। পেমেন্ট সম্পন্ন করতে ও ক্লাসের শিডিউল নিশ্চিত করতে সরাসরি হোয়াটসঅ্যাপে যুক্ত হন।"
+                ? "আমরা আপনার আবেদনটি পেয়েছি। পেমেন্ট কনফার্ম করতে ও ক্লাসের সময় জানতে সরাসরি WhatsApp-এ মেসেজ দিন।"
                 : "We have received your enrollment request. Please proceed to WhatsApp to finalize payment and batch confirmation."}
             </p>
             <div className="pt-3">
@@ -116,7 +116,7 @@ export function EnrollModal({
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-600 text-white font-semibold text-sm shadow-md hover:bg-emerald-700 transition-colors"
               >
                 <MessageCircle className="w-5 h-5" />
-                <span>{isBn ? "হোয়াটসঅ্যাপে চ্যাট করুন" : "Chat on WhatsApp"}</span>
+                <span>{isBn ? "WhatsApp-এ মেসেজ দিন" : "Chat on WhatsApp"}</span>
               </a>
             </div>
           </div>
@@ -124,14 +124,14 @@ export function EnrollModal({
           <div>
             <div className="mb-5">
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-                {isBn ? "ভর্তি আবেদন" : "Enrollment Form"}
+                {isBn ? "ভর্তি ফর্ম" : "Enrollment Form"}
               </span>
               <h3 className="text-xl font-bold text-[var(--foreground)] mt-1">
-                {isBn ? "জাপানি ভাষা কোর্সে ভর্তি হন" : "Enroll in Japanese Course"}
+                {isBn ? "জাপানি ভাষা কোর্সে ভর্তি হোন" : "Enroll in Japanese Course"}
               </h3>
               <p className="text-xs text-[var(--muted-foreground)] mt-1">
                 {isBn
-                  ? "ফর্মটি পূরণ করুন, আমরা আপনার সাথে যোগাযোগ করে পেমেন্ট ও ব্যাচ নিশ্চিত করব।"
+                  ? "তথ্যগুলো পূরণ করুন, আমরা আপনার সাথে যোগাযোগ করে পেমেন্ট ও ব্যাচ কনফার্ম করব।"
                   : "Fill in the details. We will contact you to confirm payment and batch enrollment."}
               </p>
             </div>
@@ -205,13 +205,13 @@ export function EnrollModal({
 
               <div>
                 <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
-                  {isBn ? "কোনো প্রশ্ন বা বার্তা থাকলে লিখুন" : "Message or Notes (Optional)"}
+                  {isBn ? "কিছু জানার থাকলে লিখুন (ঐচ্ছিক)" : "Message or Notes (Optional)"}
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder={isBn ? "আপনার পূর্ব অভিজ্ঞতা বা জিজ্ঞাস্য..." : "Any questions or previous background..."}
+                  placeholder={isBn ? "আগে কোথাও পড়েছেন কিনা বা কোনো প্রশ্ন থাকলে লিখুন..." : "Any questions or previous background..."}
                   className="w-full px-3 py-2 text-sm rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] resize-none"
                 />
               </div>

@@ -33,13 +33,13 @@ export default function RegisterPage() {
     const cleanEmail = email.trim();
 
     if (!cleanPhone && !cleanEmail) {
-      setErrorMsg("ফোন নম্বর অথবা ইমেইলের যেকোনো একটি প্রদান করুন।");
+      setErrorMsg("ফোন নম্বর অথবা ইমেইল—যেকোনো একটি দিন।");
       setLoading(false);
       return;
     }
 
     if (!password || password.length < 6) {
-      setErrorMsg("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+      setErrorMsg("পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।");
       setLoading(false);
       return;
     }
@@ -60,7 +60,7 @@ export default function RegisterPage() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "নিবন্ধন ব্যর্থ হয়েছে");
+        throw new Error(data.error || "রেজিস্ট্রেশন হয়নি");
       }
 
       // 2. If email is provided, also synchronize to Firebase Auth
@@ -72,7 +72,7 @@ export default function RegisterPage() {
         );
       }
 
-      setSuccessMsg(data.message || "রেজিস্ট্রেশন সফল হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...");
+      setSuccessMsg(data.message || "রেজিস্ট্রেশন হয়ে গেছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...");
 
       // 3. Immediately log the student into NextAuth credentials session
       await nextAuthSignIn("credentials", {
@@ -88,13 +88,13 @@ export default function RegisterPage() {
     } catch (err: unknown) {
       const error = err as { code?: string; message?: string };
       if (error.code === "auth/email-already-in-use") {
-        setErrorMsg("এই ইমেইলটি দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট রয়েছে। লগইন করার চেষ্টা করুন।");
+        setErrorMsg("এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করে দেখুন।");
       } else if (error.code === "auth/weak-password") {
-        setErrorMsg("পাসওয়ার্ডটি অত্যন্ত দুর্বল। অনুগ্রহ করে কমপক্ষে ৬ অক্ষরের শক্তিশালী পাসওয়ার্ড দিন।");
+        setErrorMsg("পাসওয়ার্ডটি খুবই সহজ। অন্তত ৬ অক্ষরের একটু শক্তিশালী পাসওয়ার্ড দিন।");
       } else if (error.code === "auth/invalid-email") {
-        setErrorMsg("অবৈধ ইমেইল ঠিকানা। সঠিক ইমেইল দিন।");
+        setErrorMsg("ইমেইল ঠিকানাটি সঠিক নয়। ঠিক ইমেইল দিন।");
       } else {
-        setErrorMsg(error.message || "কিছু ভুল হয়েছে। পুনরায় চেষ্টা করুন।");
+        setErrorMsg(error.message || "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।");
       }
     } finally {
       setLoading(false);
@@ -106,7 +106,7 @@ export default function RegisterPage() {
     setErrorMsg("");
     try {
       await signInWithGoogle();
-      setSuccessMsg("Google দিয়ে সফলভাবে যুক্ত হয়েছে! ড্যাশবোর্ডে প্রবেশ করা হচ্ছে...");
+      setSuccessMsg("Google দিয়ে অ্যাকাউন্ট হয়ে গেছে! ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...");
       setTimeout(() => {
         router.push("/portal");
         router.refresh();

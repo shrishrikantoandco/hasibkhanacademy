@@ -31,7 +31,7 @@ export function CoursesClient({
         </h1>
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
           {isBn
-            ? "প্রতিটি কোর্সে রয়েছে গুগল মিটে লাইভ ইন্টারঅ্যাক্টিভ ক্লাস, পূর্ণাঙ্গ শিট/পিডিএফ এবং বাস্তবমুখী মক টেস্ট।"
+            ? "প্রতিটি কোর্সেই থাকছে Google Meet-এ লাইভ ক্লাস, সম্পূর্ণ PDF শিট এবং আসল পরীক্ষার মতো মক টেস্ট।"
             : "Every course features interactive Google Meet classes, complete PDF study materials, and dynamic mock tests."}
         </p>
       </div>

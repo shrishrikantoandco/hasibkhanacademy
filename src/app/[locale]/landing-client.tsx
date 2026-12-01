@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import { CourseCard, CourseCardData } from "@/components/course-card";
 import { EnrollModal } from "@/components/enroll-modal";
@@ -8,6 +9,7 @@ import { BannerSlider } from "@/components/banner-slider";
 import { ZenJapanBackground } from "@/components/zen-japan-background";
 import { SuccessStoriesSlider, SuccessImageItem } from "@/components/success-stories-slider";
 import { JapanAiChatbot } from "@/components/chat/japan-ai-chatbot";
+import { HeroVideoDialog } from "@/components/ui/hero-video-dialog";
 import {
   Sparkles,
   ArrowRight,
@@ -99,7 +101,7 @@ export function LandingClient({
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>
                   {isBn
-                    ? "হাসিব খান একাডেমি • জাপানি ভাষা ও JFT-Basic স্পেশালিস্ট"
+                    ? "হাসিব খান একাডেমি • জাপানি ভাষা ও JFT-Basic প্রশিক্ষণ"
                     : "Hasib Khan Academy • Japanese Language & JFT Specialist"}
                 </span>
               </div>
@@ -107,14 +109,14 @@ export function LandingClient({
               {/* Main Headline */}
               <h1 className="text-3xl sm:text-4xl md:text-5xl xl:text-5xl font-black text-[var(--foreground)] tracking-tight leading-[1.2]">
                 {heroData.headline || (isBn
-                  ? "জাপানি ভাষা শিখুন ও JFT-Basic পরীক্ষায় নিশ্চিত সাফল্য অর্জন করুন"
+                  ? "সহজ বাংলায় জাপানি ভাষা শিখুন ও JFT-Basic পাশ করুন"
                   : "Master Japanese & Ace Your JFT-Basic Exam")}
               </h1>
 
               {/* Subtitle / Institution Intro */}
               <p className="text-base sm:text-lg text-[var(--foreground)]/80 dark:text-[var(--foreground)]/80 font-medium leading-relaxed max-w-2xl">
                 {heroData.subline || (isBn
-                  ? "হাসিব খান সেন্সেই-এর ব্যক্তিগত নির্দেশনায় N5 থেকে JFT-Basic পর্যন্ত সহজ ও ফলপ্রসূ লাইভ অনলাইন ক্লাস। আসল প্রমেট্রিক পরীক্ষার আদলে তৈরি ডায়নামিক CBT মক টেস্টের সাথে শতভাগ প্রস্তুতি নিশ্চিত করুন।"
+                  ? "হাসিব খান সেন্সেই-এর সরাসরি ক্লাসে N5 থেকে JFT-Basic পর্যন্ত পরিপূর্ণ প্রস্তুতি নিন। সাথে থাকছে আসল পরীক্ষার মতো ডায়নামিক CBT মক টেস্ট।"
                   : "Personalized online live classes from N5 to JFT-Basic mentored by Hasib Khan Sensei. Practice on authentic Prometric-style CBT mock tests with instant section analytics.")}
               </p>
 
@@ -126,10 +128,10 @@ export function LandingClient({
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
-                      {isBn ? "লাইভ গুগল মিট ক্লাস" : "Live Google Meet Classes"}
+                      {isBn ? "লাইভ Google Meet ক্লাস" : "Live Google Meet Classes"}
                     </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                      {isBn ? "ইন্টারেক্টিভ পাঠ ও প্রশ্নোত্তরের সুযোগ" : "Interactive sessions & instant doubt solving"}
+                      {isBn ? "সরাসরি ক্লাস ও সাথে সাথে প্রশ্ন করার সুযোগ" : "Interactive sessions & instant doubt solving"}
                     </p>
                   </div>
                 </div>
@@ -140,10 +142,10 @@ export function LandingClient({
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
-                      {isBn ? "প্রোমেট্রিক CBT মক টেস্ট" : "Prometric CBT Mock System"}
+                      {isBn ? "আসল CBT মক টেস্ট" : "Prometric CBT Mock System"}
                     </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                      {isBn ? "আসল পরীক্ষার হুবহু স্ক্রিন ও টাইমার" : "Real exam interface & score breakdowns"}
+                      {isBn ? "মূল পরীক্ষার মতো স্ক্রিন, টাইমার ও স্কোর" : "Real exam interface & score breakdowns"}
                     </p>
                   </div>
                 </div>
@@ -154,10 +156,10 @@ export function LandingClient({
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
-                      {isBn ? "ক্লাস রেকর্ডিং ও পিডিএফ" : "Class Recordings & PDFs"}
+                      {isBn ? "ক্লাস রেকর্ডিং ও PDF" : "Class Recordings & PDFs"}
                     </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                      {isBn ? "সব ক্লাসের ভিডিও ও এক্সক্লুসিভ নোটস" : "Full library of lessons & study materials"}
+                      {isBn ? "সব ক্লাসের ভিডিও আর পড়ার নোটস" : "Full library of lessons & study materials"}
                     </p>
                   </div>
                 </div>
@@ -168,10 +170,10 @@ export function LandingClient({
                   </div>
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-[var(--foreground)]">
-                      {isBn ? "সেন্সেই-এর সরাসরি গাইডেন্স" : "Direct Sensei Mentorship"}
+                      {isBn ? "সেন্সেই-এর সরাসরি গাইডলাইন" : "Direct Sensei Mentorship"}
                     </h3>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                      {isBn ? "ব্যক্তিগত পরামর্শ ও নিয়মিত মনিটরিং" : "Personalized feedback & exam tactics"}
+                      {isBn ? "সবার দিকে আলাদা খেয়াল ও নিয়মিত ফিডব্যাক" : "Personalized feedback & exam tactics"}
                     </p>
                   </div>
                 </div>
@@ -184,7 +186,7 @@ export function LandingClient({
                   onClick={() => handleEnrollClick()}
                   className="px-6 py-3.5 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow-md hover:opacity-95 hover:shadow-lg transition-all flex items-center gap-2 group"
                 >
-                  <span>{isBn ? "কোর্সে ভর্তি হন" : "Enroll in a Course"}</span>
+                  <span>{isBn ? "কোর্সে ভর্তি হোন" : "Enroll in a Course"}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
 
@@ -254,14 +256,14 @@ export function LandingClient({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-            {isBn ? "আমাদের বিশেষায়িত কোর্সসমূহ" : "Specialized Courses"}
+            {isBn ? "আমাদের কোর্সসমূহ" : "Specialized Courses"}
           </span>
           <h2 className="text-2xl sm:text-4xl font-black text-[var(--foreground)] tracking-tight mt-1">
             {isBn ? "আপনার লক্ষ্য অনুযায়ী সঠিক কোর্স বেছে নিন" : "Choose the Right Course for Your Japan Journey"}
           </h2>
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">
             {isBn
-              ? "প্রতিটি কোর্সে লাইভ ক্লাস, রেকর্ডিং, পিডিএফ স্টাডি ম্যাটেরিয়াল এবং ডায়নামিক মক টেস্ট অন্তর্ভুক্ত।"
+              ? "প্রতিটি কোর্সেই থাকছে লাইভ ক্লাস, ক্লাস রেকর্ডিং, PDF শিট এবং ডায়নামিক মক টেস্ট।"
               : "Every course includes live classes on Google Meet, study PDFs, class recordings, and mock tests."}
           </p>
         </div>
@@ -283,10 +285,10 @@ export function LandingClient({
         <div className="rounded-2xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md p-8 sm:p-12 shadow-sm">
           <div className="text-center max-w-xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-              {isBn ? "ভর্তি ও ক্লাসের নিয়মাবলী" : "Process Roadmap"}
+              {isBn ? "ভর্তি ও ক্লাস পদ্ধতি" : "Process Roadmap"}
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight mt-1">
-              {isBn ? "কীভাবে শুরু করবেন আপনার প্রস্তুতি?" : "How Hasib Khan Academy Works"}
+              {isBn ? "কীভাবে শুরু করবেন?" : "How Hasib Khan Academy Works"}
             </h2>
           </div>
 
@@ -295,18 +297,18 @@ export function LandingClient({
               {
                 step: "১",
                 stepEn: "1",
-                titleBn: "কোর্স নির্বাচন ও আবেদন",
+                titleBn: "কোর্স বাছাই ও আবেদন",
                 titleEn: "Choose Course",
-                descBn: "আপনার প্রয়োজনীয় কোর্স সিলেক্ট করে সাধারণ তথ্য দিয়ে ভর্তি আবেদন জমা দিন।",
+                descBn: "আপনার পছন্দের কোর্সটি বেছে নিয়ে সাধারণ তথ্য দিয়ে ভর্তির ফর্ম পূরণ করুন।",
                 descEn: "Select your desired course and submit the simple enrollment request.",
                 icon: BookOpen,
               },
               {
                 step: "২",
                 stepEn: "2",
-                titleBn: "পেমেন্ট নিশ্চিতকরণ",
+                titleBn: "পেমেন্ট নিশ্চিত করা",
                 titleEn: "Confirm Payment",
-                descBn: "হোয়াটসঅ্যাপে যোগাযোগ করে bKash/Nagad এ ফি প্রদান করুন। অ্যাডমিন আপনার অ্যাকাউন্ট সক্রিয় করবে।",
+                descBn: "WhatsApp-এ যোগাযোগ করে bKash বা Nagad-এ ফি জমা দিন। এরপর আপনার পোর্টাল চালু করে দেওয়া হবে।",
                 descEn: "Pay via bKash/Nagad over WhatsApp. Admin activates your student portal.",
                 icon: MessageCircle,
               },
@@ -315,7 +317,7 @@ export function LandingClient({
                 stepEn: "3",
                 titleBn: "লাইভ ক্লাস ও ম্যাটেরিয়াল",
                 titleEn: "Live Classes & Study PDFs",
-                descBn: "স্টুডেন্ট পোর্টালে গুগল মিট লিংক, শিডিউল এবং বইয়ের পিডিএফ পেয়ে লাইভ ক্লাসে অংশ নিন।",
+                descBn: "স্টুডেন্ট পোর্টালে Google Meet লিংক, ক্লাস রুটিন আর বইয়ের PDF নিয়ে লাইভ ক্লাস করুন।",
                 descEn: "Access Google Meet links, class schedules, and downloadable PDFs on portal.",
                 icon: PlayCircle,
               },
@@ -324,7 +326,7 @@ export function LandingClient({
                 stepEn: "4",
                 titleBn: "ডায়নামিক মক টেস্ট",
                 titleEn: "Dynamic Mock Tests",
-                descBn: "আসল পরীক্ষার ইন্টারফেসে মক টেস্ট দিন এবং সেকশন ভিত্তিক অ্যানালিটিক্স দেখে স্কোর বাড়ান।",
+                descBn: "আসল পরীক্ষার মতো মক টেস্ট দিন আর কোথায় উন্নতি দরকার তা দেখে স্কোর বাড়ান।",
                 descEn: "Take realistic mock tests with timers, audio, and see deep score analytics.",
                 icon: Award,
               },
@@ -371,18 +373,18 @@ export function LandingClient({
 
                 <p className="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
                   {isBn
-                    ? "জাপান ফাউন্ডেশন টেস্ট (JFT-Basic) এর অফিসিয়াল প্রশ্ন বিন্যাস: অক্ষর ও শব্দার্থ, কথোপকথন, অডিও লিসেনিং এবং রিডিং প্যাসেজ। আপনার প্রস্তুতি যাচাই করতে এখনই বিনামূল্যে টেস্ট দিন!"
+                    ? "জাপান ফাউন্ডেশন টেস্ট (JFT-Basic)-এর আসল পরীক্ষার মতোই শব্দ, গ্রামার, কথোপকথন, লিসেনিং ও রিডিং প্রশ্ন। নিজের প্রস্তুতি যাচাই করতে এখনই ফ্রি টেস্ট দিন!"
                     : "Simulates the exact JFT-Basic exam format: Vocab, Conversation, Audio Listening, and Reading Passages. Test your skills for free today!"}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--foreground)]/80 pt-1">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    {isBn ? "কোনো পেমেন্ট প্রয়োজন নেই" : "100% Free"}
+                    {isBn ? "একদম ফ্রি" : "100% Free"}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    {isBn ? "তাৎক্ষণিক মূল্যায়ন ও স্কোর" : "Instant Scoring"}
+                    {isBn ? "সাথে সাথে রেজাল্ট ও স্কোর" : "Instant Scoring"}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -399,7 +401,7 @@ export function LandingClient({
                   {isBn ? "এখনই টেস্ট শুরু করুন" : "Start Test Now"}
                 </Link>
                 <span className="text-[11px] text-[var(--muted-foreground)] mt-2">
-                  {isBn ? "১ মিনিটে সাইন-আপ করে টেস্ট শুরু করুন" : "1-minute signup to start"}
+                  {isBn ? "১ মিনিটে সাইন-আপ করেই টেস্ট শুরু" : "1-minute signup to start"}
                 </span>
               </div>
             </div>
@@ -414,13 +416,19 @@ export function LandingClient({
             {/* Sensei Avatar / Image showcase */}
             <div className="lg:col-span-4 flex flex-col items-center text-center">
               <div className="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-[var(--surface-muted)] border-4 border-[var(--primary)] flex items-center justify-center shadow-lg overflow-hidden relative">
-                <span className="text-4xl sm:text-5xl font-black text-[var(--primary)]">ハシブ</span>
+                <Image
+                  src="/images/hasib-khan-sensei.jpg"
+                  alt={teacherData.name || "Hasib Khan Sensei"}
+                  fill
+                  sizes="(min-width: 640px) 192px, 160px"
+                  className="object-cover object-top"
+                />
               </div>
               <h3 className="mt-4 text-xl font-bold text-[var(--foreground)]">
                 {teacherData.name || "Hasib Khan Sensei"}
               </h3>
               <p className="text-xs text-[var(--primary)] font-semibold mt-0.5">
-                {teacherData.title || (isBn ? "প্রধান জাপানি ভাষা প্রশিক্ষক" : "Lead Japanese Instructor")}
+                {teacherData.title || (isBn ? "প্রতিষ্ঠাতা ও প্রধান প্রশিক্ষক" : "Lead Japanese Instructor")}
               </p>
             </div>
 
@@ -430,20 +438,20 @@ export function LandingClient({
                 {isBn ? "শিক্ষক পরিচিতি" : "Teacher Profile"}
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight">
-                {isBn ? "অভিজ্ঞ ও নিবেদিত শিক্ষকতার মাধ্যমে আপনার স্বপ্নপূরণ" : "Dedicated Mentorship for Your Japanese Dream"}
+                {isBn ? "অভিজ্ঞ মেন্টরের গাইডেন্সে জাপান যাওয়ার প্রস্তুতি" : "Dedicated Mentorship for Your Japanese Dream"}
               </h2>
               <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
                 {teacherData.bio || (isBn
-                  ? "বিগত ৫ বছর ধরে জাপানি ভাষা শিক্ষা ও ক্যারিয়ার মেন্টরিং-এ সক্রিয়। শত শত বাংলাদেশি শিক্ষার্থীকে N5 এবং JFT-Basic পরীক্ষায় ভালো স্কোর নিয়ে জাপানে যাওয়ার স্বপ্ন পূরণে সরাসরি নির্দেশনা দিয়ে আসছেন।"
+                  ? "গত ৫ বছর ধরে জাপানি ভাষা শেখানো ও শিক্ষার্থীদের জাপানে যাওয়ার গাইডলাইন দিয়ে আসছেন। শত শত বাংলাদেশি শিক্ষার্থীকে N5 ও JFT-Basic পরীক্ষায় ভালো স্কোর করে জাপান যেতে সাহায্য করেছেন।"
                   : "With over 5 years of mentoring experience, Hasib Khan Sensei has personally trained hundreds of Bangladeshi students to achieve top scores in JLPT and JFT-Basic exams.")}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                 {[
-                  isBn ? "১০০% এক্সাম-ওরিয়েন্টেড লাইভ ক্লাস" : "100% Exam-Oriented Live Classes",
-                  isBn ? "লিসেনিং অডিও ও কাঞ্জি স্পেশাল কৌশল" : "Special Listening & Kanji Drills",
-                  isBn ? "নিয়মিত মক টেস্ট ও ফলাফল পর্যালোচনা" : "Regular Mock Tests & Feedback",
-                  isBn ? "ভর্তি পরবর্তী সার্বক্ষণিক সাপোর্ট" : "24/7 Dedicated Student Support",
+                  isBn ? "১০০% পরীক্ষা-কেন্দ্রিক লাইভ ক্লাস" : "100% Exam-Oriented Live Classes",
+                  isBn ? "লিসেনিং ও কাঞ্জি শেখার সহজ কৌশল" : "Special Listening & Kanji Drills",
+                  isBn ? "নিয়মিত মক টেস্ট ও রেজাল্ট ফিডব্যাক" : "Regular Mock Tests & Feedback",
+                  isBn ? "ভর্তির পর সবসময় সাপোর্ট ও গাইডলাইন" : "24/7 Dedicated Student Support",
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -457,18 +465,17 @@ export function LandingClient({
                   href="/teacher"
                   className="px-5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)]/70 backdrop-blur-xs text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition-colors"
                 >
-                  {isBn ? "শিক্ষকের পূর্ণাঙ্গ প্রোফাইল দেখুন" : "View Full Profile"}
+                  {isBn ? "শিক্ষকের পুরো প্রোফাইল দেখুন" : "View Full Profile"}
                 </Link>
 
-                <a
-                  href="https://youtu.be/aQlJqvl9GZ4"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--primary-tint)] text-[var(--primary)] text-xs font-semibold hover:opacity-90 transition-opacity"
+                <HeroVideoDialog
+                  videoSrc="https://youtu.be/aQlJqvl9GZ4"
+                  title={isBn ? "ডেমো ক্লাস ভিডিও" : "Demo Class Video"}
+                  triggerClassName="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[var(--primary-tint)] text-[var(--primary)] text-xs font-semibold hover:opacity-90 transition-opacity"
                 >
                   <PlayCircle className="w-4 h-4" />
                   <span>{isBn ? "ডেমো ক্লাস ভিডিও দেখুন" : "Watch Demo Class"}</span>
-                </a>
+                </HeroVideoDialog>
               </div>
             </div>
           </div>
@@ -484,10 +491,10 @@ export function LandingClient({
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-            {isBn ? "জিজ্ঞাসা ও উত্তর" : "FAQ"}
+            {isBn ? "প্রশ্ন ও উত্তর" : "FAQ"}
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight mt-1">
-            {isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্নসমূহ" : "Frequently Asked Questions"}
+            {isBn ? "সাধারণ প্রশ্ন ও উত্তর" : "Frequently Asked Questions"}
           </h2>
         </div>
 

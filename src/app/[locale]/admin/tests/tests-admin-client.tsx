@@ -325,7 +325,6 @@ export function TestsAdminClient({
             </div>
 
             <div className="flex items-center gap-2 pt-2">
-              {/* CBT Preview Button */}
               <a
                 href={`/test?test=${test.id}`}
                 target="_blank"
@@ -336,6 +335,14 @@ export function TestsAdminClient({
                 <Play className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" />
                 <span>{isBn ? "CBT প্রিভিউ" : "CBT Test"}</span>
               </a>
+
+              <Link
+                href={`/admin/tests/${test.id}`}
+                className="p-2 rounded-xl border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors text-xs font-bold"
+                title={isBn ? "এডিট" : "Edit"}
+              >
+                {isBn ? "এডিট" : "Edit"}
+              </Link>
 
               <button
                 onClick={() => handleDeleteTest(test.id)}

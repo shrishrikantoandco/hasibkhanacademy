@@ -136,7 +136,7 @@ export function CbtAudioPlayer({ src, maxPlays = 2, questionId }: CbtAudioPlayer
       {hasReachedLimit && (
         <div className="flex items-center gap-1.5 text-[11px] text-rose-700 font-semibold bg-rose-50 p-2 rounded-lg border border-rose-200">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>এই প্রশ্নের অডিও সর্বোচ্চ {maxPlays} বার শোনার সীমা শেষ হয়েছে। (Play limit reached)</span>
+          <span>এই প্রশ্নের অডিও সর্বোচ্চ {maxPlays} বারই শোনা যাবে।</span>
         </div>
       )}
       {error && (

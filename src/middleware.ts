@@ -6,11 +6,11 @@ import { routing } from "./i18n/routing";
 const intl = createMiddleware(routing);
 
 function isAdminPath(pathname: string) {
-  return /^\/(bn\/)?admin(\/|$)/.test(pathname) || pathname.startsWith("/api/admin");
+  return /^\/((bn|en)\/)?admin(\/|$)/.test(pathname) || pathname.startsWith("/api/admin");
 }
 
 function isPortalPath(pathname: string) {
-  return /^\/(bn\/)?portal(\/|$)/.test(pathname);
+  return /^\/((bn|en)\/)?portal(\/|$)/.test(pathname);
 }
 
 export default function middleware(req: NextRequest) {

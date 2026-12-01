@@ -24,7 +24,7 @@ export default async function NoticesPage({
           {isBn ? "একাডেমি নোটিশ বোর্ড" : "Academy Notice Board"}
         </h1>
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-          {isBn ? "ক্লাস শিডিউল, নতুন ব্যাচ এবং পরীক্ষার সকল গুরুত্বপূর্ণ আপডেট" : "Important updates regarding classes, batches, and exams"}
+          {isBn ? "ক্লাস শিডিউল, নতুন ব্যাচ আর পরীক্ষার সব জরুরি আপডেট" : "Important updates regarding classes, batches, and exams"}
         </p>
       </div>
 

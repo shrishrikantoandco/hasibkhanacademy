@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { authorizeAttemptAccess } from "@/lib/cbt-auth";
 
 export async function POST(req: Request) {
   try {
@@ -7,8 +8,16 @@ export async function POST(req: Request) {
     const { attemptId, answers = {}, flaggedIds = [], timeSpentSec, audit, itemStats = {} } = body;
     if (!attemptId) return NextResponse.json({ success: false, error: "Attempt ID required" }, { status: 400 });
 
-    const attempt = await prisma.attempt.findUnique({ where: { id: attemptId }, select: { id: true, status: true, expiresAt: true, audit: true } });
+    const attempt = await prisma.attempt.findUnique({
+      where: { id: attemptId },
+      select: { id: true, userId: true, status: true, expiresAt: true, audit: true },
+    });
     if (!attempt) return NextResponse.json({ success: false, error: "Attempt not found" }, { status: 404 });
+
+    const authorized = await authorizeAttemptAccess(req, attempt);
+    if (!authorized) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+    }
     if (attempt.status === "SUBMITTED") return NextResponse.json({ success: true, submitted: true });
     if (new Date() > attempt.expiresAt) return NextResponse.json({ success: false, expired: true, error: "Attempt expired" }, { status: 409 });
 

@@ -191,7 +191,7 @@ export async function POST(req: Request) {
       }
 
       // Check if user already exists
-      let existingUser = await prisma.user.findFirst({
+      const existingUser = await prisma.user.findFirst({
         where: {
           OR: [
             ...(phone ? [{ phone }] : []),

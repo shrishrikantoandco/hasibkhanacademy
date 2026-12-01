@@ -114,11 +114,11 @@ export function QuestionsClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-            {isBn ? "প্রশ্ন ব্যাংক ও টেস্ট ইমপোর্টার" : "Question Bank & Test Importer"}
+            {isBn ? "প্রশ্ন ব্যাংক ও টেস্ট ইমপোর্ট" : "Question Bank & Test Importer"}
           </h1>
           <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
             {isBn
-              ? "JFT পরীক্ষার কাঞ্জি, ভোকাবুলারি ও অডিও প্রশ্ন পর্যালোচনা করুন অথবা বাল্ক JSON দিয়ে ৫০-৬০ প্রশ্নের টেস্ট ইমপোর্ট করুন।"
+              ? "JFT পরীক্ষার কাঞ্জি, শব্দ ও অডিও প্রশ্ন দেখুন অথবা JSON দিয়ে পুরো টেস্ট একসাথে ইমপোর্ট করুন।"
               : "Review question inventory or import complete multi-section mock exams via JSON."}
           </p>
         </div>
@@ -239,12 +239,12 @@ export function QuestionsClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold text-[var(--foreground)]">
-              {isBn ? "বাল্ক JSON টেস্ট ইমপোর্টার" : "Bulk JSON Exam Importer"}
+              {isBn ? "JSON দিয়ে টেস্ট ইমপোর্ট" : "Bulk JSON Exam Importer"}
             </h3>
 
             <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
               {isBn
-                ? "নিচের ফরম্যাটে টেস্টের JSON পেস্ট করুন। সিস্টেম স্বয়ংক্রিয়ভাবে টেস্ট, সেকশন, প্যাসেজ, অডিও লিঙ্ক এবং প্রশ্নাবলি ডাটাবেসে সেভ করবে।"
+                ? "নিচের ফরম্যাটে টেস্টের JSON পেস্ট করুন। সব প্রশ্ন, সেকশন, প্যাসেজ ও অডিও লিংক অটোমেটিক সেভ হয়ে যাবে।"
                 : "Paste the test JSON payload. The system validates and registers test sections, questions, and media links."}
             </p>
 

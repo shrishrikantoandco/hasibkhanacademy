@@ -34,6 +34,19 @@ export async function POST(
       });
     }
 
+    const now = new Date();
+    const graceMs = 120_000; // 2-minute grace for final auto-submit latency
+    if (now.getTime() > attempt.expiresAt.getTime() + graceMs) {
+      await prisma.attempt.update({
+        where: { id: attempt.id },
+        data: { status: "EXPIRED" },
+      });
+      return NextResponse.json(
+        { success: false, error: "Test time has expired" },
+        { status: 400 }
+      );
+    }
+
     // Load actual questions for grading
     const questionIds = attempt.items.map((it) => it.questionId);
     const questions = await prisma.question.findMany({
@@ -53,33 +66,54 @@ export async function POST(
       passScore: attempt.test.passScore || 200,
     });
 
-    const now = new Date();
     const timeSpentSec = Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000);
 
-    // Update attempt
-    await prisma.attempt.update({
-      where: { id: attempt.id },
-      data: {
-        status: "SUBMITTED",
-        submittedAt: now,
-        rawScore: evaluation.rawScore,
-        maxScore: evaluation.maxScore,
-        scaledScore: evaluation.scaledScore,
-        passed: evaluation.passed,
-        timeSpentSec,
-        sectionStats: evaluation.sectionStats,
-        skillStats: evaluation.skillStats,
-        tagStats: evaluation.tagStats,
-      },
-    });
-
-    // Update each attempt item
-    for (const update of evaluation.itemUpdates) {
-      await prisma.attemptItem.update({
-        where: { id: update.id },
+    // Update attempt and items atomically
+    await prisma.$transaction([
+      prisma.attempt.update({
+        where: { id: attempt.id },
         data: {
-          isCorrect: update.isCorrect,
-          awarded: update.awarded,
+          status: "SUBMITTED",
+          submittedAt: now,
+          rawScore: evaluation.rawScore,
+          maxScore: evaluation.maxScore,
+          scaledScore: evaluation.scaledScore,
+          passed: evaluation.passed,
+          timeSpentSec,
+          sectionStats: evaluation.sectionStats,
+          skillStats: evaluation.skillStats,
+          tagStats: evaluation.tagStats,
+        },
+      }),
+      ...evaluation.itemUpdates.map((update) =>
+        prisma.attemptItem.update({
+          where: { id: update.id },
+          data: {
+            isCorrect: update.isCorrect,
+            awarded: update.awarded,
+          },
+        })
+      ),
+    ]);
+
+    if (attempt.test.courseId && attempt.userId) {
+      await prisma.courseProgress.upsert({
+        where: {
+          userId_courseId: {
+            userId: attempt.userId,
+            courseId: attempt.test.courseId,
+          },
+        },
+        update: {
+          completedTests: { increment: 1 },
+          lastActivityAt: now,
+        },
+        create: {
+          userId: attempt.userId,
+          courseId: attempt.test.courseId,
+          progressPct: 0,
+          completedTests: 1,
+          lastActivityAt: now,
         },
       });
     }

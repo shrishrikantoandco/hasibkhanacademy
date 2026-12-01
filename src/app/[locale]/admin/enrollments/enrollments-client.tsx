@@ -139,7 +139,7 @@ export function EnrollmentsClient({
           </h1>
           <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
             {isBn
-              ? "WhatsApp বা Messenger-এ পাওয়া পেমেন্ট রেকর্ড করুন এবং যাচাই করে স্টুডেন্ট অ্যাকাউন্ট সক্রিয় করুন।"
+              ? "WhatsApp বা Messenger-এ পাওয়া পেমেন্টগুলো এখানে লিখে রাখুন এবং ভেরিফাই করে স্টুডেন্ট অ্যাকাউন্ট চালু করুন।"
               : "Record manual payments collected via WhatsApp/Messenger and activate student accounts."}
           </p>
         </div>

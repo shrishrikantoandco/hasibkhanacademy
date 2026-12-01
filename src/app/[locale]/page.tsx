@@ -17,7 +17,7 @@ export default async function HomePage({
   let faqContent: any = null;
   let demoTest: any = null;
   let notice: any = null;
-  let successStories: any[] = [];
+  const successStories: any[] = [];
 
   try {
     const results = await Promise.all([

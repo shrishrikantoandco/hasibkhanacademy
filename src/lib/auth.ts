@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { verifyFirebaseIdToken } from "@/lib/firebase-token";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -52,17 +53,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       id: "firebase-auth",
       name: "Firebase Auth",
       credentials: {
-        uid: { label: "UID", type: "text" },
-        email: { label: "Email", type: "text" },
-        name: { label: "Name", type: "text" },
-        image: { label: "Image", type: "text" },
+        idToken: { label: "Firebase ID Token", type: "text" },
       },
       async authorize(credentials) {
-        if (!credentials?.uid) return null;
-        const uid = credentials.uid as string;
-        const email = (credentials.email as string)?.trim().toLowerCase() || null;
-        const name = (credentials.name as string)?.trim() || "Student";
-        const image = (credentials.image as string)?.trim() || null;
+        if (!credentials?.idToken || typeof credentials.idToken !== "string") {
+          return null;
+        }
+
+        const verified = await verifyFirebaseIdToken(credentials.idToken);
+        if (!verified) {
+          return null;
+        }
+
+        const uid = verified.uid;
+        const email = verified.email?.trim().toLowerCase() || null;
+        const name = verified.name?.trim() || email?.split("@")[0] || "Student";
+        const image = verified.picture?.trim() || null;
 
         // Find existing user in Prisma by email or ID
         let user = null;
@@ -97,7 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               passwordHash: randomHash,
               role: "STUDENT",
               locale: "bn",
-              emailVerifiedAt: new Date(),
+              emailVerifiedAt: verified.emailVerified ? new Date() : null,
             },
           });
         }
@@ -149,5 +155,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "hasib-khan-academy-secret",
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
 });

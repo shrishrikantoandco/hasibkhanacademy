@@ -371,14 +371,14 @@ export function QuizRunnerClient({
         <div className="lg:col-span-4 sticky top-20 space-y-4">
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm space-y-5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-              {isBn ? "প্রশ্ন প্যালেট (Jump Palette)" : "Question Palette"}
+              {isBn ? "প্রশ্ন তালিকা" : "Question Palette"}
             </h3>
 
             {/* Legend */}
             <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold">
               <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <span className="block text-base font-bold">{answeredCount}</span>
-                <span>{isBn ? "উত্তরকৃত" : "Answered"}</span>
+                <span>{isBn ? "উত্তর দেওয়া" : "Answered"}</span>
               </div>
               <div className="p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                 <span className="block text-base font-bold">{flaggedCount}</span>
@@ -435,12 +435,12 @@ export function QuizRunnerClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-4">
             <h3 className="text-lg font-bold text-[var(--foreground)]">
-              {isBn ? "টেস্ট সাবমিট নিশ্চিতকরণ" : "Confirm Test Submission"}
+              {isBn ? "টেস্ট জমা দেবেন?" : "Confirm Test Submission"}
             </h3>
 
             <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
               {isBn
-                ? "আপনি কি নিশ্চিত টেস্ট জমা দিতে চান? সাবমিট করার পর আর উত্তর পরিবর্তন করা যাবে না।"
+                ? "আপনি কি টেস্টটি জমা দিতে চান? জমা দেওয়ার পর আর উত্তর বদলানো যাবে না।"
                 : "Are you sure you want to finalize your exam? Once submitted, answers cannot be edited."}
             </p>
 

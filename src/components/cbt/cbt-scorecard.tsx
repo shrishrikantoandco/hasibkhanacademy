@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { RubyText } from "@/components/quiz/ruby-text";
 import {
   Award,
@@ -14,6 +15,7 @@ import {
   ChevronDown,
   ChevronUp,
   Share2,
+  Home,
 } from "lucide-react";
 
 interface CbtScorecardProps {
@@ -39,6 +41,9 @@ export function CbtScorecard({
   const [activeTab, setActiveTab] = React.useState<"scorecard" | "review">("scorecard");
   const [expandedQuestions, setExpandedQuestions] = React.useState<Record<string, boolean>>({});
   const qById = React.useMemo(() => Object.fromEntries(questions.map((q) => [q.id, q])), [questions]);
+  const displayDomain = (process.env.NEXT_PUBLIC_APP_URL || "https://hasibkhanacademy.vercel.app")
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "");
 
   const formatSec = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -69,11 +74,12 @@ export function CbtScorecard({
       <div className="max-w-4xl mx-auto space-y-5">
         <div className="no-print flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white border border-red-100 shadow-sm">
           <div className="flex items-center gap-2 tab-buttons">
-            <button onClick={() => setActiveTab("scorecard")} className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${activeTab === "scorecard" ? "bg-red-600 text-white shadow-sm" : "bg-red-50 text-red-700 hover:bg-red-100"}`}>অফিসিয়াল স্কোরকার্ড (Scorecard)</button>
-            <button onClick={() => setActiveTab("review")} className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${activeTab === "review" ? "bg-red-600 text-white shadow-sm" : "bg-red-50 text-red-700 hover:bg-red-100"}`}>প্রশ্নের ব্যাখ্যা ও উত্তর পর্যালোচনা (Review)</button>
+            <button onClick={() => setActiveTab("scorecard")} className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${activeTab === "scorecard" ? "bg-red-600 text-white shadow-sm" : "bg-red-50 text-red-700 hover:bg-red-100"}`}>স্কোরকার্ড</button>
+            <button onClick={() => setActiveTab("review")} className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${activeTab === "review" ? "bg-red-600 text-white shadow-sm" : "bg-red-50 text-red-700 hover:bg-red-100"}`}>উত্তর ও ব্যাখ্যা দেখুন</button>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={handlePrint} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-red-50 text-red-700 text-xs font-bold border border-red-200 transition-colors"><Printer className="w-3.5 h-3.5" /><span>প্রিন্ট / PDF সেভ করুন</span></button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"><Home className="w-3.5 h-3.5" /><span>হোমপেজে ফিরুন</span></Link>
+            <button onClick={handlePrint} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-red-50 text-red-700 text-xs font-bold border border-red-200 transition-colors"><Printer className="w-3.5 h-3.5" /><span>প্রিন্ট / PDF সেভ</span></button>
             {onRetake && <button onClick={onRetake} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors shadow-sm"><RotateCcw className="w-3.5 h-3.5" /><span>আবার পরীক্ষা দিন</span></button>}
           </div>
         </div>
@@ -88,25 +94,25 @@ export function CbtScorecard({
 
             <div className="p-5 sm:p-8 space-y-6 sm:space-y-8">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-2xl bg-red-50/40 border border-red-100 text-xs">
-                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার্থীর নাম (Candidate)</span><span className="font-bold text-sm text-slate-900">{candidateName}</span></div>
-                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">রেজিঃ / মোবাইল (ID/Phone)</span><span className="font-bold text-sm text-slate-900 font-mono">{candidatePhone || "N/A"}</span></div>
-                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">তারিখ (Test Date)</span><span className="font-bold text-sm text-slate-900">{new Date(submittedAt).toLocaleDateString()}</span></div>
-                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">ব্যয়িত সময় (Time Spent)</span><span className="font-bold text-sm text-slate-900 font-mono">{formatSec(timeSpentSec)}</span></div>
+                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার্থীর নাম</span><span className="font-bold text-sm text-slate-900">{candidateName}</span></div>
+                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">ফোন নম্বর</span><span className="font-bold text-sm text-slate-900 font-mono">{candidatePhone || "N/A"}</span></div>
+                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার তারিখ</span><span className="font-bold text-sm text-slate-900">{new Date(submittedAt).toLocaleDateString()}</span></div>
+                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">সময় লেগেছে</span><span className="font-bold text-sm text-slate-900 font-mono">{formatSec(timeSpentSec)}</span></div>
               </div>
 
               <div className="p-5 sm:p-6 rounded-2xl border border-red-100 bg-white flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="flex items-center gap-4">
                   <div className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black ${evaluation.passed ? "bg-emerald-600 text-white shadow-lg shadow-emerald-100" : "bg-red-600 text-white shadow-lg shadow-red-100"}`}>{evaluation.passed ? <Award className="w-9 h-9" /> : <XCircle className="w-9 h-9" />}</div>
                   <div>
-                    <div className="text-xs uppercase tracking-wider font-extrabold text-slate-500">মোট অর্জিত স্কোর (Total Scaled Score)</div>
+                    <div className="text-xs uppercase tracking-wider font-extrabold text-slate-500">মোট স্কোর</div>
                     <div className="text-3xl sm:text-4xl font-black text-slate-900 mt-0.5">{evaluation.scaledScore} <span className="text-base font-bold text-slate-400">/ {evaluation.maxScore}</span></div>
-                    <div className="text-xs font-semibold text-slate-500 mt-0.5">পাস মার্ক: ২০০ (৮০%) | অর্জিত হার: {evaluation.percentage}%</div>
+                    <div className="text-xs font-semibold text-slate-500 mt-0.5">পাশ মার্ক: ২০০ (৮০%) | আপনার হার: {evaluation.percentage}%</div>
                   </div>
                 </div>
                 <div className="text-center sm:text-right space-y-1">
-                  <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 block">CEFR মূল্যায়ন লেভেল</span>
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 block">CEFR লেভেল</span>
                   <div className={`inline-block px-4 py-2 rounded-xl text-sm font-black border ${evaluation.passed ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-red-50 text-red-700 border-red-200"}`}>{evaluation.cefrBand}</div>
-                  {evaluation.cefrBand === "Pass — A2.2" && <span className="text-[10px] text-emerald-700 font-bold block">★ তকুতেই গিনৌ (SSW Visa) যোগ্য স্কোর</span>}
+                  {evaluation.cefrBand === "Pass — A2.2" && <span className="text-[10px] text-emerald-700 font-bold block">★ SSW ভিসার জন্য যোগ্য স্কোর</span>}
                 </div>
               </div>
 
@@ -116,7 +122,7 @@ export function CbtScorecard({
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">সেকশন অনুযায়ী ফলাফল (Sectional Performance Breakdown)</h3>
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">সেকশন অনুযায়ী রেজাল্ট</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {Object.entries(evaluation.sectionScores).map(([secId, sec]) => (
                     <div key={secId} className="p-4 rounded-xl border border-red-100 bg-red-50/20 space-y-2">
@@ -129,7 +135,7 @@ export function CbtScorecard({
               </div>
 
               <div className="pt-6 border-t border-red-100 flex items-center justify-between text-xs text-slate-500">
-                <div><span className="font-bold text-slate-800 block">হাসিব খান একাডেমি</span><span>www.hasibkhanacademy.com</span></div>
+                <div><span className="font-bold text-slate-800 block">হাসিব খান একাডেমি</span><span>{displayDomain}</span></div>
                 <div className="text-right"><div className="font-semibold text-red-700">Hasib Khan Sensei</div><span className="text-[10px] block">প্রধান প্রশিক্ষক ও মেন্টর</span></div>
               </div>
             </div>
@@ -140,9 +146,9 @@ export function CbtScorecard({
         {activeTab === "review" && (
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs">
-              <span className="font-bold text-white block">প্রশ্নের বিশ্লেষণ ও শিক্ষণীয় নোট:</span>
+              <span className="font-bold text-white block">প্রশ্নের ব্যাখ্যা ও নোট:</span>
               <p className="text-slate-400 mt-1">
-                প্রতিটি প্রশ্নের সঠিক উত্তরের ব্যাখ্যা, ব্যাকরণিক কারণ এবং লিসেনিং অডিওর স্ক্রিপ্ট নিচে দেওয়া হয়েছে।
+                প্রতিটি প্রশ্নের সঠিক উত্তর, ব্যাখ্যা এবং লিসেনিং অডিওর স্ক্রিপ্ট নিচে দেওয়া আছে।
               </p>
             </div>
 
@@ -184,7 +190,7 @@ export function CbtScorecard({
                         )}
                         {item.explanationBn && (
                           <div className="p-3 rounded-xl bg-white border border-slate-200">
-                            <span className="font-bold text-emerald-700 block mb-1">ব্যাখ্যা (Rationale):</span>
+                            <span className="font-bold text-emerald-700 block mb-1">উত্তরের ব্যাখ্যা:</span>
                             <p className="text-slate-700 leading-relaxed">{item.explanationBn}</p>
                           </div>
                         )}

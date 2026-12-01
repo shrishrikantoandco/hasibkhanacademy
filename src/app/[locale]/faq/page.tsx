@@ -21,13 +21,13 @@ export default async function FaqPage({
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
       <div className="text-center max-w-xl mx-auto">
         <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-          {isBn ? "প্রশ্নোত্তর" : "FAQ"}
+          {isBn ? "প্রশ্ন ও উত্তর" : "FAQ"}
         </span>
         <h1 className="text-3xl sm:text-4xl font-black text-[var(--foreground)] tracking-tight mt-1">
-          {isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্নসমূহ" : "Frequently Asked Questions"}
+          {isBn ? "সাধারণ প্রশ্ন ও উত্তর" : "Frequently Asked Questions"}
         </h1>
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-          {isBn ? "ভর্তি, ক্লাস ও মক টেস্ট সম্পর্কিত সকল সাধারণ প্রশ্নের উত্তর" : "Answers to common questions about admissions, classes, and exams"}
+          {isBn ? "ভর্তি, ক্লাস ও মক টেস্ট নিয়ে সাধারণ কিছু প্রশ্নের উত্তর" : "Answers to common questions about admissions, classes, and exams"}
         </p>
       </div>
 

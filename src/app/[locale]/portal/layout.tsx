@@ -35,7 +35,9 @@ export default async function PortalLayout({
   });
 
   const showVerificationBanner = user?.email && !user.emailVerifiedAt;
-  const allowUnverified = user?.email?.endsWith?.("@example.com"); // keep tests/dev accounts workable
+  const allowUnverified =
+    process.env.NODE_ENV !== "production" &&
+    user?.email?.endsWith?.("@example.com");
   if (showVerificationBanner && !allowUnverified) {
     const verifyUrl = locale === "bn" ? "/verify-email" : `/${locale}/verify-email`;
     redirect(verifyUrl);
@@ -43,9 +45,9 @@ export default async function PortalLayout({
 
   const navItems = [
     { href: "/portal", label: isBn ? "ড্যাশবোর্ড" : "Dashboard", icon: LayoutDashboard },
-    { href: "/portal/materials", label: isBn ? "ক্লাস ম্যাটেরিয়ালস" : "Class Materials", icon: FileText },
-    { href: "/portal/tests", label: isBn ? "মক টেস্টসমূহ" : "Mock Tests", icon: Award },
-    { href: "/portal/results", label: isBn ? "ফলাফল ইতিহাস" : "Result History", icon: History },
+    { href: "/portal/materials", label: isBn ? "ক্লাস ম্যাটেরিয়াল" : "Class Materials", icon: FileText },
+    { href: "/portal/tests", label: isBn ? "মক টেস্ট" : "Mock Tests", icon: Award },
+    { href: "/portal/results", label: isBn ? "আগের রেজাল্ট" : "Result History", icon: History },
     { href: "/portal/profile", label: isBn ? "প্রোফাইল" : "Profile", icon: User },
   ];
 
@@ -58,7 +60,7 @@ export default async function PortalLayout({
             <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600" />
             <span>
               {isBn
-                ? `আপনার ইমেইল (${user.email}) এখনও যাচাই করা হয়নি। অনুগ্রহ করে আপনার ইনবক্স চেক করে লিংকটিতে ক্লিক করুন।`
+                ? `আপনার ইমেইল (${user.email}) এখনো ভেরিফাই করা হয়নি। ইনবক্স চেক করে লিংকটিতে ক্লিক করুন।`
                 : `Your email (${user.email}) is not verified yet. Please check your inbox and verify.`}
             </span>
           </div>

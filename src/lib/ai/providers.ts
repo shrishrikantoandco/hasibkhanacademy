@@ -7,8 +7,8 @@ const DEFAULT_TIMEOUT = 25000;
 export async function callGemini(prompt: string, model?: string, system?: string): Promise<AIResult> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY missing");
-  const m = model || "gemini-2.0-flash";
-  const contents: any[] = [];
+  const m = model || "gemini-flash-lite-latest";
+  const contents: Array<{ role: string; parts: Array<{ text: string }> }> = [];
   if (system) contents.push({ role: "user", parts: [{ text: `System instruction:\n${system}` }] }, { role: "model", parts: [{ text: "Understood." }] });
   contents.push({ role: "user", parts: [{ text: prompt }] });
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`, {
@@ -19,17 +19,17 @@ export async function callGemini(prompt: string, model?: string, system?: string
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error?.message || `Gemini failed (${res.status})`);
-  const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("\n").trim();
+  const text = (data?.candidates?.[0]?.content?.parts as Array<{ text?: string }> | undefined)?.map((p) => p.text || "").join("\n").trim();
   if (!text) throw new Error("Gemini returned empty response");
   return { provider: "gemini", model: m, text };
 }
 
 export async function callOpenAICompatible(provider: "groq" | "openrouter", prompt: string, model?: string, system?: string): Promise<AIResult> {
   const cfg = provider === "groq"
-    ? { key: process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY, url: "https://api.groq.com/openai/v1/chat/completions", model: model || "llama-3.3-70b-versatile", env: "GROQ_API_KEY" }
-    : { key: process.env.OPENROUTER_API_KEY, url: "https://openrouter.ai/api/v1/chat/completions", model: model || "google/gemini-2.0-flash-001", env: "OPENROUTER_API_KEY" };
+    ? { key: process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY, url: "https://api.groq.com/openai/v1/chat/completions", model: model || "openai/gpt-oss-120b", env: "GROQ_API_KEY" }
+    : { key: process.env.OPENROUTER_API_KEY, url: "https://openrouter.ai/api/v1/chat/completions", model: model || "google/gemini-2.5-flash", env: "OPENROUTER_API_KEY" };
   if (!cfg.key) throw new Error(`${cfg.env} missing`);
-  const messages: any[] = [];
+  const messages: Array<{ role: string; content: string }> = [];
   if (system) messages.push({ role: "system", content: system });
   messages.push({ role: "user", content: prompt });
   const res = await fetch(cfg.url, {
@@ -37,7 +37,7 @@ export async function callOpenAICompatible(provider: "groq" | "openrouter", prom
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${cfg.key}`,
-      ...(provider === "openrouter" ? { "HTTP-Referer": "https://hasibkhanacademy.com", "X-Title": "Hasib Khan Academy" } : {}),
+      ...(provider === "openrouter" ? { "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://hasibkhanacademy.vercel.app", "X-Title": "Hasib Khan Academy" } : {}),
     },
     body: JSON.stringify({ model: cfg.model, temperature: 0.5, max_tokens: 1024, messages }),
     signal: AbortSignal.timeout(DEFAULT_TIMEOUT),

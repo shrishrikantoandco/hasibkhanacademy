@@ -57,11 +57,11 @@ export function SiteContentClient({
     <div className="space-y-8">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-          {isBn ? "সাইট কনটেন্ট CMS (Bilingual)" : "Site Content CMS (Bilingual)"}
+          {isBn ? "সাইট কনটেন্ট এডিটর" : "Site Content CMS (Bilingual)"}
         </h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
           {isBn
-            ? "ওয়েবসাইটের সমস্ত হেডলাইন, পরিচিতি ও তথ্য কোড পরিবর্তন ছাড়াই এখান থেকে এডিট করুন।"
+            ? "কোড পরিবর্তন না করেই ওয়েবসাইটের লেখা, শিরোনাম ও শিক্ষকের তথ্য এখান থেকে বদলান।"
             : "Edit homepage copy, teacher bio, and FAQs in Bengali and English without redeploying."}
         </p>
       </div>

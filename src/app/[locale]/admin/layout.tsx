@@ -30,7 +30,7 @@ export default async function AdminLayout({
       locale={locale}
       adminUser={{
         name: session.user.name || "Hasib Khan Sensei",
-        email: session.user.email || "hka@growwithowl.com",
+        email: session.user.email || "hasibkhan.jpl@gmail.com",
         role: userRole || "ADMIN",
         image: session.user.image,
       }}

@@ -55,7 +55,7 @@ export function JapanParallaxBg({ className = "" }: JapanParallaxBgProps) {
       window.addEventListener("deviceorientation", handleDeviceOrientation, { passive: true });
     }
 
-    let startTime = performance.now();
+    const startTime = performance.now();
 
     const loop = () => {
       const elapsed = (performance.now() - startTime) / 1000;
