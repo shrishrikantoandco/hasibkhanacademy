@@ -23,6 +23,7 @@ interface CbtScorecardProps {
   testTitleEn: string;
   candidateName: string;
   candidatePhone?: string | null;
+  candidateEmail?: string | null;
   submittedAt: string;
   timeSpentSec: number;
   evaluation: {
@@ -36,7 +37,7 @@ interface CbtScorecardProps {
 }
 
 export function CbtScorecard({
-  testTitleBn, testTitleEn, candidateName, candidatePhone, submittedAt, timeSpentSec, evaluation, questions = [], onRetake,
+  testTitleBn, testTitleEn, candidateName, candidatePhone, candidateEmail, submittedAt, timeSpentSec, evaluation, questions = [], onRetake,
 }: CbtScorecardProps) {
   const [activeTab, setActiveTab] = React.useState<"scorecard" | "review">("scorecard");
   const [expandedQuestions, setExpandedQuestions] = React.useState<Record<string, boolean>>({});
@@ -95,7 +96,7 @@ export function CbtScorecard({
             <div className="p-5 sm:p-8 space-y-6 sm:space-y-8">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-2xl bg-red-50/40 border border-red-100 text-xs">
                 <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার্থীর নাম</span><span className="font-bold text-sm text-slate-900">{candidateName}</span></div>
-                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">ফোন নম্বর</span><span className="font-bold text-sm text-slate-900 font-mono">{candidatePhone || "N/A"}</span></div>
+                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">ফোন / ইমেইল</span><span className="font-bold text-sm text-slate-900 font-mono break-all">{candidatePhone || candidateEmail || "N/A"}</span></div>
                 <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার তারিখ</span><span className="font-bold text-sm text-slate-900">{new Date(submittedAt).toLocaleDateString()}</span></div>
                 <div><span className="text-[10px] text-slate-500 block uppercase font-bold">সময় লেগেছে</span><span className="font-bold text-sm text-slate-900 font-mono">{formatSec(timeSpentSec)}</span></div>
               </div>

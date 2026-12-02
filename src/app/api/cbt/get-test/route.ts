@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getSignedGuestAttemptId } from "@/lib/cbt-auth";
 
 export async function GET(req: Request) {
   try {
@@ -75,6 +76,21 @@ export async function GET(req: Request) {
         include: { items: { select: { questionId: true, response: true, flagged: true } } },
         orderBy: { createdAt: "desc" },
       });
+    } else {
+      // Guests resume via the signed cookie set by /api/cbt/start-guest.
+      const guestAttemptId = getSignedGuestAttemptId(req);
+      if (guestAttemptId) {
+        activeAttempt = await prisma.attempt.findFirst({
+          where: {
+            id: guestAttemptId,
+            testId: test.id,
+            userId: null,
+            status: "IN_PROGRESS",
+            expiresAt: { gt: new Date() },
+          },
+          include: { items: { select: { questionId: true, response: true, flagged: true } } },
+        });
+      }
     }
 
     const sanitizedSections = test.sections.map((sec) => ({
@@ -110,6 +126,7 @@ export async function GET(req: Request) {
       startedAt: activeAttempt.startedAt.toISOString(),
       expiresAt: activeAttempt.expiresAt.toISOString(),
       candidateName: activeAttempt.candidateName || session?.user?.name || "Candidate",
+      candidateEmail: activeAttempt.candidateEmail || session?.user?.email || null,
       candidatePhone: activeAttempt.candidatePhone || null,
       answers: Object.fromEntries(activeAttempt.items.map((i: any) => [i.questionId, (i.response as any)?.selectedOptionId]).filter(([, v]: any[]) => typeof v === "string")),
       flaggedIds: activeAttempt.items.filter((i: any) => i.flagged).map((i: any) => i.questionId),

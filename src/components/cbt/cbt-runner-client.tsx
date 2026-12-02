@@ -346,6 +346,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
         testTitleEn={scorecardData.testTitleEn}
         candidateName={scorecardData.candidateName}
         candidatePhone={scorecardData.candidatePhone}
+        candidateEmail={scorecardData.candidateEmail}
         submittedAt={scorecardData.submittedAt}
         timeSpentSec={scorecardData.timeSpentSec}
         evaluation={scorecardData.evaluation}

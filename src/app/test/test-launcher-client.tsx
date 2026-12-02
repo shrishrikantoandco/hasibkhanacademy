@@ -51,6 +51,7 @@ export function TestLauncherClient({
         if (data.attempt) {
           setCandidateData({
             name: data.attempt.candidateName,
+            email: data.attempt.candidateEmail,
             phone: data.attempt.candidatePhone,
             attemptId: data.attempt.attemptId,
             startedAt: data.attempt.startedAt,
@@ -79,7 +80,9 @@ export function TestLauncherClient({
     setStarting(true);
     setError("");
     try {
-      if ((isEnrolled || isAdmin) && isLoggedIn) {
+      if (isLoggedIn) {
+        // Logged-in users always get an owned attempt, so results are tracked
+        // in their portal. This also covers free tests (no enrollment needed).
         const startRes = await fetch("/api/cbt/start-enrolled", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -96,28 +99,7 @@ export function TestLauncherClient({
         });
         setStarted(true);
       } else if (testData.isFree) {
-        if (isLoggedIn && user?.name) {
-          const startRes = await fetch("/api/cbt/start-guest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ testId, name: user.name, whatsapp: user.phone || "01700000000" }),
-          });
-          const startData = await startRes.json();
-          if (startRes.ok && startData.success) {
-            setCandidateData({
-              name: startData.candidateName,
-              phone: startData.candidatePhone,
-              attemptId: startData.attemptId,
-              startedAt: startData.startedAt,
-              expiresAt: startData.expiresAt,
-            });
-            setStarted(true);
-          } else {
-            setShowGuestModal(true);
-          }
-        } else {
-          setShowGuestModal(true);
-        }
+        setShowGuestModal(true);
       }
     } catch (err: unknown) {
       setError((err as Error).message || "Failed to start test");
@@ -126,16 +108,17 @@ export function TestLauncherClient({
     }
   };
 
-  const handleGuestSubmit = async (name: string, whatsapp: string) => {
+  const handleGuestSubmit = async (name: string, email: string, phone: string) => {
     const res = await fetch("/api/cbt/start-guest", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ testId, name, whatsapp }),
+      body: JSON.stringify({ testId, name, email, phone }),
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || "Failed to start guest attempt");
     setCandidateData({
       name: data.candidateName,
+      email: data.candidateEmail,
       phone: data.candidatePhone,
       attemptId: data.attemptId,
       startedAt: data.startedAt,

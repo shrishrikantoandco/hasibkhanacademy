@@ -87,8 +87,6 @@ export default async function FreeMockTestEntryPage({
         sectionCount: test.sections.length,
         questionCount: totalQuestions,
       }}
-      isLoggedIn={false}
-      user={null}
     />
   );
 }

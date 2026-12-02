@@ -13,13 +13,29 @@ export async function POST(req: Request) {
   if (!rl.ok) return NextResponse.json({ success: false, error: "Too many requests. Try again later." }, { status: 429 });
   try {
     const body = await req.json();
-    const { testId, name, whatsapp, email } = body;
-    const candidatePhone = normalizePhone(whatsapp);
+    const { testId, name, email, phone, whatsapp } = body;
+    const rawPhone = phone ?? whatsapp;
+    const candidateName = String(name || "").trim();
     const candidateEmail = normalizeEmail(email);
+    const candidatePhone = normalizePhone(rawPhone);
 
-    if (!testId || !name || !candidatePhone) {
+    if (!testId || !candidateName) {
       return NextResponse.json(
-        { success: false, error: "Test ID, candidate name, and valid WhatsApp number are required" },
+        { success: false, error: "Test ID and your name are required" },
+        { status: 400 }
+      );
+    }
+
+    if (!candidateEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidateEmail)) {
+      return NextResponse.json(
+        { success: false, error: "A valid email address is required" },
+        { status: 400 }
+      );
+    }
+
+    if (String(rawPhone || "").trim() && !candidatePhone) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a valid phone number or leave it empty" },
         { status: 400 }
       );
     }
@@ -39,9 +55,9 @@ export async function POST(req: Request) {
       },
     });
 
-    if (!test || !test.isFree) {
+    if (!test || !test.isFree || test.status !== "PUBLISHED") {
       return NextResponse.json(
-        { success: false, error: "Guest start is only permitted for Free Demo tests" },
+        { success: false, error: "Guest start is only permitted for published Free Demo tests" },
         { status: 403 }
       );
     }
@@ -72,30 +88,20 @@ export async function POST(req: Request) {
       }
     }
 
-    const [, attempt] = await Promise.all([
-      prisma.lead.create({
-        data: {
-          name: String(name).trim(),
-          phone: candidatePhone,
-          email: candidateEmail,
-          courseId: test.courseId || null,
-          source: "free-mock-test",
-          notes: `Free mock test attempted: ${test.titleEn} (${test.id})`,
-        },
-      }),
-      prisma.attempt.create({
-        data: {
-          testId: test.id,
-          candidateName: String(name).trim(),
-          candidatePhone,
-          candidateEmail,
-          status: "IN_PROGRESS",
-          startedAt: now,
-          expiresAt,
-          ...(items.length ? { items: { createMany: { data: items } } } : {}),
-        },
-      }),
-    ]);
+    // Guest attempts are intentionally unowned (userId stays null). They are only
+    // claimed later if the visitor registers/logs in with the same email.
+    const attempt = await prisma.attempt.create({
+      data: {
+        testId: test.id,
+        candidateName,
+        candidateEmail,
+        candidatePhone,
+        status: "IN_PROGRESS",
+        startedAt: now,
+        expiresAt,
+        ...(items.length ? { items: { createMany: { data: items } } } : {}),
+      },
+    });
 
     const res = NextResponse.json({
       success: true,
@@ -103,6 +109,7 @@ export async function POST(req: Request) {
       startedAt: attempt.startedAt.toISOString(),
       expiresAt: attempt.expiresAt.toISOString(),
       candidateName: attempt.candidateName,
+      candidateEmail: attempt.candidateEmail,
       candidatePhone: attempt.candidatePhone,
     });
     res.cookies.set(CBT_GUEST_COOKIE, signGuestAttemptId(attempt.id), {

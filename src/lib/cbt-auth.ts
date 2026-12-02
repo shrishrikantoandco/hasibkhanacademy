@@ -35,16 +35,7 @@ function parseCookieHeader(cookieHeader: string | null, name: string): string | 
   return null;
 }
 
-export function verifyGuestAttemptCookie(req: Request, attemptId: string): boolean {
-  const raw = parseCookieHeader(req.headers.get("cookie"), CBT_GUEST_COOKIE);
-  if (!raw) return false;
-  const dotIdx = raw.lastIndexOf(".");
-  if (dotIdx <= 0) return false;
-
-  const cookieAttemptId = raw.slice(0, dotIdx);
-  const providedSig = raw.slice(dotIdx + 1);
-  if (cookieAttemptId !== attemptId) return false;
-
+function hasValidSignature(attemptId: string, providedSig: string): boolean {
   const expectedSig = crypto
     .createHmac("sha256", getSigningSecret())
     .update(attemptId)
@@ -54,6 +45,32 @@ export function verifyGuestAttemptCookie(req: Request, attemptId: string): boole
   const b = Buffer.from(expectedSig, "utf8");
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
+}
+
+/**
+ * Returns the attempt id carried by a valid signed guest cookie, or null.
+ * Used to resume a guest attempt (e.g. after a page refresh) without login.
+ */
+export function getSignedGuestAttemptId(req: Request): string | null {
+  const raw = parseCookieHeader(req.headers.get("cookie"), CBT_GUEST_COOKIE);
+  if (!raw) return null;
+  const dotIdx = raw.lastIndexOf(".");
+  if (dotIdx <= 0) return null;
+
+  const attemptId = raw.slice(0, dotIdx);
+  if (!hasValidSignature(attemptId, raw.slice(dotIdx + 1))) return null;
+  return attemptId;
+}
+
+export function verifyGuestAttemptCookie(req: Request, attemptId: string): boolean {
+  const raw = parseCookieHeader(req.headers.get("cookie"), CBT_GUEST_COOKIE);
+  if (!raw) return false;
+  const dotIdx = raw.lastIndexOf(".");
+  if (dotIdx <= 0) return false;
+
+  const cookieAttemptId = raw.slice(0, dotIdx);
+  if (cookieAttemptId !== attemptId) return false;
+  return hasValidSignature(attemptId, raw.slice(dotIdx + 1));
 }
 
 export async function authorizeAttemptAccess(

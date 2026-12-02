@@ -31,6 +31,7 @@ export async function submitAttempt(args: SubmitArgs) {
         courseTitle: attempt.test.course?.titleBn || null,
         candidateName: attempt.candidateName || "Candidate",
         candidatePhone: attempt.candidatePhone || null,
+        candidateEmail: attempt.candidateEmail || null,
         submittedAt: (attempt.submittedAt || attempt.updatedAt).toISOString(),
         timeSpentSec: attempt.timeSpentSec || 0,
         evaluation: {
@@ -182,6 +183,7 @@ export async function submitAttempt(args: SubmitArgs) {
       courseTitle: attempt.test.course?.titleBn || null,
       candidateName: attempt.candidateName || "Candidate",
       candidatePhone: attempt.candidatePhone || null,
+      candidateEmail: attempt.candidateEmail || null,
       submittedAt: now.toISOString(),
       timeSpentSec,
       evaluation,

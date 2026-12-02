@@ -1,14 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Play, Sparkles, MessageSquare, ShieldCheck, AlertCircle } from "lucide-react";
+import { Play, Sparkles, Mail, Phone, ShieldCheck, AlertCircle } from "lucide-react";
 
 interface CbtGuestModalProps {
   testTitleBn: string;
   testTitleEn: string;
   durationMin: number;
   totalQuestions: number;
-  onSubmit: (name: string, whatsapp: string) => Promise<void>;
+  onSubmit: (name: string, email: string, phone: string) => Promise<void>;
 }
 
 export function CbtGuestModal({
@@ -19,7 +19,8 @@ export function CbtGuestModal({
   onSubmit,
 }: CbtGuestModalProps) {
   const [name, setName] = React.useState("");
-  const [whatsapp, setWhatsapp] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [phone, setPhone] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState("");
 
@@ -31,17 +32,21 @@ export function CbtGuestModal({
       setError("আপনার পুরো নাম লিখুন।");
       return;
     }
-    if (!whatsapp.trim() || whatsapp.trim().length < 10) {
-      setError("সঠিক WhatsApp নম্বর দিন (যেমন: 017xxxxxxxx)");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("সঠিক ইমেইল দিন (যেমন: name@example.com)");
+      return;
+    }
+    if (phone.trim() && phone.replace(/\D/g, "").length < 10) {
+      setError("ফোন নম্বর সঠিক নয় (যেমন: 017xxxxxxxx) — অথবা খালি রাখুন।");
       return;
     }
 
     setLoading(true);
     try {
-      await onSubmit(name.trim(), whatsapp.trim());
+      await onSubmit(name.trim(), email.trim(), phone.trim());
     } catch (err: unknown) {
       const errObj = err as Error;
-      setError(errObj.message || "টেস্ট শুরু করা যায়নি।");
+      setError(errObj.message || "টেস্ট শুরু করা যায়নি।");
       setLoading(false);
     }
   };
@@ -60,7 +65,7 @@ export function CbtGuestModal({
 
         <div className="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-center text-xs">
           <div>
-            <span className="text-[11px] text-slate-400 block">সময়</span>
+            <span className="text-[11px] text-slate-400 block">সময়</span>
             <span className="font-bold text-white text-sm">{durationMin} মিনিট</span>
           </div>
           <div>
@@ -77,6 +82,7 @@ export function CbtGuestModal({
             <input
               type="text"
               required
+              autoComplete="name"
               placeholder="e.g. Md. Rakibul Hasan"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -86,21 +92,39 @@ export function CbtGuestModal({
 
           <div>
             <label className="font-bold text-slate-200 block mb-1.5">
-              WhatsApp নম্বর <span className="text-rose-400">*</span>
+              ইমেইল <span className="text-rose-400">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="e.g. name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full p-3 pl-10 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder:text-slate-500 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-sm"
+              />
+              <Mail className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            </div>
+          </div>
+
+          <div>
+            <label className="font-bold text-slate-200 block mb-1.5">
+              ফোন নম্বর <span className="text-slate-500 font-normal">(ঐচ্ছিক)</span>
             </label>
             <div className="relative">
               <input
                 type="tel"
-                required
+                autoComplete="tel"
                 placeholder="e.g. 017XXXXXXXX"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 className="w-full p-3 pl-10 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder:text-slate-500 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-sm font-mono"
               />
-              <MessageSquare className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
             <span className="text-[10px] text-slate-400 mt-1 block">
-              আপনার রেজাল্ট ও ফিডব্যাক দিতে এই নম্বরটি লাগবে। কোনো পাসওয়ার্ড লাগবে না।
+              লগইন ছাড়াই টেস্ট দিতে পারবেন। পরে একই ইমেইল দিয়ে অ্যাকাউন্ট খুললে রেজাল্ট আপনার প্রোফাইলে যোগ হবে।
             </span>
           </div>
 
@@ -123,7 +147,7 @@ export function CbtGuestModal({
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
           <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
-          <span>জাপান ফাউন্ডেশন / প্রমেট্রিক CBT পরীক্ষার নিয়মে তৈরি</span>
+          <span>জাপান ফাউন্ডেশন / প্রমেট্রিক CBT পরীক্ষার নিয়মে তৈরি</span>
         </div>
       </div>
     </div>
