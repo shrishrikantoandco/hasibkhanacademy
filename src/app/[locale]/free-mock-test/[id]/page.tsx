@@ -1,7 +1,51 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { FreeTestClient } from "./free-test-client";
+import type { Metadata } from "next";
+
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}): Promise<Metadata> => {
+  const { locale, id } = await params;
+  const test = await prisma.test.findUnique({
+    where: { id },
+  });
+
+  if (!test || !test.isFree || test.status !== "PUBLISHED") {
+    return {};
+  }
+
+  const title = locale === "bn" ? test.titleBn : test.titleEn;
+  const description = (locale === "bn" ? test.titleBn : test.titleEn);
+
+  return {
+    title,
+    description: "Free Japanese CBT mock test by Hasib Khan Academy. Practice with realistic dynamic mock tests before joining the real course.",
+    openGraph: {
+      title,
+      description: "Free Japanese CBT mock test by Hasib Khan Academy. Practice with realistic dynamic mock tests before joining the real course.",
+      images: [
+        {
+          url: `${process.env.NEXT_PUBLIC_BASE_URL}/og/free-test/${test.id}`,
+        },
+      ],
+      type: "website",
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/test?test=${id}`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: "Free Japanese CBT mock test by Hasib Khan Academy.",
+      images: [
+        {
+          url: `${process.env.NEXT_PUBLIC_BASE_URL}/og/free-test/${test.id}`,
+        },
+      ],
+    },
+  };
+};
 
 export default async function FreeMockTestEntryPage({
   params,
@@ -9,7 +53,6 @@ export default async function FreeMockTestEntryPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  const session = await auth();
 
   const test = await prisma.test.findUnique({
     where: { id },
@@ -44,8 +87,8 @@ export default async function FreeMockTestEntryPage({
         sectionCount: test.sections.length,
         questionCount: totalQuestions,
       }}
-      isLoggedIn={!!session?.user}
-      user={session?.user ? { name: session.user.name, email: session.user.email } : null}
+      isLoggedIn={false}
+      user={null}
     />
   );
 }

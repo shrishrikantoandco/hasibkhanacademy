@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { signIn } from "next-auth/react";
 import { Link, useRouter } from "@/i18n/routing";
-import { Clock, CheckCircle2, Play, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { Clock, Play, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 
 interface FreeTestClientProps {
   locale: string;
@@ -21,14 +20,10 @@ interface FreeTestClientProps {
   user: { name?: string | null; email?: string | null } | null;
 }
 
-export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClientProps) {
+export function FreeTestClient({ locale, test }: FreeTestClientProps) {
   const isBn = locale === "bn";
   const router = useRouter();
 
-  const [name, setName] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
 
@@ -50,57 +45,6 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg(error.message || "Failed to launch quiz runner");
-      setLoading(false);
-    }
-  };
-
-  const handleRegisterAndStart = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setErrorMsg("");
-
-    if (!phone.trim() && !email.trim()) {
-      setErrorMsg(isBn ? "ফোন নম্বর অথবা ইমেইলের যেকোনো একটি অবশ্যই দিন।" : "Please enter either phone or email.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      // 1. Register student
-      const regRes = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone: phone.trim() || undefined,
-          email: email.trim() || undefined,
-          password,
-          source: "free-test",
-        }),
-      });
-
-      const regData = await regRes.json();
-      if (!regRes.ok || !regData.success) {
-        throw new Error(regData.error || "Registration failed");
-      }
-
-      // 2. Log in
-      const identifier = phone.trim() || email.trim();
-      const loginRes = await signIn("credentials", {
-        identifier,
-        password,
-        redirect: false,
-      });
-
-      if (loginRes?.error) {
-        throw new Error(isBn ? "লগইন সমস্যা হয়েছে। অনুগ্রহ করে লগইন পেজে যান।" : "Login failed after registration");
-      }
-
-      // 3. Start test
-      await startTest();
-    } catch (err: unknown) {
-      const error = err as Error;
-      setErrorMsg(error.message || "Something went wrong.");
       setLoading(false);
     }
   };
@@ -158,136 +102,33 @@ export function FreeTestClient({ locale, test, isLoggedIn, user }: FreeTestClien
           </div>
         </div>
 
-        {/* Right: Login/Register Card */}
+        {/* Right: Start Test */}
         <div className="md:col-span-6">
-          <div className="p-6 sm:p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-md space-y-6">
+          <div className="p-6 sm:p-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-md text-center py-6">
             {errorMsg && (
-              <div className="p-3 rounded-lg bg-[var(--primary-tint)] border border-[var(--destructive)]/20 text-[var(--destructive)] text-xs font-semibold flex items-center gap-2">
+              <div className="p-3 rounded-lg bg-[var(--primary-tint)] border border-[var(--destructive)]/20 text-[var(--destructive)] text-xs font-semibold flex items-center justify-center gap-2 mx-auto">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
-
-            {isLoggedIn ? (
-              <div className="text-center py-6 space-y-5">
-                <div className="w-14 h-14 mx-auto rounded-full bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)]">
-                  <Play className="w-7 h-7 ml-1" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-[var(--foreground)]">
-                    {isBn ? `স্বাগতম, ${user?.name || "শিক্ষার্থী"}!` : `Welcome back, ${user?.name || "Student"}!`}
-                  </h3>
-                  <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                    {isBn
-                      ? "প্রস্তুত থাকলে নিচের বাটনে ক্লিক করে টেস্ট শুরু করুন।"
-                      : "When you are ready, click below to start the timed exam."}
-                  </p>
-                </div>
-
-                <button
-                  onClick={startTest}
-                  disabled={loading}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  <Play className="w-4 h-4 fill-white" />
-                  <span>{loading ? (isBn ? "টেস্ট লোড হচ্ছে..." : "Loading Quiz...") : (isBn ? "টেস্ট শুরু করুন" : "Start Test Now")}</span>
-                </button>
-              </div>
-            ) : (
-              <div>
-                <div className="mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-                    {isBn ? "১ মিনিটে রেজিস্ট্রেশন" : "Quick 1-Minute Signup"}
-                  </span>
-                  <h3 className="text-lg font-bold text-[var(--foreground)] mt-1">
-                    {isBn ? "ফ্রি টেস্ট দিতে তথ্য দিন" : "Enter Details to Start Test"}
-                  </h3>
-                  <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                    {isBn
-                      ? "আপনার টেস্টের রেজাল্ট ও স্কোর সেভ রাখতে এই অ্যাকাউন্ট লাগবে।"
-                      : "Your account saves your attempt score and analytics."}
-                  </p>
-                </div>
-
-                <form onSubmit={handleRegisterAndStart} className="space-y-3.5">
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
-                      {isBn ? "আপনার নাম *" : "Full Name *"}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder={isBn ? "যেমন: তানভীর আহমেদ" : "e.g. Tanvir Ahmed"}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
-                      {isBn ? "ফোন নম্বর (লগইনের জন্য)" : "Phone Number"}
-                    </label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="017XXXXXXXX"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
-                      {isBn ? "ইমেইল অ্যাড্রেস" : "Email Address"}
-                    </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="student@example.com"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
-                    />
-                    <span className="text-[10px] text-[var(--muted-foreground)] block mt-0.5">
-                      {isBn ? "ফোন নম্বর বা ইমেইল—যেকোনো একটি দিন।" : "Provide either phone or email."}
-                    </span>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
-                      {isBn ? "পাসওয়ার্ড *" : "Password *"} (অন্তত ৬ অক্ষর)
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-3 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    <span>{loading ? (isBn ? "শুরু হচ্ছে..." : "Preparing...") : (isBn ? "রেজিস্ট্রেশন করে টেস্ট শুরু" : "Register & Start Test")}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-
-                  <div className="text-center pt-2 border-t border-[var(--border)]">
-                    <Link
-                      href={`/login?callbackUrl=/free-mock-test/${test.id}`}
-                      className="text-xs font-semibold text-[var(--primary)] hover:underline"
-                    >
-                      {isBn ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন" : "Already registered? Log In"}
-                    </Link>
-                  </div>
-                </form>
-              </div>
-            )}
+            <div className="w-14 h-14 mx-auto rounded-full bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)] mb-4">
+              <Play className="w-7 h-7 ml-1" />
+            </div>
+            <div>
+              <p className="text-xs text-[var(--muted-foreground)] mb-4">
+                {isBn
+                  ? "টেস্ট শুরু করুন—যেকোনো রেজিস্ট্রেশন ছাড়াই ফ্রি মক টেস্ট দিন।"
+                  : "Start the free mock test — no registration required."}
+              </p>
+            </div>
+            <button
+              onClick={startTest}
+              disabled={loading}
+              className="w-full py-3.5 px-6 rounded-xl bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              <Play className="w-4 h-4 fill-white" />
+              <span>{loading ? (isBn ? "টেস্ট লোড হচ্ছে..." : "Loading Quiz...") : (isBn ? "টেস্ট শুরু করুন" : "Start Test Now")}</span>
+            </button>
           </div>
         </div>
       </div>

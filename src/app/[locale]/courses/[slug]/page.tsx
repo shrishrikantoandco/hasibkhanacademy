@@ -2,6 +2,64 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { CourseDetailClient } from "./detail-client";
 
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) => {
+  const { locale, slug } = await params;
+
+  const course = await prisma.course.findUnique({
+    where: { slug },
+    include: {
+      batches: {
+        where: { isActive: true },
+        orderBy: { startDate: "asc" },
+      },
+      materials: {
+        orderBy: { order: "asc" },
+      },
+    },
+  });
+
+  if (!course || !course.isPublished) {
+    notFound();
+  }
+
+  const image = course.image
+    ? `${process.env.NEXT_PUBLIC_BASE_URL}/courses/${course.image}`
+    : undefined;
+
+  const ogTitle = locale === "bn" ? course.titleBn : course.titleEn;
+  const ogDescription =
+    locale === "bn"
+      ? course.descriptionBn || course.descriptionEn
+      : course.descriptionEn || course.descriptionBn;
+  const ogDescriptionTrimmed = ogDescription
+    ? ogDescription.length > 160
+      ? `${ogDescription.substring(0, 160)}...`
+      : ogDescription
+    : "Learn Japanese from N5 to JFT-Basic with Hasib Khan Sensei. Realistic dynamic mock tests, live classes on Google Meet, and full exam prep.";
+
+  return {
+    title: `${course.titleEn} | Hasib Khan Academy`,
+    description: ogDescriptionTrimmed,
+    openGraph: {
+      title: `${course.titleEn} | Hasib Khan Academy`,
+      description: ogDescriptionTrimmed,
+      images: image ? [{ url: image }] : undefined,
+      url: `${process.env.NEXT_PUBLIC_BASE_URL}/courses/${slug}`,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${course.titleEn} | Hasib Khan Academy`,
+      description: ogDescriptionTrimmed,
+      images: image ? [{ url: image }] : undefined,
+    },
+  };
+};
+
 export default async function CourseDetailPage({
   params,
 }: {

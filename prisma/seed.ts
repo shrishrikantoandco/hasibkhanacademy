@@ -10,11 +10,11 @@ async function main() {
   // 1. Create Admin User
   const adminPasswordHash = await bcrypt.hash("adminPassword2026!", 10);
   const admin = await prisma.user.upsert({
-    where: { email: "hka@growwithowl.com" },
+    where: { email: "hasibkhan.jpl@gmail.com" },
     update: {},
     create: {
       name: "Hasib Khan Sensei",
-      email: "hka@growwithowl.com",
+      email: "hasibkhan.jpl@gmail.com",
       phone: "01764874338",
       passwordHash: adminPasswordHash,
       role: Role.ADMIN,

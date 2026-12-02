@@ -41,6 +41,7 @@ export default async function AdminCoursesPage({
         startInfoBn: c.startInfoBn,
         demoVideoUrl: c.demoVideoUrl,
         whatsappGroupUrl: c.whatsappGroupUrl,
+        image: c.image,
         enrolledCount: c.enrollments.length,
         batches: c.batches.map((b) => ({
           id: b.id,

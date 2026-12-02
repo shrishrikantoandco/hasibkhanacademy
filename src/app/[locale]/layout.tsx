@@ -13,6 +13,28 @@ import { notFound } from "next/navigation";
 export const metadata: Metadata = {
   title: "Hasib Khan Academy | হাসিব খান একাডেমি — Japanese Language & JFT-Basic",
   description: "Learn Japanese from N5 to JFT-Basic with Hasib Khan Sensei. Realistic dynamic mock tests, live classes on Google Meet, and full exam prep.",
+  authors: [{ name: "Hasib Khan" }],
+  openGraph: {
+    title: "Hasib Khan Academy | হাসিব খান একাডেমি — Japanese Language & JFT-Basic",
+    description: "Learn Japanese from N5 to JFT-Basic with Hasib Khan Sensei. Realistic dynamic mock tests, live classes on Google Meet, and full exam prep.",
+    images: [
+      {
+        url: `${process.env.NEXT_PUBLIC_BASE_URL}/images/hasib-khan-sensei.jpg`,
+      },
+    ],
+    type: "website",
+    siteName: "Hasib Khan Academy",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hasib Khan Academy | হাসিব খান একাডেমি — Japanese Language & JFT-Basic",
+    description: "Learn Japanese from N5 to JFT-Basic with Hasib Khan Sensei. Realistic dynamic mock tests, live classes on Google Meet, and full exam prep.",
+    images: [
+      {
+        url: `${process.env.NEXT_PUBLIC_BASE_URL}/images/hasib-khan-sensei.jpg`,
+      },
+    ],
+  },
 };
 
 export default async function LocaleLayout({

@@ -8,15 +8,9 @@ export async function POST(
 ) {
   try {
     const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { success: false, error: "Please log in to take this test." },
-        { status: 401 }
-      );
-    }
 
     const { id: testId } = await params;
-    const userId = session.user.id;
+    const userId = session?.user?.id;
 
     // Fetch test with sections and questions
     const test = await prisma.test.findUnique({
@@ -47,9 +41,13 @@ export async function POST(
       );
     }
 
+    const candidateName = session?.user?.name || "Anonymous";
+    const candidatePhone = (session?.user as unknown as { phone?: string | null })?.phone || null;
+    const candidateEmail = (session?.user as unknown as { email?: string | null })?.email || null;
+
     // Check if test is free or student is authorized
     if (!test.isFree) {
-      const userRole = (session.user as unknown as { role?: string })?.role;
+      const userRole = (session?.user as unknown as { role?: string })?.role;
       if (userRole !== "ADMIN") {
         // Check assignment or enrollment
         const assignment = await prisma.assignment.findFirst({
@@ -94,7 +92,7 @@ export async function POST(
     const existingAttempt = await prisma.attempt.findFirst({
       where: {
         testId: test.id,
-        userId,
+        ...(userId ? { userId } : { candidateName, candidatePhone, candidateEmail }),
         status: "IN_PROGRESS",
         expiresAt: { gt: new Date() },
       },
@@ -114,18 +112,23 @@ export async function POST(
 
     // Count past attempts
     const pastAttempts = await prisma.attempt.count({
-      where: { testId: test.id, userId },
+      where: userId
+        ? { testId: test.id, userId }
+        : { testId: test.id, candidateName, candidatePhone, candidateEmail },
     });
 
     const durationMs = test.durationMin * 60 * 1000;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + durationMs);
 
-    // Create new Attempt
+    // Create new Attempt (anonymous if no userId)
     const attempt = await prisma.attempt.create({
       data: {
         testId: test.id,
-        userId,
+        ...(userId ? { userId } : {}),
+        candidateName,
+        candidatePhone,
+        candidateEmail,
         attemptNo: pastAttempts + 1,
         status: "IN_PROGRESS",
         startedAt: now,

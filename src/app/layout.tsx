@@ -6,7 +6,10 @@ import { Noto_Serif_Bengali, Plus_Jakarta_Sans } from "next/font/google";
 
 export const metadata: Metadata = {
   icons: {
-    icon: "/images/hasib-khan-logo.png",
+    icon: [
+      { url: "/images/hasib-khan-logo.png", sizes: "96x96", type: "image/png" },
+      { url: "/images/hasib-khan-sensei.jpg", sizes: "512x512", type: "image/jpeg" },
+    ],
     shortcut: "/images/hasib-khan-logo.png",
     apple: "/images/hasib-khan-logo.png",
   },

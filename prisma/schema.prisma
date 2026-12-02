@@ -138,6 +138,7 @@ model Course {
   startInfoEn        String?
   demoVideoUrl       String?
   whatsappGroupUrl   String?
+  image              String?      @db.Text
   isPublished        Boolean      @default(true)
   order              Int          @default(0)
   createdAt          DateTime     @default(now())

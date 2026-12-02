@@ -19,6 +19,7 @@ interface CourseAdminItem {
   startInfoBn: string | null;
   demoVideoUrl: string | null;
   whatsappGroupUrl: string | null;
+  image: string | null;
   enrolledCount: number;
   batches: Array<{
     id: string;
@@ -72,6 +73,7 @@ export function CoursesAdminClient({
           startInfoBn: course.startInfoBn,
           demoVideoUrl: course.demoVideoUrl,
           whatsappGroupUrl: course.whatsappGroupUrl,
+          image: course.image,
         }),
       });
 
@@ -259,6 +261,19 @@ export function CoursesAdminClient({
                   type="url"
                   value={course.whatsappGroupUrl || ""}
                   onChange={(e) => handleFieldChange(course.id, "whatsappGroupUrl", e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[var(--foreground)] mb-1">
+                  কোর্স কভার ইমেজ URL (WhatsApp preview)
+                </label>
+                <input
+                  type="url"
+                  value={course.image || ""}
+                  onChange={(e) => handleFieldChange(course.id, "image", e.target.value)}
+                  placeholder="/images/banners/jft-course.jpeg"
                   className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"
                 />
               </div>

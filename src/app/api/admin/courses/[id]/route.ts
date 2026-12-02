@@ -27,6 +27,7 @@ export async function PATCH(
         ...(body.startInfoBn !== undefined ? { startInfoBn: body.startInfoBn } : {}),
         ...(body.demoVideoUrl !== undefined ? { demoVideoUrl: body.demoVideoUrl } : {}),
         ...(body.whatsappGroupUrl !== undefined ? { whatsappGroupUrl: body.whatsappGroupUrl } : {}),
+        ...(body.image !== undefined ? { image: body.image } : {}),
         ...(body.isPublished !== undefined ? { isPublished: Boolean(body.isPublished) } : {}),
       },
     });
