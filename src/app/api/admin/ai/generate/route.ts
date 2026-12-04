@@ -24,7 +24,7 @@ const schema = z.object({
 type Provider = "gemini" | "groq" | "openrouter";
 
 function buildPrompt(task: string, input: Record<string, unknown>, context?: Record<string, unknown>) {
-  const base = `You are an admin-only CBT authoring assistant for Hasib's Japanese Academy (JFT/JLPT). Return only the requested output. Preserve Japanese text, ruby/furigana markers, and option IDs when present. Do not publish or claim saved state.`;
+  const base = `You are an admin-only CBT authoring assistant for Hasib's Japanese Academy (JFT/JLPT). Return only the requested output. Preserve Japanese text and option IDs when present. Write furigana in plain square-bracket notation 漢字[かんじ] (e.g. 見[み]て), never raw HTML. Do not publish or claim saved state.`;
   const payload = JSON.stringify({ task, input, context: context || {} });
   const taskInstruction: Record<string, string> = {
     improve_prompt: "Rewrite the question prompt for clarity and exam realism. Return JSON: {\"prompt\": string, \"promptBn\"?: string}.",

@@ -35,8 +35,6 @@ interface CbtQuestion {
   audioUrl?: string | null;
   playLimit?: number;
   passage?: string | null;
-  correctOptionId?: string | null;
-  explanationBn?: string | null;
   options: Array<{
     id: string;
     text: string;
@@ -63,7 +61,6 @@ interface CbtRunnerClientProps {
     scaleTo: number;
     passScore: number;
     totalQuestions: number;
-    practiceMode?: boolean;
     reviewPolicy?: string;
     sections: CbtSection[];
   };
@@ -101,22 +98,27 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
   const [pendingNextIndex, setPendingNextIndex] = React.useState<number | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
 
-  const [showPromptTranslation, setShowPromptTranslation] = React.useState(false);
+  // The navbar language toggle (বাং / EN) decides which language the prompt is
+  // shown in. This flag only controls whether the other language is also shown
+  // as a smaller helper line underneath.
+  const [lang, setLang] = React.useState<"bn" | "en">(initialLang);
+  const [showAltPrompt, setShowAltPrompt] = React.useState(initialLang === "bn");
   const [gridDrawerOpen, setGridDrawerOpen] = React.useState(false);
   const [submitModalOpen, setSubmitModalOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
-  const [lang, setLang] = React.useState<"bn" | "en">(initialLang);
   const t = React.useCallback((bn: string, en: string) => (lang === "bn" ? bn : en), [lang]);
+
+  React.useEffect(() => {
+    setShowAltPrompt(lang === "bn");
+  }, [lang]);
 
   const [scorecardData, setScorecardData] = React.useState<any | null>(null);
   const [timeLeftSec, setTimeLeftSec] = React.useState<number>(test.durationMin * 60);
   const [zoomImage, setZoomImage] = React.useState<string | null>(null);
   const [showFurigana, setShowFurigana] = React.useState(true);
   const [audit, setAudit] = React.useState({ tabBlurCount: 0, fullscreenExitCount: 0, copyAttempts: 0 });
-  const [practiceRevealed, setPracticeRevealed] = React.useState<Record<string, boolean>>({});
   const itemStatsRef = React.useRef<Record<string, { timeSpentMs: number; firstAnsweredMs?: number; answerChanges: number; enteredAt?: number }>>({});
-  const practiceMode = Boolean(test.practiceMode);
 
   // 1. Initialize from localStorage and sync expiration
   React.useEffect(() => {
@@ -237,7 +239,6 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
   const handleSelectOption = (optionId: string) => {
     if (!currentQ || isCurrentSectionLocked) return;
-    if (practiceMode && practiceRevealed[currentQ.id]) return;
     const qid = currentQ.id;
     const prev = answers[qid];
     setAnswers((a) => ({ ...a, [qid]: optionId }));
@@ -245,7 +246,6 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
     if (!st.firstAnsweredMs) st.firstAnsweredMs = Math.max(0, test.durationMin * 60 * 1000 - timeLeftSec * 1000);
     if (prev && prev !== optionId) st.answerChanges += 1;
     itemStatsRef.current[qid] = st;
-    if (practiceMode) setPracticeRevealed((p) => ({ ...p, [qid]: true }));
   };
 
   const handleToggleFlag = () => {
@@ -338,6 +338,12 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
   const unansweredCount = allQuestions.length - answeredCount;
   const isTimeCritical = timeLeftSec <= 300; // < 5 minutes
 
+  // Prompt language follows the navbar: Bengali is the main prompt in BN mode,
+  // Japanese stays the main prompt in EN mode. The other language is optional.
+  const bnPrompt = currentQ?.promptBn?.trim() ? currentQ.promptBn : null;
+  const hasTranslation = Boolean(bnPrompt);
+  const bnIsMain = lang === "bn" && hasTranslation;
+
   // If already evaluated, render Scorecard view!
   if (scorecardData) {
     return (
@@ -376,8 +382,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
           <button onClick={() => setLang((l) => (l === "bn" ? "en" : "bn"))} className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-700">
             {lang === "bn" ? "EN" : "বাং"}
           </button>
-          <button onClick={() => setShowFurigana((v) => !v)} className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-700 hidden sm:inline-flex">
-            {showFurigana ? "ふりがな ON" : "ふりがな OFF"}
+          <button onClick={() => setShowFurigana((v) => !v)} className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[10px] sm:text-xs font-bold text-slate-700 inline-flex">
+            <span className="sm:hidden">{showFurigana ? "かな ON" : "かな OFF"}</span>
+            <span className="hidden sm:inline">{showFurigana ? "ふりがな ON" : "ふりがな OFF"}</span>
           </button>
           <button onClick={() => setGridDrawerOpen(true)} className="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[11px] sm:text-xs font-bold text-slate-700">
             <LayoutGrid className="w-4 h-4 text-emerald-600" />
@@ -407,7 +414,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               disabled={!canJump}
               className={`px-3 py-1.5 rounded-lg font-bold shrink-0 flex items-center gap-1.5 ${isCurrentSec ? "bg-emerald-600 text-white" : canJump ? "text-slate-600 hover:bg-slate-100" : "text-slate-400 cursor-not-allowed bg-slate-50"}`}
             >
-              <span>{sIdx + 1}. {sec.title.split("(")[0]}</span>
+              <span title={sec.title}>{sIdx + 1}. {sec.title.split("(")[0]}</span>
               <span className="text-[10px] opacity-75">({sec.questions.length})</span>
               {isLocked && <span className="text-[10px]">🔒</span>}
             </button>
@@ -435,7 +442,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               return (
                 <div key={sec.id} className={`rounded-xl border p-3 ${isCurrentSec ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-white"}`}>
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-xs font-bold text-slate-800 truncate">{sIdx + 1}. {sec.title.split("(")[0]}</div>
+                    <div className="text-xs font-bold text-slate-800 truncate" title={`${sIdx + 1}. ${sec.title}`}>{sIdx + 1}. {sec.title}</div>
                     <div className="text-[10px] text-slate-500 font-mono">{secAnswered}/{secQuestions.length}{isLocked ? " 🔒" : ""}</div>
                   </div>
                   <div className="mt-2 grid grid-cols-5 gap-1.5">
@@ -484,7 +491,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
                     <BookOpen className="w-4 h-4" />
                     <span>{t("পাঠ্য/নোটিশ", "Reading Passage / Notice")}</span>
                   </div>
-                  <div className="text-slate-800 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: currentQ.passage }} />
+                  <div className="text-slate-800 text-sm leading-relaxed"><RubyText html={currentQ.passage || ""} showFurigana={showFurigana} /></div>
                 </div>
               )}
 
@@ -509,10 +516,14 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
                   <span className="text-xs text-slate-500 font-semibold">({t("নম্বর", "Marks")}: {currentQ?.marks || 4})</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  {currentQ?.promptBn && (
-                    <button onClick={() => setShowPromptTranslation(!showPromptTranslation)} className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-50">
-                      {showPromptTranslation ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      <span>{showPromptTranslation ? t("বাংলা লুকান", "Hide BN") : t("বাংলা অর্থ", "Bangla")}</span>
+                  {hasTranslation && (
+                    <button onClick={() => setShowAltPrompt((v) => !v)} className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-50">
+                      {showAltPrompt ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      <span>
+                        {bnIsMain
+                          ? t(showAltPrompt ? "জাপানি লুকান" : "জাপানি দেখুন", showAltPrompt ? "Hide JP" : "Show JP")
+                          : t(showAltPrompt ? "বাংলা লুকান" : "বাংলা অর্থ", showAltPrompt ? "Hide BN" : "Bangla")}
+                      </span>
                     </button>
                   )}
                   <button onClick={handleToggleFlag} disabled={isCurrentSectionLocked} className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold ${flaggedIds.includes(currentQ?.id) ? "bg-amber-50 text-amber-700 border-amber-300" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"} disabled:opacity-50`}>
@@ -524,40 +535,50 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
               <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2">
                 <div className="text-lg sm:text-xl font-medium text-slate-900 leading-loose tracking-wide">
-                  <RubyText html={currentQ?.prompt || ""} showFurigana={showFurigana} />
+                  {bnIsMain ? (
+                    <div dangerouslySetInnerHTML={{ __html: bnPrompt! }} />
+                  ) : (
+                    <RubyText html={currentQ?.prompt || ""} showFurigana={showFurigana} />
+                  )}
                 </div>
-                {showPromptTranslation && currentQ?.promptBn && (
-                  <div className="text-xs text-slate-500 pt-2 border-t border-slate-200 leading-relaxed" dangerouslySetInnerHTML={{ __html: currentQ.promptBn }} />
+                {hasTranslation && showAltPrompt && (
+                  bnIsMain ? (
+                    <div className="text-xs text-slate-500 pt-2 border-t border-slate-200 leading-relaxed">
+                      <RubyText html={currentQ?.prompt || ""} showFurigana={showFurigana} />
+                    </div>
+                  ) : (
+                    <div className="text-xs text-slate-500 pt-2 border-t border-slate-200 leading-relaxed" dangerouslySetInnerHTML={{ __html: bnPrompt! }} />
+                  )
                 )}
               </div>
 
               <div className="space-y-3">
                 {currentQ?.options.map((opt) => {
                   const isSelected = answers[currentQ.id] === opt.id;
-                  const revealed = Boolean(practiceMode && practiceRevealed[currentQ.id]);
-                  const correctId = (currentQ as any).correctOptionId;
-                  const isCorrectOpt = revealed && correctId === opt.id;
-                  const isWrongSelected = revealed && isSelected && correctId && correctId !== opt.id;
+                  const bnOptIsMain = lang === "bn" && Boolean(opt.bn);
                   return (
-                    <button key={opt.id} onClick={() => handleSelectOption(opt.id)} disabled={isCurrentSectionLocked || revealed}
-                      className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-4 ${isCorrectOpt ? "bg-emerald-50 border-emerald-500 text-slate-900" : isWrongSelected ? "bg-rose-50 border-rose-400 text-slate-900" : isSelected ? "bg-emerald-50 border-emerald-500 text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"} disabled:cursor-not-allowed`}>
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${isCorrectOpt ? "bg-emerald-600 text-white" : isWrongSelected ? "bg-rose-500 text-white" : isSelected ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"}`}>{opt.id}</div>
+                    <button key={opt.id} onClick={() => handleSelectOption(opt.id)} disabled={isCurrentSectionLocked}
+                      className={`w-full p-4 rounded-2xl border text-left transition-all flex items-start gap-4 ${isSelected ? "bg-sky-50 border-sky-500 text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"} disabled:cursor-not-allowed`}>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${isSelected ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-500"}`}>{opt.id}</div>
                       <div className="space-y-0.5 flex-1 pt-0.5">
-                        <div className="text-base font-semibold text-slate-900 leading-relaxed"><RubyText html={opt.text} showFurigana={showFurigana} /></div>
-                        {opt.romaji && <div className="text-[11px] text-slate-400 font-mono">{opt.romaji}</div>}
-                        {opt.bn && <div className="text-xs text-slate-500">{opt.bn}</div>}
-                        {revealed && isCorrectOpt && <div className="text-[11px] font-bold text-emerald-700 mt-1">{t("সঠিক উত্তর", "Correct answer")}</div>}
-                        {revealed && isWrongSelected && <div className="text-[11px] font-bold text-rose-700 mt-1">{t("আপনার উত্তর ভুল", "Your answer is incorrect")}</div>}
+                        <div className="text-base font-semibold text-slate-900 leading-relaxed">
+                          {bnOptIsMain ? (
+                            <span dangerouslySetInnerHTML={{ __html: opt.bn! }} />
+                          ) : (
+                            <RubyText html={opt.text} showFurigana={showFurigana} />
+                          )}
+                        </div>
+                        {opt.bn && (
+                          bnOptIsMain ? (
+                            <div className="text-xs text-slate-500 leading-relaxed"><RubyText html={opt.text} showFurigana={showFurigana} /></div>
+                          ) : (
+                            <div className="text-xs text-slate-500">{opt.bn}</div>
+                          )
+                        )}
                       </div>
                     </button>
                   );
                 })}
-                {practiceMode && practiceRevealed[currentQ?.id] && (currentQ as any)?.explanationBn && (
-                  <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-sm text-slate-800">
-                    <div className="font-bold text-emerald-800 mb-1">{t("ব্যাখ্যা", "Explanation")}</div>
-                    <div>{(currentQ as any).explanationBn}</div>
-                  </div>
-                )}
               </div>
             </div>
           </div>

@@ -65,6 +65,11 @@ rt {
   user-select: none;
 }
 
+/* Furigana toggle: hide only the ruby readings, keep the kanji visible. */
+.no-furigana rt {
+  display: none;
+}
+
 /* Chatbot animations */
 @keyframes robot-float {
   0%, 100% {

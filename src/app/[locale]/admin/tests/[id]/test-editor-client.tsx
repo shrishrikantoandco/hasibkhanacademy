@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Link } from "@/i18n/routing";
+import { RubyText } from "@/components/quiz/ruby-text";
 import {
   ArrowLeft, Plus, Save, Trash2, ChevronUp, ChevronDown, Copy, Sparkles, Upload,
   AlertCircle, CheckCircle2, ChevronRight, Pencil, Layers, ListChecks, BadgeCheck,
@@ -309,7 +310,12 @@ export function TestEditorClient({ locale, initialTest, courses }: { locale: str
                               </div>
 
                               <div className="grid md:grid-cols-4 gap-2">
-                                <label className="text-[11px] font-bold md:col-span-2 space-y-1"><span>Prompt (JP/EN)</span><textarea className="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" rows={3} value={q.prompt} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, question: { ...x.question, prompt: e.target.value } }))} /></label>
+                                <label className="text-[11px] font-bold md:col-span-2 space-y-1">
+                                  <span>Prompt (JP/EN)</span>
+                                  <textarea className="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" rows={3} value={q.prompt} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, question: { ...x.question, prompt: e.target.value } }))} />
+                                  <span className="block text-[10px] font-normal text-[var(--muted-foreground)]">{isBn ? "ফুরিগানা যোগ করুন: কানজির পর [পড়ুন] লিখুন — যেমন 見[み]て" : "Add furigana: write 漢字[かんじ] after the kanji — e.g. 見[み]て"}</span>
+                                  <span className="block p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-normal"><RubyText html={q.prompt} /></span>
+                                </label>
                                 <label className="text-[11px] font-bold md:col-span-2 space-y-1"><span>Prompt BN</span><textarea className="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" rows={3} value={q.promptBn || ""} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, question: { ...x.question, promptBn: e.target.value } }))} /></label>
                                 <label className="text-[11px] font-bold space-y-1"><span>Skill</span><select className="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" value={q.skill} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, question: { ...x.question, skill: e.target.value } }))}>{SKILLS.map(sk => <option key={sk}>{sk}</option>)}</select></label>
                                 <label className="text-[11px] font-bold space-y-1"><span>Marks</span><input type="number" className="w-full p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]" value={tq.marks} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, marks: Number(e.target.value) }))} /></label>
@@ -350,7 +356,7 @@ export function TestEditorClient({ locale, initialTest, courses }: { locale: str
                                 <div className="flex items-center justify-between gap-2">
                                   <div>
                                     <div className="text-[11px] font-bold">{isBn ? "অপশন ও সঠিক উত্তর" : "Options & Correct Answer"}</div>
-                                    <div className="text-[10px] text-[var(--muted-foreground)]">{isBn ? "যেটি সঠিক, সেটিতে ‘Correct’ নির্বাচন করুন।" : "Pick the radio button beside the correct answer."}</div>
+                                    <div className="text-[10px] text-[var(--muted-foreground)]">{isBn ? "যেটি সঠিক, সেটিতে ‘Correct’ নির্বাচন করুন। ফুরিগানা: 漢字[かんじ] যেমন 見[み]て" : "Pick the radio button beside the correct answer. Furigana: 漢字[かんじ], e.g. 見[み]て"}</div>
                                   </div>
                                   <button className="text-[11px] font-bold text-[var(--primary)]" onClick={() => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, question: { ...x.question, content: { options: [...x.question.content.options, newOption(String(x.question.content.options.length + 1))] } } }))}>+ {isBn ? "অপশন" : "Option"}</button>
                                 </div>
@@ -359,7 +365,10 @@ export function TestEditorClient({ locale, initialTest, courses }: { locale: str
                                   return (
                                     <div key={`${tq.testQuestionId}-${oi}`} className={`rounded-lg border p-2 grid md:grid-cols-[72px_1fr_120px_40px] gap-2 items-center ${selected ? "border-emerald-400 bg-emerald-500/5" : "border-[var(--border)] bg-[var(--surface)]"}`}>
                                       <input className="p-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-mono" value={opt.id} title="Option ID" onChange={e => updateQuestion(section.id, tq.testQuestionId, x => { const opts = [...x.question.content.options]; const oldId = opts[oi].id; opts[oi] = { ...opts[oi], id: e.target.value }; const correctId = x.question.answerKey.correctOptionId === oldId ? e.target.value : x.question.answerKey.correctOptionId; return { ...x, question: { ...x.question, content: { options: opts }, answerKey: { correctOptionId: correctId } } }; })} />
-                                      <input className="p-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs" placeholder={isBn ? `অপশন ${oi + 1}` : `Option ${oi + 1}`} value={opt.text} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => { const opts = [...x.question.content.options]; opts[oi] = { ...opts[oi], text: e.target.value }; return { ...x, question: { ...x.question, content: { options: opts } } }; })} />
+                                      <div className="space-y-1">
+                                        <input className="w-full p-2 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs" placeholder={isBn ? `অপশন ${oi + 1}` : `Option ${oi + 1}`} value={opt.text} onChange={e => updateQuestion(section.id, tq.testQuestionId, x => { const opts = [...x.question.content.options]; opts[oi] = { ...opts[oi], text: e.target.value }; return { ...x, question: { ...x.question, content: { options: opts } } }; })} />
+                                        {opt.text.includes("[") && <div className="text-[10px] leading-tight text-[var(--muted-foreground)]"><RubyText html={opt.text} /></div>}
+                                      </div>
                                       <label className={`text-[11px] font-bold flex items-center gap-1 justify-center rounded-md border p-2 cursor-pointer ${selected ? "border-emerald-400 text-emerald-700" : "border-[var(--border)]"}`}><input type="radio" name={`correct-${tq.testQuestionId}`} checked={selected} onChange={() => updateQuestion(section.id, tq.testQuestionId, x => ({ ...x, question: { ...x.question, answerKey: { correctOptionId: opt.id } } }))} /> {isBn ? "সঠিক" : "Correct"}</label>
                                       <button className="p-2 rounded-md border border-rose-300 text-rose-600 hover:bg-rose-50" title="Remove option" onClick={() => updateQuestion(section.id, tq.testQuestionId, x => { const opts = x.question.content.options.filter((_, i) => i !== oi); const correctId = opts.some(o => o.id === x.question.answerKey.correctOptionId) ? x.question.answerKey.correctOptionId : (opts[0]?.id || ""); return { ...x, question: { ...x.question, content: { options: opts }, answerKey: { correctOptionId: correctId } } }; })}><Trash2 className="w-3.5 h-3.5" /></button>
                                     </div>

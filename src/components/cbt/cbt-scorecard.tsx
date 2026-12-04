@@ -181,6 +181,7 @@ export function CbtScorecard({
                               return (
                                 <div key={opt.id} className={`p-2.5 rounded-lg border ${correct ? "bg-emerald-50 border-emerald-200" : chosen ? "bg-rose-50 border-rose-200" : "bg-white border-slate-200"}`}>
                                   <div className="font-semibold text-slate-900"><span className="font-mono mr-2">{opt.id}.</span><RubyText html={opt.text} /></div>
+                                  {opt.romaji && <div className="text-[11px] text-slate-400 font-mono mt-0.5">{opt.romaji}</div>}
                                   {opt.bn && <div className="text-slate-500 mt-0.5">{opt.bn}</div>}
                                   {correct && <div className="text-emerald-700 font-bold mt-1">সঠিক উত্তর</div>}
                                   {chosen && !correct && <div className="text-rose-700 font-bold mt-1">আপনার উত্তর</div>}

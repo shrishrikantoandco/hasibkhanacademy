@@ -3,6 +3,18 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSignedGuestAttemptId } from "@/lib/cbt-auth";
 
+// Answer-key hints accidentally stored in option helper text must never reach
+// the browser before submission. Only strip explicit "(ভুল)" / " - সঠিক" style
+// markers so legitimate phrases (e.g. "না, ভুল") stay intact.
+function stripAnswerMarkers(value?: string | null): string | null {
+  if (!value) return null;
+  return value
+    .replace(/\s*\((?:ভুল|সঠিক)\)\s*/g, " ")
+    .replace(/\s*-\s*(?:সঠিক|ভুল)\s*$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -102,7 +114,6 @@ export async function GET(req: Request) {
       questions: sec.questions.map((tq) => {
         const q = tq.question;
         const content = q.content as { options?: Array<{ id: string; text: string; romaji?: string; bn?: string }> } | null;
-        const answerKey = q.answerKey as any;
         return {
           id: q.id,
           testQuestionId: tq.id,
@@ -114,8 +125,12 @@ export async function GET(req: Request) {
           audioUrl: q.audioUrl || q.group?.mediaUrl || null,
           playLimit: q.group?.playLimit || 2,
           passage: q.group?.passage || null,
-          options: (content?.options || []).map((o) => ({ id: o.id, text: o.text, romaji: o.romaji || null, bn: o.bn || null })),
-          ...(test.practiceMode ? { correctOptionId: answerKey?.correctOptionId || null, explanationBn: q.explanationBn || null } : {}),
+          options: (content?.options || []).map((o) => ({
+            id: o.id,
+            text: stripAnswerMarkers(o.text),
+            romaji: o.romaji || null,
+            bn: stripAnswerMarkers(o.bn),
+          })),
         };
       }),
     }));
