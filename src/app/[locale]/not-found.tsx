@@ -53,9 +53,9 @@ export default async function NotFoundPage(props?: {
             </Link>
           </div>
 
-          <div className="mt-8 flex items-center justify-center gap-3 text-xs text-[var(--muted-foreground)]">
-            <Phone className="w-3.5 h-3.5" />
-            <span>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[var(--muted-foreground)]">
+            <span className="inline-flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5" />
               {isBn ? "সাহায্য লাগবে?" : "Need help?"}&nbsp;
               <a
                 href="https://wa.me/8801764874338?text=Hello%20Sensei,%20I%20reached%20a%20404%20page"
@@ -66,6 +66,12 @@ export default async function NotFoundPage(props?: {
                 {isBn ? "WhatsApp করুন" : "WhatsApp us"}
               </a>
             </span>
+            <a
+              href="mailto:hasibkhan.jpl@gmail.com"
+              className="hover:text-[var(--primary)] underline underline-offset-2 transition-colors"
+            >
+              hasibkhan.jpl@gmail.com
+            </a>
           </div>
         </div>
       </div>

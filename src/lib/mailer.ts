@@ -5,6 +5,7 @@ const port = parseInt(process.env.SMTP_PORT || "465", 10);
 const user = process.env.SMTP_USER || "hka@growwithowl.com";
 const pass = process.env.SMTP_PASS || "";
 const from = process.env.SMTP_FROM || '"Hasib Khan Academy" <hka@growwithowl.com>';
+const replyTo = "hasibkhan.jpl@gmail.com";
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 function escapeHtml(value: string): string {
@@ -78,7 +79,7 @@ function buildEmailTemplate({
       <p style="margin: 0 0 6px 0; font-weight: 600; color: #1C1B1A;">হাসিব খান একাডেমি (Hasib Khan Academy)</p>
       <p style="margin: 0;">জাপানি ভাষা ও JFT-Basic / JLPT N5 স্পেশালাইজড প্রস্তুতি প্ল্যাটফর্ম</p>
       <p style="margin: 8px 0 0 0; font-size: 11px; color: #8F8A80;">
-        প্রয়োজনে যোগাযোগ করুন: <a href="mailto:hka@growwithowl.com" style="color: #BC002D; text-decoration: none;">hka@growwithowl.com</a> | ঢাকা, বাংলাদেশ
+        প্রয়োজনে যোগাযোগ করুন: <a href="mailto:hasibkhan.jpl@gmail.com" style="color: #BC002D; text-decoration: none;">hasibkhan.jpl@gmail.com</a> | ঢাকা, বাংলাদেশ
       </p>
     </div>
   </div>
@@ -121,6 +122,7 @@ export async function sendVerificationEmail(to: string, name: string, token: str
   try {
     const info = await mailer.sendMail({
       from,
+      replyTo,
       to,
       subject: "হাসিব খান একাডেমি — ইমেইল ভেরিফাই করুন",
       html,
@@ -147,7 +149,7 @@ export async function sendResetEmail(to: string, name: string, token: string) {
   `;
   const html = buildEmailTemplate({ headerTitle: "পাসওয়ার্ড রিসেট", contentHtml });
   try {
-    const info = await mailer.sendMail({ from, to, subject: "পাসওয়ার্ড রিসেট — হাসিব খান একাডেমি", html });
+    const info = await mailer.sendMail({ from, replyTo, to, subject: "পাসওয়ার্ড রিসেট — হাসিব খান একাডেমি", html });
     return { success: true, messageId: info.messageId };
   } catch (err) {
     const error = err as Error;
@@ -229,6 +231,7 @@ export async function sendWelcomeEmail({
   try {
     const info = await mailer.sendMail({
       from,
+      replyTo,
       to,
       subject: `ভর্তি নিশ্চিতকরণ — ${courseTitle} | হাসিব খান একাডেমি`,
       html,
@@ -288,6 +291,7 @@ export async function sendStudentOnboardingEmail({
   try {
     const info = await mailer.sendMail({
       from,
+      replyTo,
       to,
       subject: "হাসিব খান একাডেমিতে স্বাগতম! 🇯🇵",
       html,

@@ -86,7 +86,9 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                <span>hka@growwithowl.com</span>
+                <a href="mailto:hasibkhan.jpl@gmail.com" className="hover:text-[var(--primary)] transition-colors">
+                  hasibkhan.jpl@gmail.com
+                </a>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
