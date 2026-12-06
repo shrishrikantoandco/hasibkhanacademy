@@ -94,7 +94,7 @@ export async function POST(
         testId: test.id,
         ...(userId ? { userId } : { candidateName, candidatePhone, candidateEmail }),
         status: "IN_PROGRESS",
-        expiresAt: { gt: new Date() },
+        startedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
       },
       include: {
         items: true,

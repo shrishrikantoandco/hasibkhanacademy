@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Link } from "@/i18n/routing";
 import { RubyText } from "@/components/quiz/ruby-text";
+import { stripHtmlTags, sanitizeRubyHtml } from "@/lib/strip-html";
 import {
   CheckCircle2,
   XCircle,
@@ -27,6 +28,7 @@ interface ResultClientProps {
     scaleTo: number;
     passed: boolean;
     timeSpentSec: number;
+    durationMin: number;
     sectionStats: Record<string, { total: number; correct: number; awarded: number; max: number }>;
     skillStats: Record<string, { total: number; correct: number; awarded: number; max: number }>;
   };
@@ -57,8 +59,10 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
   const formatSec = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const s = sec % 60;
-    return `${mins} মি. ${s} সে.`;
+    return isBn ? `${mins} মি. ${s} সে.` : `${mins}m ${s}s`;
   };
+
+  const overtimeSec = Math.max(0, attempt.timeSpentSec - attempt.durationMin * 60);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8">
@@ -126,6 +130,11 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
           </div>
           <span className="text-[11px] text-[var(--muted-foreground)] block mt-0.5">
             {isBn ? `সময় লেগেছে: ${formatSec(attempt.timeSpentSec)}` : `Time: ${formatSec(attempt.timeSpentSec)}`}
+            {overtimeSec > 0 && (
+              <span className="text-rose-600 font-bold ml-1">
+                (−{formatSec(overtimeSec)} {isBn ? "অতিরিক্ত" : "overtime"})
+              </span>
+            )}
           </span>
         </div>
       </div>
@@ -240,6 +249,8 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
           {items.map((it, idx) => {
             const selectedOptId = it.response?.selectedOptionId;
             const isCorrect = it.isCorrect;
+            const passage = it.snapshot?.passage || it.snapshot?.group?.passage || null;
+            const imageUrl = it.snapshot?.imageUrl || null;
 
             return (
               <div
@@ -270,12 +281,23 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
                   </div>
                 </div>
 
-                {/* Prompt */}
-                <div className="text-[var(--foreground)]">
-                  <RubyText html={it.snapshot?.prompt || ""} />
+                {/* Passage / media / Prompt */}
+                <div className="text-[var(--foreground)] space-y-2">
+                  {passage && (
+                    <div className="p-3 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)]">
+                      <span className="text-[11px] font-bold uppercase text-[var(--primary)] block mb-1">
+                        {isBn ? "প্যাসেজ:" : "Passage:"}
+                      </span>
+                      <RubyText html={sanitizeRubyHtml(passage)} className="whitespace-pre-line" />
+                    </div>
+                  )}
+                  {imageUrl && (
+                    <img src={imageUrl} alt="Question" className="max-h-64 rounded-lg border border-[var(--border)] object-contain" />
+                  )}
+                  <RubyText html={sanitizeRubyHtml(it.snapshot?.prompt || "")} className="whitespace-pre-line" />
                   {it.snapshot?.promptBn && (
-                    <p className="text-xs text-[var(--muted-foreground)] mt-1 italic">
-                      ({it.snapshot.promptBn})
+                    <p className="text-xs text-[var(--muted-foreground)] mt-1 italic whitespace-pre-line">
+                      {stripHtmlTags(it.snapshot.promptBn)}
                     </p>
                   )}
                 </div>
@@ -302,7 +324,7 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
                           <span className="w-5 h-5 rounded-full border border-current text-[11px] font-bold flex items-center justify-center">
                             {opt.id}
                           </span>
-                          <span>{opt.text}</span>
+                          <RubyText html={sanitizeRubyHtml(opt.text)} className="whitespace-pre-line" />
                         </div>
 
                         {isTheCorrectAnswer && (
@@ -326,8 +348,8 @@ export function ResultClient({ locale, attempt, sections, items, isFreeStudent, 
                     <span className="font-bold text-[var(--primary)] block">
                       {isBn ? "ব্যাখ্যা (Explanation):" : "Explanation:"}
                     </span>
-                    <p className="text-[var(--foreground)]/90 leading-relaxed">
-                      {isBn ? it.explanationBn || it.explanationEn : it.explanationEn || it.explanationBn}
+                    <p className="text-[var(--foreground)]/90 leading-relaxed whitespace-pre-line">
+                      {stripHtmlTags(isBn ? it.explanationBn || it.explanationEn : it.explanationEn || it.explanationBn)}
                     </p>
                   </div>
                 )}

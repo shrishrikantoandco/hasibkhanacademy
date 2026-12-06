@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { RubyText } from "@/components/quiz/ruby-text";
+import { stripHtmlTags, sanitizeRubyHtml } from "@/lib/strip-html";
 import {
   Award,
   CheckCircle2,
@@ -26,18 +27,20 @@ interface CbtScorecardProps {
   candidateEmail?: string | null;
   submittedAt: string;
   timeSpentSec: number;
+  durationMin?: number;
+  overtimeSec?: number;
   evaluation: {
     rawScore: number; maxScore: number; scaledScore: number; percentage: number; passed: boolean;
     cefrBand: "Pass — A2.2" | "Pass — A2.1" | "Pass — A1" | "Fail";
     sectionScores: Record<string, { title: string; earned: number; total: number; percentage: number; correctCount: number; questionCount: number }>;
-    itemResults: Array<{ questionId: string; sectionId: string; order: number; marks: number; awarded: number; isCorrect: boolean; chosenOptionId: string | null; correctOptionId: string; explanationBn?: string | null; transcriptJp?: string | null; transcriptBn?: string | null; options?: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null; imageUrl?: string | null }> }>;
+    itemResults: Array<{ questionId: string; sectionId: string; order: number; marks: number; awarded: number; isCorrect: boolean; chosenOptionId: string | null; correctOptionId: string; explanationBn?: string | null; transcriptJp?: string | null; transcriptBn?: string | null; prompt?: string | null; promptBn?: string | null; passage?: string | null; imageUrl?: string | null; audioUrl?: string | null; options?: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null; imageUrl?: string | null }> }>;
   };
-  questions?: Array<{ id: string; prompt: string; promptBn?: string | null; options: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null; imageUrl?: string | null }>; passage?: string | null; audioUrl?: string | null }>;
+  questions?: Array<{ id: string; prompt: string; promptBn?: string | null; options: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null; imageUrl?: string | null }>; passage?: string | null; audioUrl?: string | null; imageUrl?: string | null }>;
   onRetake?: () => void;
 }
 
 export function CbtScorecard({
-  testTitleBn, testTitleEn, candidateName, candidatePhone, candidateEmail, submittedAt, timeSpentSec, evaluation, questions = [], onRetake,
+  testTitleBn, testTitleEn, candidateName, candidatePhone, candidateEmail, submittedAt, timeSpentSec, durationMin, overtimeSec, evaluation, questions = [], onRetake,
 }: CbtScorecardProps) {
   const [activeTab, setActiveTab] = React.useState<"scorecard" | "review">("scorecard");
   const [expandedQuestions, setExpandedQuestions] = React.useState<Record<string, boolean>>({});
@@ -49,8 +52,10 @@ export function CbtScorecard({
   const formatSec = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const s = sec % 60;
-    return `${mins} মি. ${s < 10 ? "0" : ""}${s} সে.`;
+    return `${mins < 10 ? "0" : ""}${mins} মি. ${s < 10 ? "0" : ""}${s} সে.`;
   };
+
+  const effectiveOvertimeSec = overtimeSec ?? (durationMin ? Math.max(0, timeSpentSec - durationMin * 60) : 0);
 
   const toggleQuestion = (qId: string) => {
     setExpandedQuestions((prev) => ({ ...prev, [qId]: !prev[qId] }));
@@ -98,7 +103,11 @@ export function CbtScorecard({
                 <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার্থীর নাম</span><span className="font-bold text-sm text-slate-900">{candidateName}</span></div>
                 <div><span className="text-[10px] text-slate-500 block uppercase font-bold">ফোন / ইমেইল</span><span className="font-bold text-sm text-slate-900 font-mono break-all">{candidatePhone || candidateEmail || "N/A"}</span></div>
                 <div><span className="text-[10px] text-slate-500 block uppercase font-bold">পরীক্ষার তারিখ</span><span className="font-bold text-sm text-slate-900">{new Date(submittedAt).toLocaleDateString()}</span></div>
-                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">সময় লেগেছে</span><span className="font-bold text-sm text-slate-900 font-mono">{formatSec(timeSpentSec)}</span></div>
+                <div><span className="text-[10px] text-slate-500 block uppercase font-bold">সময় লেগেছে</span><span className="font-bold text-sm text-slate-900 font-mono">{formatSec(timeSpentSec)}</span>
+                  {effectiveOvertimeSec > 0 && (
+                    <span className="block text-[11px] font-bold text-rose-600 font-mono">অতিরিক্ত: -{formatSec(effectiveOvertimeSec)}</span>
+                  )}
+                </div>
               </div>
 
               <div className="p-5 sm:p-6 rounded-2xl border border-red-100 bg-white flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -157,37 +166,55 @@ export function CbtScorecard({
               {evaluation.itemResults.map((item, idx) => {
                 const isExpanded = Boolean(expandedQuestions[item.questionId]);
                 const q = qById[item.questionId];
+                const prompt = item.prompt || q?.prompt || "";
+                const promptBn = item.promptBn ?? q?.promptBn ?? null;
+                const passage = item.passage || q?.passage || null;
+                const imageUrl = item.imageUrl || q?.imageUrl || null;
+                const options = item.options?.length ? item.options : q?.options;
+                const promptPreview = stripHtmlTags(prompt);
+                const promptBnPreview = stripHtmlTags(promptBn);
                 return (
                   <div key={item.questionId} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
                     <button onClick={() => toggleQuestion(item.questionId)} className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs ${item.isCorrect ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}`}>Q{idx + 1}</span>
-                        <div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`w-7 h-7 shrink-0 rounded-lg flex items-center justify-center font-bold text-xs ${item.isCorrect ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}`}>Q{idx + 1}</span>
+                        <div className="min-w-0">
                           <div className="text-xs font-bold text-slate-900">প্রশ্ন {idx + 1} • {item.isCorrect ? "সঠিক ✅" : "ভুল ❌"} ({item.awarded}/{item.marks})</div>
+                          {promptPreview && <div className="text-[11px] text-slate-600 mt-0.5 truncate max-w-[52ch] sm:max-w-md">{promptPreview}</div>}
                           <div className="text-[11px] text-slate-500 mt-0.5">আপনার উত্তর: <span className="font-mono font-bold text-slate-900">{item.chosenOptionId || "N/A"}</span> | সঠিক: <span className="font-mono font-bold text-emerald-700">{item.correctOptionId}</span></div>
                         </div>
                       </div>
-                      <div className="text-slate-400">{isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</div>
+                      <div className="text-slate-400 shrink-0">{isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</div>
                     </button>
                     {isExpanded && (
                       <div className="p-4 border-t border-slate-200 bg-slate-50/70 space-y-3 text-xs">
-                        {(q || item.options?.length) && (
+                        {(prompt || passage || imageUrl || options?.length) && (
                           <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-3">
-                            {q && (
-                              <>
-                                <div className="font-bold text-slate-800">প্রশ্ন:</div>
-                                <div className="text-slate-900 leading-relaxed"><RubyText html={q.prompt} /></div>
-                              </>
+                            {passage && (
+                              <div className="space-y-1">
+                                <div className="font-bold text-slate-800">পাঠ্যাংশ:</div>
+                                <div className="text-slate-700 leading-relaxed"><RubyText html={sanitizeRubyHtml(passage)} className="whitespace-pre-line" /></div>
+                              </div>
                             )}
-                            {(item.options?.length ? item.options : q?.options)?.map((opt) => {
+                            {imageUrl && <img src={imageUrl} alt="প্রশ্নের ছবি" className="max-h-64 rounded-lg border border-slate-200 object-contain" />}
+                            {prompt && (
+                              <div className="space-y-1">
+                                <div className="font-bold text-slate-800">প্রশ্ন:</div>
+                                <div className="text-slate-900 leading-relaxed"><RubyText html={sanitizeRubyHtml(prompt)} className="whitespace-pre-line" /></div>
+                                {promptBnPreview && promptBnPreview !== promptPreview && (
+                                  <div className="text-slate-500 leading-relaxed whitespace-pre-line">{promptBnPreview}</div>
+                                )}
+                              </div>
+                            )}
+                            {options?.map((opt) => {
                               const chosen = item.chosenOptionId === opt.id;
                               const correct = item.correctOptionId === opt.id;
                               return (
                                 <div key={opt.id} className={`p-2.5 rounded-lg border ${correct ? "bg-emerald-50 border-emerald-200" : chosen ? "bg-rose-50 border-rose-200" : "bg-white border-slate-200"}`}>
-                                  <div className="font-semibold text-slate-900"><span className="font-mono mr-2">{opt.id}.</span><RubyText html={opt.text} /></div>
+                                  <div className="font-semibold text-slate-900"><span className="font-mono mr-2">{opt.id}.</span><RubyText html={sanitizeRubyHtml(opt.text)} /></div>
                                   {opt.imageUrl && <img src={opt.imageUrl} alt="" className="max-h-24 mt-1 rounded" />}
-                                  {opt.romaji && <div className="text-[11px] text-slate-400 font-mono mt-0.5">{opt.romaji}</div>}
-                                  {opt.bn && <div className="text-slate-500 mt-0.5">{opt.bn}</div>}
+                                  {opt.romaji && <div className="text-[11px] text-slate-400 font-mono mt-0.5">{stripHtmlTags(opt.romaji)}</div>}
+                                  {opt.bn && <div className="text-slate-500 mt-0.5">{stripHtmlTags(opt.bn)}</div>}
                                   {correct && <div className="text-emerald-700 font-bold mt-1">সঠিক উত্তর</div>}
                                   {chosen && !correct && <div className="text-rose-700 font-bold mt-1">আপনার উত্তর</div>}
                                 </div>
@@ -198,14 +225,14 @@ export function CbtScorecard({
                         {item.explanationBn && (
                           <div className="p-3 rounded-xl bg-white border border-slate-200">
                             <span className="font-bold text-emerald-700 block mb-1">উত্তরের ব্যাখ্যা:</span>
-                            <p className="text-slate-700 leading-relaxed">{item.explanationBn}</p>
+                            <p className="text-slate-700 leading-relaxed whitespace-pre-line">{stripHtmlTags(item.explanationBn)}</p>
                           </div>
                         )}
                         {item.transcriptJp && (
                           <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
                             <span className="font-bold text-amber-700 flex items-center gap-1.5 mb-1"><Volume2 className="w-3.5 h-3.5" /><span>লিসেনিং অডিও স্ক্রিপ্ট:</span></span>
-                            <div className="text-slate-800" dangerouslySetInnerHTML={{ __html: item.transcriptJp }} />
-                            {item.transcriptBn && <div className="text-slate-500 text-[11px] mt-1 pt-1 border-t border-slate-200" dangerouslySetInnerHTML={{ __html: item.transcriptBn }} />}
+                            <div className="text-slate-800"><RubyText html={sanitizeRubyHtml(item.transcriptJp)} className="whitespace-pre-line" /></div>
+                            {item.transcriptBn && <div className="text-slate-500 text-[11px] mt-1 pt-1 border-t border-slate-200 whitespace-pre-line">{stripHtmlTags(item.transcriptBn)}</div>}
                           </div>
                         )}
                       </div>

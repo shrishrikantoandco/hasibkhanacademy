@@ -28,6 +28,11 @@ export interface CbtEvaluationResult {
     explanationBn?: string | null;
     transcriptJp?: string | null;
     transcriptBn?: string | null;
+    prompt?: string | null;
+    promptBn?: string | null;
+    passage?: string | null;
+    imageUrl?: string | null;
+    audioUrl?: string | null;
     options?: Array<{ id: string; text: string; romaji?: string | null; bn?: string | null; imageUrl?: string | null }>;
   }>;
 }
@@ -49,6 +54,11 @@ export function evaluateCbtAttempt({
     explanationBn?: string | null;
     transcriptJp?: string | null;
     transcriptBn?: string | null;
+    prompt?: string | null;
+    promptBn?: string | null;
+    passage?: string | null;
+    imageUrl?: string | null;
+    audioUrl?: string | null;
   }>;
   scaleTo?: number;
   passScore?: number;
@@ -102,6 +112,11 @@ export function evaluateCbtAttempt({
       explanationBn: q.explanationBn,
       transcriptJp: q.transcriptJp,
       transcriptBn: q.transcriptBn,
+      prompt: q.prompt,
+      promptBn: q.promptBn,
+      passage: q.passage,
+      imageUrl: q.imageUrl,
+      audioUrl: q.audioUrl,
     });
   }
 

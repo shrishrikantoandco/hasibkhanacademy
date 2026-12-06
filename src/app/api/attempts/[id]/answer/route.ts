@@ -29,17 +29,6 @@ export async function PATCH(
       return NextResponse.json({ success: false, error: "Attempt already submitted" }, { status: 400 });
     }
 
-    // 60-second grace period for clock skew / network latency
-    const graceTime = new Date(attempt.expiresAt.getTime() + 60000);
-    if (new Date() > graceTime) {
-      // Auto mark expired
-      await prisma.attempt.update({
-        where: { id: attemptId },
-        data: { status: "EXPIRED" },
-      });
-      return NextResponse.json({ success: false, error: "Test time has expired" }, { status: 400 });
-    }
-
     // Verify item belongs to this attempt before updating
     const existingItem = await prisma.attemptItem.findFirst({
       where: { id: itemId, attemptId },

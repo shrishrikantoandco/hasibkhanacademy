@@ -60,7 +60,7 @@ export async function POST(req: Request) {
         testId: test.id,
         userId: session.user.id,
         status: "IN_PROGRESS",
-        expiresAt: { gt: now },
+        startedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
       },
       include: { items: { select: { questionId: true, response: true, flagged: true } } },
       orderBy: { createdAt: "desc" },

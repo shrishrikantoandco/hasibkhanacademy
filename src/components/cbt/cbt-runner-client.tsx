@@ -146,11 +146,8 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
     const expiryTime = new Date(candidate.expiresAt).getTime();
     const updateTime = () => {
       const now = Date.now();
-      const diff = Math.max(0, Math.floor((expiryTime - now) / 1000));
-      setTimeLeftSec(diff);
-      if (diff <= 0) {
-        handleFinalSubmit();
-      }
+      // Signed remaining time: keeps counting past 00:00 into negative overtime.
+      setTimeLeftSec(Math.floor((expiryTime - now) / 1000));
     };
 
     updateTime();
@@ -344,17 +341,19 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
     }
   };
 
-  // Timer formatting
+  // Timer formatting (supports negative overtime, e.g. -05:30)
   const formatTime = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${mins < 10 ? "0" : ""}${mins}:${secs < 10 ? "0" : ""}${secs}`;
+    const abs = Math.abs(totalSec);
+    const mins = Math.floor(abs / 60);
+    const secs = abs % 60;
+    return `${totalSec < 0 ? "-" : ""}${mins < 10 ? "0" : ""}${mins}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
   const answeredCount = Object.keys(answers).length;
   const flaggedCount = flaggedIds.length;
   const unansweredCount = allQuestions.length - answeredCount;
-  const isTimeCritical = timeLeftSec <= 300; // < 5 minutes
+  const isOvertime = timeLeftSec < 0; // counting up in negative time
+  const isTimeCritical = !isOvertime && timeLeftSec <= 300; // < 5 minutes
 
   // Exam prompt always stays in Japanese; optional Bengali translation can be toggled underneath.
   const bnPrompt = currentQ?.promptBn?.trim() ? currentQ.promptBn.trim() : null;
@@ -372,8 +371,10 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
         candidateEmail={scorecardData.candidateEmail}
         submittedAt={scorecardData.submittedAt}
         timeSpentSec={scorecardData.timeSpentSec}
+        durationMin={scorecardData.durationMin ?? test.durationMin}
+        overtimeSec={scorecardData.overtimeSec}
         evaluation={scorecardData.evaluation}
-        questions={allQuestions.map((q) => ({ id: q.id, prompt: q.prompt, promptBn: q.promptBn, options: q.options, passage: q.passage, audioUrl: q.audioUrl }))}
+        questions={allQuestions.map((q) => ({ id: q.id, prompt: q.prompt, promptBn: q.promptBn, options: q.options, passage: q.passage, audioUrl: q.audioUrl, imageUrl: q.imageUrl }))}
         onRetake={() => window.location.reload()}
       />
     );
@@ -392,7 +393,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
           </div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <div className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border font-mono text-xs sm:text-sm font-extrabold ${isTimeCritical ? "bg-rose-50 text-rose-600 border-rose-300 animate-pulse" : timeLeftSec <= 600 ? "bg-amber-50 text-amber-700 border-amber-300" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>
+          <div className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border font-mono text-xs sm:text-sm font-extrabold ${isOvertime ? "bg-rose-600 text-white border-rose-700 animate-pulse" : isTimeCritical ? "bg-rose-50 text-rose-600 border-rose-300 animate-pulse" : timeLeftSec <= 600 ? "bg-amber-50 text-amber-700 border-amber-300" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>
             <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span>{formatTime(timeLeftSec)}</span>
           </div>
@@ -483,6 +484,17 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
 
           <div className="overflow-y-auto p-4 sm:p-6 lg:p-8">
         <div className="max-w-5xl mx-auto space-y-6">
+          {timeLeftSec <= 0 && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>
+                {t(
+                  "নির্ধারিত সময় শেষ! পরীক্ষা বন্ধ হয়নি — অতিরিক্ত সময় নেগেটিভ টাইমিং হিসেবে গণনা চলছে।",
+                  "Time is up! The exam is still open — extra time is being tracked as negative timing."
+                )}
+              </span>
+            </div>
+          )}
           {isCurrentSectionLocked && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800">
               {t("এই পার্টটি লক করা হয়েছে। উত্তর পরিবর্তন করা যাবে না।", "This part is locked. Answers cannot be changed.")}

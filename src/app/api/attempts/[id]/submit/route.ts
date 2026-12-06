@@ -35,17 +35,6 @@ export async function POST(
     }
 
     const now = new Date();
-    const graceMs = 120_000; // 2-minute grace for final auto-submit latency
-    if (now.getTime() > attempt.expiresAt.getTime() + graceMs) {
-      await prisma.attempt.update({
-        where: { id: attempt.id },
-        data: { status: "EXPIRED" },
-      });
-      return NextResponse.json(
-        { success: false, error: "Test time has expired" },
-        { status: 400 }
-      );
-    }
 
     // Load actual questions for grading
     const questionIds = attempt.items.map((it) => it.questionId);

@@ -121,6 +121,7 @@ export default async function TestResultPage({
         scaleTo: attempt.test.scaleTo || 250,
         passed: Boolean(attempt.passed),
         timeSpentSec: attempt.timeSpentSec || 0,
+        durationMin: attempt.test.durationMin || 60,
         sectionStats: (attempt.sectionStats as any) || {},
         skillStats: (attempt.skillStats as any) || {},
       }}

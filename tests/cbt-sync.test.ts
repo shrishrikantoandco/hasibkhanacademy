@@ -77,4 +77,24 @@ describe("POST /api/cbt/sync flagging", () => {
     });
     expect(mockPrisma.attemptItem.findMany).not.toHaveBeenCalled();
   });
+
+  it("accepts sync during overtime when expiresAt is in the past", async () => {
+    mockPrisma.attempt.findUnique.mockResolvedValue({
+      id: "att_1",
+      userId: "user_1",
+      status: "IN_PROGRESS",
+      expiresAt: new Date(Date.now() - 10 * 60_000),
+      audit: null,
+    });
+
+    const res = await POST(makeRequest({ attemptId: "att_1", timeSpentSec: 700 }));
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(mockPrisma.attempt.update).toHaveBeenCalledWith({
+      where: { id: "att_1" },
+      data: { timeSpentSec: 700 },
+    });
+  });
 });

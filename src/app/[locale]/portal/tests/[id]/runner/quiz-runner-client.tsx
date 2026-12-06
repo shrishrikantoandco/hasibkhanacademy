@@ -83,26 +83,19 @@ export function QuizRunnerClient({
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitModalOpen, setSubmitModalOpen] = React.useState(false);
 
-  // Initialize countdown timer
+  // Initialize countdown timer (keeps counting into negative overtime)
   React.useEffect(() => {
     const expiryTime = new Date(expiresAt).getTime();
 
     const calculateRemaining = () => {
       const now = Date.now();
-      const diffSec = Math.max(0, Math.floor((expiryTime - now) / 1000));
-      return diffSec;
+      return Math.floor((expiryTime - now) / 1000);
     };
 
     setTimeLeftSec(calculateRemaining());
 
     const interval = setInterval(() => {
-      const remaining = calculateRemaining();
-      setTimeLeftSec(remaining);
-
-      if (remaining <= 0) {
-        clearInterval(interval);
-        handleAutoSubmit();
-      }
+      setTimeLeftSec(calculateRemaining());
     }, 1000);
 
     return () => clearInterval(interval);
@@ -175,20 +168,16 @@ export function QuizRunnerClient({
     }
   };
 
-  const handleAutoSubmit = () => {
-    if (!isSubmitting) {
-      submitTest();
-    }
-  };
-
-  // Format time
+  // Format time (supports negative overtime, e.g. -05:30)
   const formatTimer = (sec: number) => {
-    const mins = Math.floor(sec / 60);
-    const secs = sec % 60;
-    return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+    const abs = Math.abs(sec);
+    const mins = Math.floor(abs / 60);
+    const secs = abs % 60;
+    return `${sec < 0 ? "-" : ""}${mins}:${secs < 10 ? "0" : ""}${secs}`;
   };
 
-  const isTimeCritical = timeLeftSec > 0 && timeLeftSec < 300; // under 5 min
+  const isOvertime = timeLeftSec < 0;
+  const isTimeCritical = !isOvertime && timeLeftSec > 0 && timeLeftSec < 300; // under 5 min
 
   // Stats for palette
   const answeredCount = items.filter((it) => it.response?.selectedOptionId).length;
@@ -213,12 +202,14 @@ export function QuizRunnerClient({
             {/* Timer */}
             <div
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border text-sm font-mono font-bold ${
-                isTimeCritical
+                isOvertime
+                  ? "bg-rose-600 text-white border-rose-700 animate-pulse"
+                  : isTimeCritical
                   ? "bg-rose-500/10 text-rose-600 border-rose-500/30 animate-pulse"
                   : "bg-[var(--surface-muted)] text-[var(--foreground)] border-[var(--border)]"
               }`}
             >
-              <Clock className="w-4 h-4 text-[var(--primary)]" />
+              <Clock className={`w-4 h-4 ${isOvertime ? "text-white" : "text-[var(--primary)]"}`} />
               <span>{formatTimer(timeLeftSec)}</span>
             </div>
 
@@ -238,6 +229,16 @@ export function QuizRunnerClient({
       <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Question Card */}
         <div className="lg:col-span-8 space-y-6">
+          {isOvertime && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-400 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>
+                {isBn
+                  ? "নির্ধারিত সময় শেষ! পরীক্ষা বন্ধ হয়নি — অতিরিক্ত সময় নেগেটিভ টাইমিং হিসেবে গণনা চলছে।"
+                  : "Time is up! The exam is still open — extra time is being tracked as negative timing."}
+              </span>
+            </div>
+          )}
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 shadow-sm space-y-6">
             {/* Section Instructions */}
             {currentSection?.instructions && (

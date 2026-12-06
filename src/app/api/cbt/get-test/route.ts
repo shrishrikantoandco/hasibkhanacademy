@@ -84,7 +84,7 @@ export async function GET(req: Request) {
     let activeAttempt: any = null;
     if (userId) {
       activeAttempt = await prisma.attempt.findFirst({
-        where: { testId: test.id, userId, status: "IN_PROGRESS", expiresAt: { gt: new Date() } },
+        where: { testId: test.id, userId, status: "IN_PROGRESS", startedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
         include: { items: { select: { questionId: true, response: true, flagged: true } } },
         orderBy: { createdAt: "desc" },
       });
@@ -98,7 +98,7 @@ export async function GET(req: Request) {
             testId: test.id,
             userId: null,
             status: "IN_PROGRESS",
-            expiresAt: { gt: new Date() },
+            startedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
           },
           include: { items: { select: { questionId: true, response: true, flagged: true } } },
         });

@@ -11,7 +11,18 @@ function snapshotCorrectOption(snapshot: any, fallback?: string | null) {
 
 
 type ReviewOption = { id: string; text: string; romaji: string | null; bn: string | null; imageUrl: string | null };
-type ReviewInfo = { options: ReviewOption[]; correct: string | null; explanationBn: string | null; transcriptJp: string | null; transcriptBn: string | null };
+type ReviewInfo = {
+  options: ReviewOption[];
+  correct: string | null;
+  explanationBn: string | null;
+  transcriptJp: string | null;
+  transcriptBn: string | null;
+  prompt: string | null;
+  promptBn: string | null;
+  passage: string | null;
+  imageUrl: string | null;
+  audioUrl: string | null;
+};
 
 export function parseTranscript(raw?: string | null): { jp: string | null; bn: string | null } {
   if (!raw) return { jp: null, bn: null };
@@ -33,7 +44,17 @@ async function loadReviewInfo(questionIds: string[]): Promise<Map<string, Review
   if (!questionIds.length) return out;
   const qs = await prisma.question.findMany({
     where: { id: { in: questionIds } },
-    select: { id: true, content: true, answerKey: true, explanationBn: true, group: { select: { transcripts: true } } },
+    select: {
+      id: true,
+      content: true,
+      answerKey: true,
+      explanationBn: true,
+      prompt: true,
+      promptBn: true,
+      imageUrl: true,
+      audioUrl: true,
+      group: { select: { passage: true, mediaUrl: true, transcripts: true } },
+    },
   });
   for (const q of qs) {
     const opts: any[] = Array.isArray((q.content as any)?.options) ? (q.content as any).options : [];
@@ -44,6 +65,11 @@ async function loadReviewInfo(questionIds: string[]): Promise<Map<string, Review
       explanationBn: q.explanationBn || null,
       transcriptJp: tr.jp,
       transcriptBn: tr.bn,
+      prompt: q.prompt || null,
+      promptBn: q.promptBn || null,
+      passage: q.group?.passage || null,
+      imageUrl: q.imageUrl || null,
+      audioUrl: q.audioUrl || q.group?.mediaUrl || null,
     });
   }
   return out;
@@ -53,7 +79,7 @@ export async function submitAttempt(args: SubmitArgs) {
   const attempt = await prisma.attempt.findUnique({
     where: { id: args.attemptId },
     include: {
-      test: { select: { id: true, titleBn: true, titleEn: true, scaleTo: true, passScore: true, courseId: true, course: { select: { slug: true, titleBn: true } } } },
+      test: { select: { id: true, titleBn: true, titleEn: true, durationMin: true, scaleTo: true, passScore: true, courseId: true, course: { select: { slug: true, titleBn: true } } } },
       items: { orderBy: { order: "asc" } },
     },
   });
@@ -61,6 +87,9 @@ export async function submitAttempt(args: SubmitArgs) {
 
   if (attempt.status === "SUBMITTED") {
     const review = await loadReviewInfo(attempt.items.map((i) => i.questionId));
+    const durationMin = attempt.test.durationMin || 60;
+    const timeSpentSec = attempt.timeSpentSec || 0;
+    const overtimeSec = Math.max(0, timeSpentSec - durationMin * 60);
     return {
       ok: true as const,
       alreadySubmitted: true,
@@ -74,7 +103,9 @@ export async function submitAttempt(args: SubmitArgs) {
         candidatePhone: attempt.candidatePhone || null,
         candidateEmail: attempt.candidateEmail || null,
         submittedAt: (attempt.submittedAt || attempt.updatedAt).toISOString(),
-        timeSpentSec: attempt.timeSpentSec || 0,
+        timeSpentSec,
+        durationMin,
+        overtimeSec,
         evaluation: {
           rawScore: Number(attempt.rawScore || 0),
           maxScore: Number(attempt.maxScore || 0),
@@ -83,20 +114,29 @@ export async function submitAttempt(args: SubmitArgs) {
           passed: Boolean(attempt.passed),
           cefrBand: attempt.cefrBand || "Fail",
           sectionScores: (attempt.sectionStats as any) || {},
-          itemResults: attempt.items.map((it) => ({
-            questionId: it.questionId,
-            sectionId: it.sectionId,
-            order: it.order,
-            marks: Number(it.marks || 0),
-            awarded: Number(it.awarded || 0),
-            isCorrect: Boolean(it.isCorrect),
-            chosenOptionId: (it.response as any)?.selectedOptionId || null,
-            correctOptionId: snapshotCorrectOption(it.snapshot) || review.get(it.questionId)?.correct || "",
-            explanationBn: review.get(it.questionId)?.explanationBn || (it.snapshot as any)?.explanationBn || null,
-            transcriptJp: review.get(it.questionId)?.transcriptJp || (it.snapshot as any)?.transcriptJp || null,
-            transcriptBn: review.get(it.questionId)?.transcriptBn || (it.snapshot as any)?.transcriptBn || null,
-            options: review.get(it.questionId)?.options || [],
-          })),
+          itemResults: attempt.items.map((it) => {
+            const info = review.get(it.questionId);
+            const snap: any = it.snapshot || {};
+            return {
+              questionId: it.questionId,
+              sectionId: it.sectionId,
+              order: it.order,
+              marks: Number(it.marks || 0),
+              awarded: Number(it.awarded || 0),
+              isCorrect: Boolean(it.isCorrect),
+              chosenOptionId: (it.response as any)?.selectedOptionId || null,
+              correctOptionId: snapshotCorrectOption(it.snapshot) || info?.correct || "",
+              explanationBn: info?.explanationBn || snap.explanationBn || null,
+              transcriptJp: info?.transcriptJp || snap.transcriptJp || null,
+              transcriptBn: info?.transcriptBn || snap.transcriptBn || null,
+              prompt: info?.prompt || snap.prompt || null,
+              promptBn: info?.promptBn ?? snap.promptBn ?? null,
+              passage: info?.passage || snap.group?.passage || null,
+              imageUrl: info?.imageUrl || snap.imageUrl || null,
+              audioUrl: info?.audioUrl || snap.audioUrl || snap.group?.mediaUrl || null,
+              options: info?.options || [],
+            };
+          }),
         },
       },
     };
@@ -111,6 +151,7 @@ export async function submitAttempt(args: SubmitArgs) {
 
   const questions = attempt.items.map((it) => {
     const snap: any = it.snapshot || {};
+    const info = review.get(it.questionId);
     const transcripts = snap.transcriptJp || snap.transcriptBn ? { jp: snap.transcriptJp, bn: snap.transcriptBn } : null;
     return {
       id: it.questionId,
@@ -118,15 +159,23 @@ export async function submitAttempt(args: SubmitArgs) {
       sectionTitle: snap.sectionTitle || it.sectionId,
       order: it.order,
       marks: Number(it.marks || 1),
-      correctOptionId: snapshotCorrectOption(it.snapshot, review.get(it.questionId)?.correct) || "",
-      explanationBn: review.get(it.questionId)?.explanationBn || snap.explanationBn || null,
-      transcriptJp: review.get(it.questionId)?.transcriptJp || transcripts?.jp || null,
-      transcriptBn: review.get(it.questionId)?.transcriptBn || transcripts?.bn || null,
+      correctOptionId: snapshotCorrectOption(it.snapshot, info?.correct) || "",
+      explanationBn: info?.explanationBn || snap.explanationBn || null,
+      transcriptJp: info?.transcriptJp || transcripts?.jp || null,
+      transcriptBn: info?.transcriptBn || transcripts?.bn || null,
+      prompt: info?.prompt || snap.prompt || null,
+      promptBn: info?.promptBn ?? snap.promptBn ?? null,
+      passage: info?.passage || snap.group?.passage || null,
+      imageUrl: info?.imageUrl || snap.imageUrl || null,
+      audioUrl: info?.audioUrl || snap.audioUrl || snap.group?.mediaUrl || null,
     };
   });
 
   const evaluation = evaluateCbtAttempt({ submittedAnswers: answers, questions, scaleTo: attempt.test.scaleTo || 250, passScore: attempt.test.passScore || 200 });
-  const timeSpentSec = Math.max(1, Math.min(Number(args.timeSpentSec || 0) || Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000), (attempt.test as any).durationMin ? (attempt.test as any).durationMin * 60 + 300 : 24 * 3600));
+  const durationMin = attempt.test.durationMin || 60;
+  const rawTimeSpentSec = Number(args.timeSpentSec || 0) || Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000);
+  const timeSpentSec = Math.max(1, Math.min(rawTimeSpentSec, 24 * 3600));
+  const overtimeSec = Math.max(0, timeSpentSec - durationMin * 60);
 
   const itemByQuestionId = new Map(attempt.items.map((i) => [i.questionId, i]));
   const itemRows = evaluation.itemResults
@@ -147,7 +196,7 @@ export async function submitAttempt(args: SubmitArgs) {
     })
     .filter((row): row is NonNullable<typeof row> => row !== null);
 
-  const mergedAudit = args.audit && typeof args.audit === "object" ? { ...((attempt.audit as any) || {}), ...args.audit, submittedExpired: expired } : { ...((attempt.audit as any) || {}), submittedExpired: expired };
+  const mergedAudit = args.audit && typeof args.audit === "object" ? { ...((attempt.audit as any) || {}), ...args.audit, submittedExpired: expired, overtimeSec } : { ...((attempt.audit as any) || {}), submittedExpired: expired, overtimeSec };
 
   const progressOps: any[] = [];
   if (attempt.userId && attempt.test.courseId) {
@@ -219,6 +268,8 @@ export async function submitAttempt(args: SubmitArgs) {
       candidateEmail: attempt.candidateEmail || null,
       submittedAt: now.toISOString(),
       timeSpentSec,
+      durationMin,
+      overtimeSec,
       evaluation: {
         ...evaluation,
         itemResults: evaluation.itemResults.map((r) => ({ ...r, options: review.get(r.questionId)?.options || [] })),
