@@ -62,6 +62,7 @@ export async function POST(req: Request) {
         status: "IN_PROGRESS",
         expiresAt: { gt: now },
       },
+      include: { items: { select: { questionId: true, response: true, flagged: true } } },
       orderBy: { createdAt: "desc" },
     });
 
@@ -72,6 +73,12 @@ export async function POST(req: Request) {
         startedAt: existing.startedAt.toISOString(),
         expiresAt: existing.expiresAt.toISOString(),
         candidateName: existing.candidateName || dbUser?.name || session.user.name,
+        answers: Object.fromEntries(
+          existing.items
+            .map((i) => [i.questionId, (i.response as any)?.selectedOptionId])
+            .filter(([, v]) => typeof v === "string")
+        ),
+        flaggedIds: existing.items.filter((i) => i.flagged).map((i) => i.questionId),
       });
     }
 
@@ -142,6 +149,7 @@ export async function POST(req: Request) {
           skill: q.skill,
           tags: q.tags,
           snapshot: {
+            sectionTitle: sec.title,
             prompt: q.prompt,
             promptBn: q.promptBn,
             imageUrl: q.imageUrl,

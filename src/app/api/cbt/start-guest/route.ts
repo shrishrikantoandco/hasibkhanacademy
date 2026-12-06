@@ -78,6 +78,7 @@ export async function POST(req: Request) {
           skill: q.skill,
           tags: q.tags,
           snapshot: {
+            sectionTitle: sec.title,
             prompt: q.prompt,
             promptBn: q.promptBn,
             imageUrl: q.imageUrl,

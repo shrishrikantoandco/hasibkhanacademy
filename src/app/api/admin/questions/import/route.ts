@@ -15,11 +15,15 @@ const questionSchema = z.object({
     z.object({
       id: z.string(),
       text: z.string(),
+      romaji: z.string().optional(),
+      bn: z.string().optional(),
+      imageUrl: z.string().optional(),
       isCorrect: z.boolean().default(false),
     })
   ).min(2, "At least 2 options required"),
   explanationBn: z.string().optional(),
   explanationEn: z.string().optional(),
+  transcript: z.array(z.object({ sp: z.string().optional(), jp: z.string().optional(), rm: z.string().optional(), bn: z.string().optional() })).optional(),
 });
 
 const sectionSchema = z.object({
@@ -103,11 +107,26 @@ export async function POST(req: Request) {
             promptBn: qData.promptBn || null,
             imageUrl: qData.imageUrl || null,
             audioUrl: qData.audioUrl || null,
-            groupId: groupId || null,
+            groupId: qData.transcript?.length
+              ? (await prisma.questionGroup.create({
+                  data: {
+                    kind: "AUDIO",
+                    mediaUrl: secData.mediaUrl || qData.audioUrl || null,
+                    passage: secData.passage || null,
+                    transcripts: JSON.stringify(qData.transcript),
+                  },
+                })).id
+              : groupId || null,
             tags: qData.tags,
             defaultMarks: qData.marks,
             content: {
-              options: qData.options.map((o) => ({ id: o.id, text: o.text })),
+              options: qData.options.map((o) => ({
+                id: o.id,
+                text: o.text,
+                ...(o.romaji ? { romaji: o.romaji } : {}),
+                ...(o.bn ? { bn: o.bn } : {}),
+                ...(o.imageUrl ? { imageUrl: o.imageUrl } : {}),
+              })),
             },
             answerKey: {
               correctOptionId: correctOpt.id,

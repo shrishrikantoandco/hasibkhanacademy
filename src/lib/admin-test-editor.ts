@@ -7,6 +7,7 @@ export const optionSchema = z.object({
   text: z.string().min(1),
   romaji: z.string().optional().nullable(),
   bn: z.string().optional().nullable(),
+  imageUrl: z.string().optional().nullable(),
 });
 
 export const questionPayloadSchema = z.object({
@@ -60,8 +61,9 @@ export function normalizeQuestionPayload(input: z.infer<typeof questionPayloadSc
   const options = input.content.options.map((o) => ({
     id: String(o.id).trim(),
     text: String(o.text).trim(),
-    ...(o.romaji ? { romaji: String(o.romaji) } : {}),
-    ...(o.bn ? { bn: String(o.bn) } : {}),
+    ...(o.romaji?.trim() ? { romaji: String(o.romaji).trim() } : {}),
+    ...(o.bn?.trim() ? { bn: String(o.bn).trim() } : {}),
+    ...(o.imageUrl?.trim() ? { imageUrl: String(o.imageUrl).trim() } : {}),
   }));
   const correctOptionId = String(input.answerKey.correctOptionId).trim();
   if (!options.some((o) => o.id === correctOptionId)) {

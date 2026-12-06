@@ -30,9 +30,9 @@ interface CbtScorecardProps {
     rawScore: number; maxScore: number; scaledScore: number; percentage: number; passed: boolean;
     cefrBand: "Pass — A2.2" | "Pass — A2.1" | "Pass — A1" | "Fail";
     sectionScores: Record<string, { title: string; earned: number; total: number; percentage: number; correctCount: number; questionCount: number }>;
-    itemResults: Array<{ questionId: string; sectionId: string; order: number; marks: number; awarded: number; isCorrect: boolean; chosenOptionId: string | null; correctOptionId: string; explanationBn?: string | null; transcriptJp?: string | null; transcriptBn?: string | null }>;
+    itemResults: Array<{ questionId: string; sectionId: string; order: number; marks: number; awarded: number; isCorrect: boolean; chosenOptionId: string | null; correctOptionId: string; explanationBn?: string | null; transcriptJp?: string | null; transcriptBn?: string | null; options?: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null; imageUrl?: string | null }> }>;
   };
-  questions?: Array<{ id: string; prompt: string; promptBn?: string | null; options: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null }>; passage?: string | null; audioUrl?: string | null }>;
+  questions?: Array<{ id: string; prompt: string; promptBn?: string | null; options: Array<{ id: string; text: string; bn?: string | null; romaji?: string | null; imageUrl?: string | null }>; passage?: string | null; audioUrl?: string | null }>;
   onRetake?: () => void;
 }
 
@@ -171,16 +171,21 @@ export function CbtScorecard({
                     </button>
                     {isExpanded && (
                       <div className="p-4 border-t border-slate-200 bg-slate-50/70 space-y-3 text-xs">
-                        {q && (
+                        {(q || item.options?.length) && (
                           <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-3">
-                            <div className="font-bold text-slate-800">প্রশ্ন:</div>
-                            <div className="text-slate-900 leading-relaxed"><RubyText html={q.prompt} /></div>
-                            {q.options?.map((opt) => {
+                            {q && (
+                              <>
+                                <div className="font-bold text-slate-800">প্রশ্ন:</div>
+                                <div className="text-slate-900 leading-relaxed"><RubyText html={q.prompt} /></div>
+                              </>
+                            )}
+                            {(item.options?.length ? item.options : q?.options)?.map((opt) => {
                               const chosen = item.chosenOptionId === opt.id;
                               const correct = item.correctOptionId === opt.id;
                               return (
                                 <div key={opt.id} className={`p-2.5 rounded-lg border ${correct ? "bg-emerald-50 border-emerald-200" : chosen ? "bg-rose-50 border-rose-200" : "bg-white border-slate-200"}`}>
                                   <div className="font-semibold text-slate-900"><span className="font-mono mr-2">{opt.id}.</span><RubyText html={opt.text} /></div>
+                                  {opt.imageUrl && <img src={opt.imageUrl} alt="" className="max-h-24 mt-1 rounded" />}
                                   {opt.romaji && <div className="text-[11px] text-slate-400 font-mono mt-0.5">{opt.romaji}</div>}
                                   {opt.bn && <div className="text-slate-500 mt-0.5">{opt.bn}</div>}
                                   {correct && <div className="text-emerald-700 font-bold mt-1">সঠিক উত্তর</div>}

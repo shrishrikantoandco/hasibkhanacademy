@@ -129,7 +129,7 @@ export async function GET(req: Request) {
             id: o.id,
             text: stripAnswerMarkers(o.text),
             romaji: o.romaji || null,
-            bn: stripAnswerMarkers(o.bn),
+            imageUrl: (o as any).imageUrl || null,
           })),
         };
       }),

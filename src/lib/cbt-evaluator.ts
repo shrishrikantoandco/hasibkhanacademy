@@ -28,6 +28,7 @@ export interface CbtEvaluationResult {
     explanationBn?: string | null;
     transcriptJp?: string | null;
     transcriptBn?: string | null;
+    options?: Array<{ id: string; text: string; romaji?: string | null; bn?: string | null; imageUrl?: string | null }>;
   }>;
 }
 

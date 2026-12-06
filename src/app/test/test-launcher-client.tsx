@@ -96,6 +96,8 @@ export function TestLauncherClient({
           attemptId: startData.attemptId,
           startedAt: startData.startedAt,
           expiresAt: startData.expiresAt,
+          answers: startData.answers,
+          flaggedIds: startData.flaggedIds,
         });
         setStarted(true);
       } else if (testData.isFree) {

@@ -21,10 +21,21 @@ export async function POST(req: Request) {
     if (attempt.status === "SUBMITTED") return NextResponse.json({ success: true, submitted: true });
     if (new Date() > attempt.expiresAt) return NextResponse.json({ success: false, expired: true, error: "Attempt expired" }, { status: 409 });
 
-    const flagged = new Set(Array.isArray(flaggedIds) ? flaggedIds : []);
+    const flagged = new Set(Array.isArray(flaggedIds) ? flaggedIds.filter((id: unknown): id is string => typeof id === "string") : []);
+    const flaggedList = Array.from(flagged);
     const answerEntries = Object.entries(answers || {}).filter(([k, v]) => typeof k === "string" && typeof v === "string");
     const statKeys = Object.keys(itemStats || {}).filter((k) => typeof k === "string");
-    const questionIds = Array.from(new Set([...answerEntries.map(([k]) => k), ...Array.from(flagged), ...statKeys]));
+    const questionIds = Array.from(new Set([...answerEntries.map(([k]) => k), ...flaggedList, ...statKeys]));
+
+    // Clear stale flags on items that were unflagged and aren't otherwise touched in this sync.
+    await prisma.attemptItem.updateMany({
+      where: {
+        attemptId,
+        flagged: true,
+        ...(flaggedList.length ? { questionId: { notIn: flaggedList } } : {}),
+      },
+      data: { flagged: false },
+    });
 
     if (questionIds.length) {
       const items = await prisma.attemptItem.findMany({ where: { attemptId, questionId: { in: questionIds } }, select: { id: true, questionId: true, response: true, answerChanges: true, firstAnsweredMs: true } });

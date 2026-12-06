@@ -84,12 +84,25 @@ export async function authorizeAttemptAccess(
   return verifyGuestAttemptCookie(req, attempt.id);
 }
 
+function stripOptionSecrets(opt: unknown): unknown {
+  if (!opt || typeof opt !== "object") return opt;
+  const copy = { ...(opt as Record<string, unknown>) };
+  delete copy.isCorrect;
+  delete copy.correct;
+  delete copy.bn;
+  return copy;
+}
+
 export function sanitizeSnapshotOptions(content: unknown): unknown {
-  if (!Array.isArray(content)) return content;
-  return content.map((opt) => {
-    if (!opt || typeof opt !== "object") return opt;
-    const copy = { ...(opt as Record<string, unknown>) };
-    delete copy.isCorrect;
-    return copy;
-  });
+  if (Array.isArray(content)) {
+    return content.map(stripOptionSecrets);
+  }
+  if (content && typeof content === "object" && Array.isArray((content as { options?: unknown[] }).options)) {
+    const obj = content as { options: unknown[]; [k: string]: unknown };
+    return {
+      ...obj,
+      options: obj.options.map(stripOptionSecrets),
+    };
+  }
+  return content;
 }

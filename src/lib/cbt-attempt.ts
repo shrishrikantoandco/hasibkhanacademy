@@ -9,6 +9,46 @@ function snapshotCorrectOption(snapshot: any, fallback?: string | null) {
   return marked?.id || fallback || null;
 }
 
+
+type ReviewOption = { id: string; text: string; romaji: string | null; bn: string | null; imageUrl: string | null };
+type ReviewInfo = { options: ReviewOption[]; correct: string | null; explanationBn: string | null; transcriptJp: string | null; transcriptBn: string | null };
+
+export function parseTranscript(raw?: string | null): { jp: string | null; bn: string | null } {
+  if (!raw) return { jp: null, bn: null };
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      const line = (l: any, k: string) => (l?.[k] ? (l.sp ? `${l.sp}: ` : "") + l[k] : "");
+      const jp = parsed.map((l) => line(l, "jp")).filter(Boolean).join("<br/>");
+      const bn = parsed.map((l) => line(l, "bn")).filter(Boolean).join("<br/>");
+      return { jp: jp || null, bn: bn || null };
+    }
+  } catch {}
+  return { jp: raw, bn: null };
+}
+
+// Loads Bengali meanings, romaji, explanations and transcripts for the post-test review only.
+async function loadReviewInfo(questionIds: string[]): Promise<Map<string, ReviewInfo>> {
+  const out = new Map<string, ReviewInfo>();
+  if (!questionIds.length) return out;
+  const qs = await prisma.question.findMany({
+    where: { id: { in: questionIds } },
+    select: { id: true, content: true, answerKey: true, explanationBn: true, group: { select: { transcripts: true } } },
+  });
+  for (const q of qs) {
+    const opts: any[] = Array.isArray((q.content as any)?.options) ? (q.content as any).options : [];
+    const tr = parseTranscript(q.group?.transcripts);
+    out.set(q.id, {
+      options: opts.map((o) => ({ id: o.id, text: o.text, romaji: o.romaji || null, bn: o.bn || null, imageUrl: o.imageUrl || null })),
+      correct: (q.answerKey as any)?.correctOptionId || opts.find((o) => o?.isCorrect)?.id || null,
+      explanationBn: q.explanationBn || null,
+      transcriptJp: tr.jp,
+      transcriptBn: tr.bn,
+    });
+  }
+  return out;
+}
+
 export async function submitAttempt(args: SubmitArgs) {
   const attempt = await prisma.attempt.findUnique({
     where: { id: args.attemptId },
@@ -20,6 +60,7 @@ export async function submitAttempt(args: SubmitArgs) {
   if (!attempt) return { ok: false as const, status: 404, error: "Attempt not found" };
 
   if (attempt.status === "SUBMITTED") {
+    const review = await loadReviewInfo(attempt.items.map((i) => i.questionId));
     return {
       ok: true as const,
       alreadySubmitted: true,
@@ -50,10 +91,11 @@ export async function submitAttempt(args: SubmitArgs) {
             awarded: Number(it.awarded || 0),
             isCorrect: Boolean(it.isCorrect),
             chosenOptionId: (it.response as any)?.selectedOptionId || null,
-            correctOptionId: snapshotCorrectOption(it.snapshot),
-            explanationBn: (it.snapshot as any)?.explanationBn || null,
-            transcriptJp: (it.snapshot as any)?.transcriptJp || null,
-            transcriptBn: (it.snapshot as any)?.transcriptBn || null,
+            correctOptionId: snapshotCorrectOption(it.snapshot) || review.get(it.questionId)?.correct || "",
+            explanationBn: review.get(it.questionId)?.explanationBn || (it.snapshot as any)?.explanationBn || null,
+            transcriptJp: review.get(it.questionId)?.transcriptJp || (it.snapshot as any)?.transcriptJp || null,
+            transcriptBn: review.get(it.questionId)?.transcriptBn || (it.snapshot as any)?.transcriptBn || null,
+            options: review.get(it.questionId)?.options || [],
           })),
         },
       },
@@ -65,16 +107,7 @@ export async function submitAttempt(args: SubmitArgs) {
   const answers = args.answers || {};
   const flagged = new Set(args.flaggedIds || []);
 
-  // Fill correct answers from Question table only if missing in snapshot
-  const missingCorrectIds = attempt.items.filter((it) => !snapshotCorrectOption(it.snapshot)).map((it) => it.questionId);
-  const correctByQuestion = new Map<string, string | null>();
-  if (missingCorrectIds.length) {
-    const qs = await prisma.question.findMany({ where: { id: { in: missingCorrectIds } }, select: { id: true, answerKey: true, explanationBn: true, group: { select: { transcripts: true } } } });
-    for (const q of qs) {
-      const key = q.answerKey as any;
-      correctByQuestion.set(q.id, key?.correctOptionId || null);
-    }
-  }
+  const review = await loadReviewInfo(attempt.items.map((it) => it.questionId));
 
   const questions = attempt.items.map((it) => {
     const snap: any = it.snapshot || {};
@@ -85,10 +118,10 @@ export async function submitAttempt(args: SubmitArgs) {
       sectionTitle: snap.sectionTitle || it.sectionId,
       order: it.order,
       marks: Number(it.marks || 1),
-      correctOptionId: snapshotCorrectOption(it.snapshot, correctByQuestion.get(it.questionId)) || "A",
-      explanationBn: snap.explanationBn || null,
-      transcriptJp: transcripts?.jp || null,
-      transcriptBn: transcripts?.bn || null,
+      correctOptionId: snapshotCorrectOption(it.snapshot, review.get(it.questionId)?.correct) || "",
+      explanationBn: review.get(it.questionId)?.explanationBn || snap.explanationBn || null,
+      transcriptJp: review.get(it.questionId)?.transcriptJp || transcripts?.jp || null,
+      transcriptBn: review.get(it.questionId)?.transcriptBn || transcripts?.bn || null,
     };
   });
 
@@ -186,7 +219,10 @@ export async function submitAttempt(args: SubmitArgs) {
       candidateEmail: attempt.candidateEmail || null,
       submittedAt: now.toISOString(),
       timeSpentSec,
-      evaluation,
+      evaluation: {
+        ...evaluation,
+        itemResults: evaluation.itemResults.map((r) => ({ ...r, options: review.get(r.questionId)?.options || [] })),
+      },
     },
   };
 }
