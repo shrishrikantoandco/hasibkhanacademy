@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSignedGuestAttemptId } from "@/lib/cbt-auth";
+import { resolveTestAccess } from "@/lib/test-access";
 
 // Answer-key hints accidentally stored in option helper text must never reach
 // the browser before submission. Only strip explicit "(ভুল)" / " - সঠিক" style
@@ -55,10 +56,8 @@ export async function GET(req: Request) {
     const session = await auth();
     const userId = session?.user?.id;
 
-    let isEnrolled = false;
-    if (test.isFree) {
-      isEnrolled = true;
-    } else {
+    const access = await resolveTestAccess({ testId: test.id, userId });
+    if (!access.allowed) {
       if (!userId) {
         return NextResponse.json({
           success: false,
@@ -66,19 +65,12 @@ export async function GET(req: Request) {
           test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, isFree: test.isFree, course: test.course },
         });
       }
-      const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
-      if (user?.role === "ADMIN") isEnrolled = true;
-      else if (test.courseId) {
-        const enrollment = await prisma.enrollment.findUnique({ where: { userId_courseId: { userId, courseId: test.courseId } } });
-        if (enrollment?.status === "VERIFIED") isEnrolled = true;
-      }
-      if (!isEnrolled) {
-        return NextResponse.json({
-          success: false,
-          code: "ENROLLMENT_REQUIRED",
-          test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, course: test.course },
-        });
-      }
+      return NextResponse.json({
+        success: false,
+        code: "ENROLLMENT_REQUIRED",
+        error: access.source === "HELD" ? "Access to this test is currently on hold." : undefined,
+        test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, course: test.course },
+      });
     }
 
     let activeAttempt: any = null;

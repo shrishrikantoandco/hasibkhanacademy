@@ -15,10 +15,11 @@ import {
   Search,
   Filter,
   Check,
-  AlertCircle,
-  ExternalLink,
   Trash2,
+  Users,
+  BarChart3,
 } from "lucide-react";
+import { TestAccessDrawer } from "./test-access-drawer";
 
 interface AdminTestItem {
   id: string;
@@ -37,6 +38,8 @@ interface AdminTestItem {
   questionCount: number;
   attemptCount: number;
   passRate: number;
+  accessCount: number;
+  heldCount: number;
 }
 
 interface CourseOption {
@@ -59,6 +62,7 @@ export function TestsAdminClient({
   const [tests, setTests] = React.useState<AdminTestItem[]>(initialTests);
   const [courseFilter, setCourseFilter] = React.useState<string>("ALL");
   const [search, setSearch] = React.useState("");
+  const [accessTest, setAccessTest] = React.useState<AdminTestItem | null>(null);
 
   // Create Modal
   const [createModalOpen, setCreateModalOpen] = React.useState(false);
@@ -135,6 +139,8 @@ export function TestsAdminClient({
           questionCount: 0,
           attemptCount: 0,
           passRate: 0,
+          accessCount: 0,
+          heldCount: 0,
         },
         ...tests,
       ];
@@ -308,7 +314,7 @@ export function TestsAdminClient({
                 )}
               </div>
 
-              <div className="grid grid-cols-3 gap-2 py-2 border-y border-[var(--border)] text-center text-xs">
+              <div className="grid grid-cols-4 gap-2 py-2 border-y border-[var(--border)] text-center text-xs">
                 <div>
                   <span className="text-[10px] text-[var(--muted-foreground)] block">{isBn ? "প্রশ্ন" : "Questions"}</span>
                   <span className="font-bold text-[var(--foreground)]">{test.questionCount}</span>
@@ -321,20 +327,43 @@ export function TestsAdminClient({
                   <span className="text-[10px] text-[var(--muted-foreground)] block">{isBn ? "অংশগ্রহণ" : "Attempts"}</span>
                   <span className="font-bold text-emerald-600">{test.attemptCount}</span>
                 </div>
+                <div>
+                  <span className="text-[10px] text-[var(--muted-foreground)] block">{isBn ? "অ্যাক্সেস" : "Access"}</span>
+                  <span className="font-bold text-blue-600">
+                    {test.accessCount}
+                    {test.heldCount > 0 && <span className="text-amber-600"> · {test.heldCount}H</span>}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <a
                 href={`/test?test=${test.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 text-white dark:bg-slate-800 text-xs font-bold hover:bg-slate-800 transition-colors shadow-xs"
+                className="flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 text-white dark:bg-slate-800 text-xs font-bold hover:bg-slate-800 transition-colors shadow-xs"
                 title="Launch in CBT Prometric Runner"
               >
                 <Play className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" />
                 <span>{isBn ? "CBT প্রিভিউ" : "CBT Test"}</span>
               </a>
+
+              <button
+                onClick={() => setAccessTest(test)}
+                className="p-2 rounded-xl border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors"
+                title={isBn ? "শিক্ষার্থী অ্যাক্সেস" : "Student access"}
+              >
+                <Users className="w-4 h-4" />
+              </button>
+
+              <Link
+                href={`/admin/tests/${test.id}/analytics`}
+                className="p-2 rounded-xl border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors"
+                title={isBn ? "অ্যানালিটিক্স" : "Analytics"}
+              >
+                <BarChart3 className="w-4 h-4" />
+              </Link>
 
               <Link
                 href={`/admin/tests/${test.id}`}
@@ -584,6 +613,15 @@ export function TestsAdminClient({
             </div>
           </div>
         </div>
+      )}
+      {/* Drawer: per-test student access */}
+      {accessTest && (
+        <TestAccessDrawer
+          locale={locale}
+          test={accessTest}
+          open
+          onClose={() => setAccessTest(null)}
+        />
       )}
     </div>
   );

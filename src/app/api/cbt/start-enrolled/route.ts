@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail, normalizePhone } from "@/lib/cbt-identity";
 import { sanitizeSnapshotOptions } from "@/lib/cbt-auth";
+import { resolveTestAccess } from "@/lib/test-access";
 
 export async function POST(req: Request) {
   try {
@@ -40,18 +41,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "Test not found" }, { status: 404 });
     }
 
-    if (!test.isFree) {
-      if (dbUser?.role !== "ADMIN" && test.courseId) {
-        const enrollment = await prisma.enrollment.findUnique({
-          where: { userId_courseId: { userId: session.user.id, courseId: test.courseId } },
-        });
-        if (!enrollment || enrollment.status !== "VERIFIED") {
-          return NextResponse.json(
-            { success: false, error: "Verified course enrollment required to take this mock test." },
-            { status: 403 }
-          );
-        }
-      }
+    const access = await resolveTestAccess({ testId: test.id, userId: session.user.id });
+    if (!access.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            access.source === "HELD"
+              ? "Access to this test is currently on hold. Please contact your instructor."
+              : "Verified course enrollment required to take this mock test.",
+        },
+        { status: 403 }
+      );
     }
 
     const now = new Date();

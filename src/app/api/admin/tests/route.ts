@@ -22,6 +22,9 @@ export async function GET() {
         attempts: {
           select: { id: true, scaledScore: true, passed: true, cefrBand: true, createdAt: true },
         },
+        accessGrants: {
+          select: { status: true },
+        },
       },
     });
 
@@ -53,6 +56,8 @@ export async function GET() {
         questionCount,
         attemptCount,
         passRate,
+        accessCount: t.accessGrants.filter((g) => g.status === "ACTIVE").length,
+        heldCount: t.accessGrants.filter((g) => g.status === "HELD").length,
       };
     });
 

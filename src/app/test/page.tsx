@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import { resolveTestAccess } from "@/lib/test-access";
 import { TestLauncherClient } from "./test-launcher-client";
 
 export default async function CbtTestPage({
@@ -36,27 +37,15 @@ export default async function CbtTestPage({
   let isAdmin = false;
 
   if (userId) {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { role: true, name: true, email: true, phone: true },
-    });
-
-    if (user?.role === "ADMIN") {
-      isAdmin = true;
-      isEnrolled = true;
-    } else if (test.courseId) {
-      const enrollment = await prisma.enrollment.findUnique({
-        where: {
-          userId_courseId: {
-            userId,
-            courseId: test.courseId,
-          },
-        },
-      });
-      if (enrollment && enrollment.status === "VERIFIED") {
-        isEnrolled = true;
-      }
-    }
+    const [user, access] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: true, name: true, email: true, phone: true },
+      }),
+      resolveTestAccess({ testId: test.id, userId }),
+    ]);
+    isAdmin = user?.role === "ADMIN";
+    isEnrolled = access.allowed;
   }
 
   return (

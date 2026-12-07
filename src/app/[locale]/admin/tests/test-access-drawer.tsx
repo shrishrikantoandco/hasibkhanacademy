@@ -1,0 +1,485 @@
+"use client";
+
+import * as React from "react";
+import {
+  X,
+  Users,
+  Search,
+  ShieldCheck,
+  ShieldOff,
+  ShieldAlert,
+  Loader2,
+  UserPlus,
+  RotateCcw,
+  Trash2,
+  Clock,
+} from "lucide-react";
+
+export interface TestAccessTarget {
+  id: string;
+  titleBn: string;
+  titleEn: string;
+  isFree: boolean;
+  course: { id: string; slug: string; titleBn: string; titleEn: string } | null;
+}
+
+interface StudentRow {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  createdAt: string;
+  enrolled: boolean;
+  grantStatus: "ACTIVE" | "HELD" | null;
+  attemptCount: number;
+  lastAttemptAt: string | null;
+  batchName?: string | null;
+  enrolledAt?: string;
+  accessId?: string;
+  note?: string | null;
+  updatedAt?: string;
+}
+
+interface AccessPayload {
+  test: {
+    id: string;
+    titleBn: string;
+    titleEn: string;
+    isFree: boolean;
+    course: { id: string; titleBn: string; titleEn: string } | null;
+  };
+  enrolled: StudentRow[];
+  grants: StudentRow[];
+  searchResults: StudentRow[];
+}
+
+function initials(name: string): string {
+  return name.trim().charAt(0).toUpperCase() || "?";
+}
+
+function formatDate(value: string | null | undefined, locale: string): string {
+  if (!value) return "—";
+  try {
+    return new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(value));
+  } catch {
+    return new Date(value).toLocaleString();
+  }
+}
+
+function StatusBadge({ status }: { status: "ACTIVE" | "HELD" | null }) {
+  if (status === "ACTIVE") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+        <ShieldCheck className="w-3 h-3" /> Direct Access
+      </span>
+    );
+  }
+  if (status === "HELD") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
+        <ShieldAlert className="w-3 h-3" /> On Hold
+      </span>
+    );
+  }
+  return null;
+}
+
+export function TestAccessDrawer({
+  locale,
+  test,
+  open,
+  onClose,
+}: {
+  locale: string;
+  test: TestAccessTarget | null;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const isBn = locale === "bn";
+  const [payload, setPayload] = React.useState<AccessPayload | null>(null);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [tab, setTab] = React.useState<"access" | "add">("access");
+  const [search, setSearch] = React.useState("");
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
+
+  const testId = test?.id || null;
+  const requestRef = React.useRef(0);
+
+  const load = React.useCallback(
+    async (query: string) => {
+      if (!testId) return;
+      const requestId = ++requestRef.current;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(
+          `/api/admin/tests/${encodeURIComponent(testId)}/access${
+            query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""
+          }`,
+          { cache: "no-store" }
+        );
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || "Failed to load access list");
+        if (requestId === requestRef.current) setPayload(data as AccessPayload);
+      } catch (err: unknown) {
+        if (requestId === requestRef.current) setError((err as Error).message);
+      } finally {
+        if (requestId === requestRef.current) setLoading(false);
+      }
+    },
+    [testId]
+  );
+
+  React.useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(
+      () => {
+        void load(search);
+      },
+      search.trim() ? 350 : 0
+    );
+    return () => clearTimeout(timer);
+  }, [search, open, load]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open || !test) return null;
+
+  const setAccess = async (userId: string, status: "ACTIVE" | "HELD") => {
+    setBusy(userId);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/tests/${encodeURIComponent(test.id)}/access`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, status }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Update failed");
+      setNotice(data.message || "Updated");
+      await load(search);
+    } catch (err: unknown) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const removeAccess = async (userId: string) => {
+    if (!confirm(isBn ? "সরাসরি অ্যাক্সেসটি মুছে ফেলবেন?" : "Remove the direct access grant?")) return;
+    setBusy(userId);
+    setNotice(null);
+    try {
+      const res = await fetch(
+        `/api/admin/tests/${encodeURIComponent(test.id)}/access?userId=${encodeURIComponent(userId)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Delete failed");
+      setNotice(data.message || "Removed");
+      await load(search);
+    } catch (err: unknown) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const rowsById = new Map<string, StudentRow>();
+  for (const row of payload?.grants || []) rowsById.set(row.id, row);
+  for (const row of payload?.enrolled || []) {
+    const existing = rowsById.get(row.id);
+    rowsById.set(row.id, existing ? { ...existing, enrolled: true, batchName: row.batchName, enrolledAt: row.enrolledAt } : row);
+  }
+  const accessRows = [...rowsById.values()].sort((a, b) => {
+    const rank = (r: StudentRow) => (r.grantStatus === "HELD" ? 0 : r.grantStatus === "ACTIVE" ? 1 : 2);
+    return rank(a) - rank(b) || a.name.localeCompare(b.name);
+  });
+
+  const heldCount = accessRows.filter((r) => r.grantStatus === "HELD").length;
+  const activeGrantCount = accessRows.filter((r) => r.grantStatus === "ACTIVE").length;
+
+  const renderActions = (row: StudentRow) => {
+    const isBusy = busy === row.id;
+    return (
+      <div className="flex items-center gap-1.5 shrink-0">
+        {row.grantStatus === "ACTIVE" ? (
+          <button
+            onClick={() => setAccess(row.id, "HELD")}
+            disabled={isBusy}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 text-[11px] font-bold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+            title={isBn ? "অ্যাক্সেস হোল্ড করুন" : "Hold access"}
+          >
+            {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <ShieldAlert className="w-3 h-3" />}
+            {isBn ? "হোল্ড" : "Hold"}
+          </button>
+        ) : row.grantStatus === "HELD" ? (
+          <button
+            onClick={() => setAccess(row.id, "ACTIVE")}
+            disabled={isBusy}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 text-[11px] font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+            title={isBn ? "অ্যাক্সেস ফিরিয়ে দিন" : "Restore access"}
+          >
+            {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCcw className="w-3 h-3" />}
+            {isBn ? "রিস্টোর" : "Restore"}
+          </button>
+        ) : row.enrolled ? (
+          <button
+            onClick={() => setAccess(row.id, "HELD")}
+            disabled={isBusy}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 text-[11px] font-bold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+            title={isBn ? "এনরোলমেন্ট সত্ত্বেও এই টেস্ট হোল্ড করুন" : "Hold this test despite enrollment"}
+          >
+            {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <ShieldAlert className="w-3 h-3" />}
+            {isBn ? "হোল্ড" : "Hold"}
+          </button>
+        ) : (
+          <button
+            onClick={() => setAccess(row.id, "ACTIVE")}
+            disabled={isBusy}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--primary)]/40 text-[11px] font-bold text-[var(--primary)] hover:bg-[var(--primary-tint)] disabled:opacity-50"
+            title={isBn ? "টেস্ট অ্যাক্সেস দিন" : "Grant access"}
+          >
+            {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserPlus className="w-3 h-3" />}
+            {isBn ? "অ্যাক্সেস দিন" : "Grant"}
+          </button>
+        )}
+
+        {row.grantStatus && (
+          <button
+            onClick={() => removeAccess(row.id)}
+            disabled={isBusy}
+            className="p-1.5 rounded-lg border border-[var(--border)] text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 disabled:opacity-50"
+            title={isBn ? "সরাসরি অ্যাক্সেস মুছুন" : "Remove direct access"}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const renderStudentCard = (row: StudentRow) => (
+    <div
+      key={row.id}
+      className="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <span className="w-8 h-8 rounded-full bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center text-xs font-black shrink-0">
+            {initials(row.name)}
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-[var(--foreground)] truncate">{row.name}</p>
+            <p className="text-[10px] text-[var(--muted-foreground)] truncate">
+              {row.email || row.phone || (isBn ? "কোনো ইমেইল/ফোন নেই" : "No email/phone")}
+            </p>
+            {row.phone && row.email && (
+              <p className="text-[10px] text-[var(--muted-foreground)] truncate">{row.phone}</p>
+            )}
+          </div>
+        </div>
+        {renderActions(row)}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {row.enrolled && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">
+            <Users className="w-3 h-3" /> {isBn ? "কোর্সে এনরোল্ড" : "Enrolled"}
+            {row.batchName ? ` · ${row.batchName}` : ""}
+          </span>
+        )}
+        <StatusBadge status={row.grantStatus} />
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-muted)] text-[var(--muted-foreground)] border border-[var(--border)]">
+          <Clock className="w-3 h-3" /> {row.attemptCount} {isBn ? "অ্যাটেম্পট" : "attempts"}
+        </span>
+        {row.lastAttemptAt && (
+          <span className="text-[10px] text-[var(--muted-foreground)]">
+            {isBn ? "শেষ" : "last"}: {formatDate(row.lastAttemptAt, locale)}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" onClick={onClose} role="presentation">
+      <div
+        className="absolute right-0 top-0 h-full w-full max-w-xl bg-[var(--surface)] border-l border-[var(--border)] shadow-2xl flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="p-4 border-b border-[var(--border)] flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-black text-[var(--foreground)] flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-[var(--primary)]" />
+              {isBn ? "টেস্ট অ্যাক্সেস ম্যানেজমেন্ট" : "Test Access Management"}
+            </h2>
+            <p className="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">
+              {isBn ? test.titleBn : test.titleEn}
+            </p>
+            <p className="text-[10px] text-[var(--muted-foreground)] mt-0.5">
+              {test.isFree
+                ? isBn ? "ফ্রি টেস্ট (সবার জন্য খোলা)" : "Free test (open to all)"
+                : test.course
+                ? `${isBn ? test.course.titleBn : test.course.titleEn} · ${isBn ? "কোর্স এনরোলমেন্ট বা সরাসরি অ্যাক্সেস" : "Course enrollment or direct access"}`
+                : isBn ? "কোনো কোর্স ছাড়া টেস্ট" : "Standalone test"}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="px-4 pt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="p-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <p className="text-[10px] text-[var(--muted-foreground)] font-semibold">{isBn ? "এনরোল্ড" : "Enrolled"}</p>
+            <p className="text-sm font-black text-blue-600">{payload?.enrolled.length ?? "…"}</p>
+          </div>
+          <div className="p-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <p className="text-[10px] text-[var(--muted-foreground)] font-semibold">{isBn ? "সরাসরি অ্যাক্সেস" : "Direct access"}</p>
+            <p className="text-sm font-black text-emerald-600">{activeGrantCount}</p>
+          </div>
+          <div className="p-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <p className="text-[10px] text-[var(--muted-foreground)] font-semibold">{isBn ? "হোল্ডে" : "On hold"}</p>
+            <p className="text-sm font-black text-amber-600">{heldCount}</p>
+          </div>
+        </div>
+
+        <div className="px-4 pt-3 flex items-center gap-1.5">
+          <button
+            onClick={() => setTab("access")}
+            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+              tab === "access"
+                ? "bg-[var(--primary)] text-white"
+                : "border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+            }`}
+          >
+            {isBn ? "অ্যাক্সেস তালিকা" : "Access list"} ({accessRows.length})
+          </button>
+          <button
+            onClick={() => setTab("add")}
+            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+              tab === "add"
+                ? "bg-[var(--primary)] text-white"
+                : "border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+            }`}
+          >
+            {isBn ? "নতুন শিক্ষার্থী" : "Add students"}
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {tab === "add" && (
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                autoFocus
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={isBn ? "নাম, ইমেইল বা ফোন দিয়ে শিক্ষার্থী খুঁজুন..." : "Search students by name, email or phone..."}
+                className="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
+              />
+            </div>
+          )}
+
+          {notice && (
+            <div className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-bold dark:bg-emerald-950/20 dark:border-emerald-900">
+              {notice}
+            </div>
+          )}
+          {test.isFree && (
+            <div className="p-2.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-[11px] font-bold dark:bg-blue-950/20 dark:border-blue-900">
+              {isBn
+                ? "এটি একটি ফ্রি টেস্ট — সবাই অ্যাক্সেস পায়, তাই হোল্ড এখানে কার্যকর নয়।"
+                : "This is a free test — everyone already has access, so holds have no effect."}
+            </div>
+          )}
+          {error && (
+            <div className="p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-bold dark:bg-rose-950/20 dark:border-rose-900">
+              {error}
+            </div>
+          )}
+
+          {loading && !payload ? (
+            <div className="p-8 text-center text-[var(--muted-foreground)]">
+              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
+              <p className="text-xs">{isBn ? "লোড হচ্ছে..." : "Loading..."}</p>
+            </div>
+          ) : tab === "access" ? (
+            accessRows.length ? (
+              accessRows.map(renderStudentCard)
+            ) : (
+              <div className="p-8 text-center border border-dashed border-[var(--border)] rounded-xl">
+                <ShieldOff className="w-6 h-6 mx-auto text-[var(--muted-foreground)] mb-2" />
+                <p className="text-xs font-bold text-[var(--foreground)]">
+                  {isBn ? "এখনো কোনো শিক্ষার্থী নেই" : "No students yet"}
+                </p>
+                <p className="text-[11px] text-[var(--muted-foreground)]">
+                  {isBn ? "নতুন শিক্ষার্থী ট্যাব থেকে অ্যাক্সেস দিন।" : "Grant access from the Add students tab."}
+                </p>
+              </div>
+            )
+          ) : !search.trim() ? (
+            <div className="p-8 text-center border border-dashed border-[var(--border)] rounded-xl">
+              <Search className="w-6 h-6 mx-auto text-[var(--muted-foreground)] mb-2" />
+              <p className="text-xs font-bold text-[var(--foreground)]">
+                {isBn ? "শিক্ষার্থী খুঁজুন" : "Search for a student"}
+              </p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">
+                {isBn ? "নাম, ইমেইল বা ফোন নম্বর লিখুন।" : "Type a name, email or phone number."}
+              </p>
+            </div>
+          ) : loading ? (
+            <div className="p-6 text-center text-[var(--muted-foreground)]">
+              <Loader2 className="w-4 h-4 animate-spin mx-auto" />
+            </div>
+          ) : payload?.searchResults.length ? (
+            payload.searchResults.map(renderStudentCard)
+          ) : (
+            <div className="p-8 text-center border border-dashed border-[var(--border)] rounded-xl">
+              <Users className="w-6 h-6 mx-auto text-[var(--muted-foreground)] mb-2" />
+              <p className="text-xs font-bold text-[var(--foreground)]">
+                {isBn ? "কোনো শিক্ষার্থী পাওয়া যায়নি" : "No student found"}
+              </p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">
+                {isBn ? "অন্য নাম, ইমেইল বা ফোন দিয়ে চেষ্টা করুন।" : "Try another name, email or phone."}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="p-3 border-t border-[var(--border)] text-[10px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+          <span>
+            {isBn
+              ? "হোল্ড করলে কোর্স এনরোলমেন্ট থাকলেও টেস্ট বন্ধ থাকবে।"
+              : "Held access blocks the test even for enrolled students."}
+          </span>
+          <button
+            onClick={() => void load(search)}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] font-bold hover:bg-[var(--surface-muted)]"
+          >
+            <RotateCcw className="w-3 h-3" /> {isBn ? "রিফ্রেশ" : "Refresh"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

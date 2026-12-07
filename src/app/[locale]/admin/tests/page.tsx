@@ -30,6 +30,9 @@ export default async function AdminTestsPage({
         attempts: {
           select: { id: true, scaledScore: true, passed: true, cefrBand: true, createdAt: true },
         },
+        accessGrants: {
+          select: { status: true },
+        },
       },
     }),
     prisma.course.findMany({
@@ -61,6 +64,8 @@ export default async function AdminTestsPage({
       questionCount,
       attemptCount,
       passRate,
+      accessCount: t.accessGrants.filter((g) => g.status === "ACTIVE").length,
+      heldCount: t.accessGrants.filter((g) => g.status === "HELD").length,
     };
   });
 

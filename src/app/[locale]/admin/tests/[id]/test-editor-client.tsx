@@ -6,7 +6,7 @@ import { RubyText } from "@/components/quiz/ruby-text";
 import {
   ArrowLeft, Plus, Save, Trash2, ChevronUp, ChevronDown, Copy, Sparkles, Upload,
   AlertCircle, CheckCircle2, ChevronRight, Pencil, Layers, ListChecks, BadgeCheck,
-  ImageIcon, Music2, X, Loader2,
+  ImageIcon, Music2, X, Loader2, BarChart3,
 } from "lucide-react";
 
 type CourseOption = { id: string; slug: string; titleBn: string; titleEn: string };
@@ -196,6 +196,7 @@ export function TestEditorClient({ locale, initialTest, courses }: { locale: str
           </div>
         </div>
         <div className="flex gap-2">
+          <Link href={`/admin/tests/${test.id}/analytics`} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold"><BarChart3 className="w-3.5 h-3.5" />{isBn ? "অ্যানালিটিক্স" : "Analytics"}</Link>
           <a href={`/test?test=${test.id}`} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold">CBT Preview</a>
           <button onClick={saveTest} disabled={saving === "test"} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--primary)] text-white text-xs font-bold disabled:opacity-50"><Save className="w-4 h-4" />{saving === "test" ? (isBn ? "সেভ হচ্ছে..." : "Saving...") : (isBn ? "টেস্ট সেটিংস সেভ" : "Save Test Settings")}</button>
         </div>
