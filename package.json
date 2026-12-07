@@ -15,6 +15,7 @@
     "scrape:mocks": "tsx scripts/scrape-mock-tests.ts",
     "audio:mocks": "tsx scripts/generate-mock-audio.ts",
     "upload:mocks": "tsx scripts/upload-mock-assets.ts",
+    "upload:banners": "tsx scripts/upload-course-banners.ts",
     "seed:mocks": "tsx prisma/seeds/mock_tests_22_28.ts"
   },
   "dependencies": {

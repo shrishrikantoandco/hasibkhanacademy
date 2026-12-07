@@ -43,6 +43,8 @@ async function main() {
       startInfoEn: "10 December 2026",
       demoVideoUrl: "https://youtu.be/aQlJqvl9GZ4",
       whatsappGroupUrl: "https://chat.whatsapp.com/KAtBLI3b1OaLvnxDC1AYRk?mode=gi_t",
+      image:
+        "https://res.cloudinary.com/dklikxmpm/image/upload/v1796677506/hasib-khan-academy/courses/banners/n5-jft.jpg",
       isPublished: true,
       order: 1,
     },
@@ -63,6 +65,8 @@ async function main() {
       startInfoEn: "12 November 2026 (Ongoing or New Batch)",
       demoVideoUrl: "https://youtu.be/pmRVq-ec6Q8?si=EjZChwfQV1vxUIqP",
       whatsappGroupUrl: "https://chat.whatsapp.com/BUGkyDI8foOBbZiAQyGPrB",
+      image:
+        "https://res.cloudinary.com/dklikxmpm/image/upload/v1796677512/hasib-khan-academy/courses/banners/jft-full.jpg",
       isPublished: true,
       order: 2,
     },
@@ -83,6 +87,8 @@ async function main() {
       startInfoEn: "Ongoing (Join anytime)",
       demoVideoUrl: "https://youtu.be/T2j0vvPNnA4",
       whatsappGroupUrl: "https://chat.whatsapp.com/LpTjYM7HIap66dBjtNxngM",
+      image:
+        "https://res.cloudinary.com/dklikxmpm/image/upload/v1796677516/hasib-khan-academy/courses/banners/jft-pro-mock-test.jpg",
       isPublished: true,
       order: 3,
     },

@@ -89,6 +89,7 @@ export default async function HomePage({
     startInfoBn: c.startInfoBn,
     startInfoEn: c.startInfoEn,
     demoVideoUrl: c.demoVideoUrl,
+    image: c.image,
   }));
 
   return (

@@ -7,7 +7,6 @@
  *
  * Run: pnpm upload:mocks [--force]
  */
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -21,18 +20,9 @@ import {
   readManifest,
   writeManifest,
 } from "./mock/source";
+import { MIME_BY_EXT, uploadToCloudinary } from "./mock/cloudinary";
 
 const CONCURRENCY = 3;
-
-const MIME: Record<string, string> = {
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-  ".svg": "image/svg+xml",
-  ".mp3": "audio/mpeg",
-};
 
 function walk(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -41,51 +31,6 @@ function walk(dir: string): string[] {
     .flatMap((entry) =>
       entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]
     );
-}
-
-function cloudinarySignature(params: Record<string, string>, apiSecret: string): string {
-  const toSign = Object.keys(params)
-    .sort()
-    .map((key) => `${key}=${params[key]}`)
-    .join("&");
-  return crypto.createHash("sha1").update(toSign + apiSecret).digest("hex");
-}
-
-async function uploadOne(
-  file: string,
-  cloudName: string,
-  apiKey: string,
-  apiSecret: string
-): Promise<{ rel: string; url: string; bytes: number; type: "image" | "audio" }> {
-  const rel = path.relative(CACHE_DIR, file).split(path.sep).join("/");
-  const ext = path.extname(file).toLowerCase();
-  const type: "image" | "audio" = rel.startsWith("audio/") ? "audio" : "image";
-  const resourceType = type === "audio" ? "video" : "image";
-  const testDir = rel.split("/")[1]; // test22 ... test28
-  const stem = rel.replace(/^[^/]+\/[^/]+\//, "").replace(/\.[^.]+$/, "");
-  const publicId = `hasib-khan-academy/mock-tests/${testDir}/${rel.split("/")[0]}/${stem}`;
-
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const signed: Record<string, string> = { overwrite: "true", public_id: publicId, timestamp };
-  const signature = cloudinarySignature(signed, apiSecret);
-
-  const form = new FormData();
-  form.append("file", new Blob([fs.readFileSync(file)], { type: MIME[ext] || "application/octet-stream" }), path.basename(file));
-  form.append("api_key", apiKey);
-  form.append("timestamp", timestamp);
-  form.append("public_id", publicId);
-  form.append("overwrite", "true");
-  form.append("signature", signature);
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`, {
-    method: "POST",
-    body: form,
-  });
-  const body = (await res.json()) as any;
-  if (!res.ok || !body.secure_url) {
-    throw new Error(`Cloudinary upload failed for ${rel} (HTTP ${res.status}): ${JSON.stringify(body).slice(0, 300)}`);
-  }
-  return { rel, url: body.secure_url as string, bytes: Number(body.bytes || 0), type };
 }
 
 async function main() {
@@ -98,7 +43,9 @@ async function main() {
     throw new Error("CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET must be set in .env");
   }
 
-  const files = [...walk(IMAGE_DIR), ...walk(AUDIO_DIR)].filter((f) => MIME[path.extname(f).toLowerCase()]);
+  const files = [...walk(IMAGE_DIR), ...walk(AUDIO_DIR)].filter(
+    (f) => MIME_BY_EXT[path.extname(f).toLowerCase()]
+  );
   if (!files.length) {
     console.log("Nothing to upload. Run pnpm scrape:mocks and pnpm audio:mocks first.");
     return;
@@ -121,14 +68,25 @@ async function main() {
     Array.from({ length: Math.min(CONCURRENCY, pending.length) }, async () => {
       while (cursor < pending.length) {
         const file = pending[cursor++];
+        const rel = path.relative(CACHE_DIR, file).split(path.sep).join("/");
         try {
-          const result = await uploadOne(file, cloudName, apiKey, apiSecret);
-          results.push(result);
+          const type: "image" | "audio" = rel.startsWith("audio/") ? "audio" : "image";
+          const testDir = rel.split("/")[1]; // test22 ... test28
+          const stem = rel.replace(/^[^/]+\/[^/]+\//, "").replace(/\.[^.]+$/, "");
+          const result = await uploadToCloudinary({
+            filePath: file,
+            publicId: `hasib-khan-academy/mock-tests/${testDir}/${rel.split("/")[0]}/${stem}`,
+            resourceType: type === "audio" ? "video" : "image",
+            cloudName,
+            apiKey,
+            apiSecret,
+          });
+          results.push({ rel, url: result.secureUrl, bytes: result.bytes, type });
           uploaded++;
-          console.log(`  uploaded ${result.rel} -> ${result.url}`);
+          console.log(`  uploaded ${rel} -> ${result.secureUrl}`);
         } catch (err) {
           failed++;
-          console.error(`  FAILED ${path.relative(CACHE_DIR, file)}: ${String((err as Error)?.message || err)}`);
+          console.error(`  FAILED ${rel}: ${String((err as Error)?.message || err)}`);
         }
       }
     })

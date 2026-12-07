@@ -27,7 +27,9 @@ export const generateMetadata = async ({
   }
 
   const image = course.image
-    ? `${process.env.NEXT_PUBLIC_BASE_URL}/courses/${course.image}`
+    ? /^https?:\/\//i.test(course.image)
+      ? course.image
+      : `${process.env.NEXT_PUBLIC_BASE_URL || ""}${course.image.startsWith("/") ? "" : "/"}${course.image}`
     : undefined;
 
   const ogTitle = locale === "bn" ? course.titleBn : course.titleEn;

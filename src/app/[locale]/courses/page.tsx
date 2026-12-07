@@ -29,6 +29,7 @@ export default async function CoursesPage({
     startInfoBn: c.startInfoBn,
     startInfoEn: c.startInfoEn,
     demoVideoUrl: c.demoVideoUrl,
+    image: c.image,
   }));
 
   return <CoursesClient locale={locale} courses={formattedCourses} />;

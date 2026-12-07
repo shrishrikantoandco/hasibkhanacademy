@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/routing";
-import { Clock, Calendar, Users, ArrowRight, Video } from "lucide-react";
+import { Clock, Calendar, Users, ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 export interface CourseCardData {
@@ -21,6 +22,7 @@ export interface CourseCardData {
   startInfoBn?: string | null;
   startInfoEn?: string | null;
   demoVideoUrl?: string | null;
+  image?: string | null;
 }
 
 interface CourseCardProps {
@@ -42,8 +44,23 @@ export function CourseCard({ course, locale = "bn", onEnrollClick }: CourseCardP
   const discountAmount = hasDiscount ? regularFee - discountFee : 0;
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md p-6 shadow-sm hover:border-[var(--primary)] hover:shadow-md transition-all duration-200">
-      <div>
+    <div className="flex flex-col rounded-xl border border-[var(--border)]/80 bg-[var(--surface)]/85 dark:bg-[var(--surface)]/80 backdrop-blur-md shadow-sm hover:border-[var(--primary)] hover:shadow-md transition-all duration-200 overflow-hidden">
+      {/* Course banner */}
+      {course.image && (
+        <div className="border-b border-[var(--border)]/60 bg-[var(--surface-muted)]">
+          <Image
+            src={course.image}
+            alt={title}
+            width={1200}
+            height={1200}
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            className="w-full h-auto object-cover"
+          />
+        </div>
+      )}
+
+      <div className="p-6 flex flex-col flex-1 justify-between">
+        <div>
         {/* Top badges */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary-tint)] text-[var(--primary)]">
@@ -120,6 +137,7 @@ export function CourseCard({ course, locale = "bn", onEnrollClick }: CourseCardP
             {isBn ? "ভর্তি হন" : "Enroll Now"}
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
