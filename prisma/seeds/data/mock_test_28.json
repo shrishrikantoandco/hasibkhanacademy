@@ -1,0 +1,1516 @@
+{
+  "id": "JFT_MOCK_28",
+  "number": 28,
+  "titleBn": "JFT-Basic A2 পূর্ণাঙ্গ প্র্যাকটিস মক টেস্ট ২৮",
+  "titleEn": "JFT-Basic A2 Full Mock Test 28",
+  "kind": "FULL_MOCK",
+  "durationMin": 60,
+  "scaleTo": 250,
+  "passScore": 200,
+  "courseSlug": "jft-pro-mock-test",
+  "sourceUrl": "https://28-mocktest-irodorivai.netlify.app/",
+  "groups": [
+    {
+      "id": "grp_mock28_listen_01",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_1.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "田中さんの家はかいしゃからとおいですよね。毎朝なんじにおきますか?"
+        },
+        {
+          "sp": "B",
+          "jp": "毎朝０５：００じにおきました。かおりさんは?"
+        },
+        {
+          "sp": "A",
+          "jp": "わたしは毎朝０７：００じにおきました。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_02",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_2.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "このあとどうする?"
+        },
+        {
+          "sp": "B",
+          "jp": "どうしたい? もうお腹すいた?"
+        },
+        {
+          "sp": "A",
+          "jp": "まだ、でもあとで本を買いたいんだ。でも本を買う前に下ろしたい。先にATMに行ってもいい?"
+        },
+        {
+          "sp": "B",
+          "jp": "うん、じゃあ行こう。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_03",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_3.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "田中さんの趣味は何ですか？"
+        },
+        {
+          "sp": "B",
+          "jp": "私の趣味はいろいろあります、例えばテニスをしたり料理をしたりしましたが、去年足が痛いので今はもうしていません。旅行なら、高校から始まります。だから毎年一回します。旅行の時おいしい食べ物がたくさんありますから楽しみます。ほしかったら後で作りますよ。"
+        },
+        {
+          "sp": "A",
+          "jp": "本当ですか？ありがとうございました。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_04",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_4.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "このみかんはいくらですか。"
+        },
+        {
+          "sp": "B",
+          "jp": "一つ150円です。"
+        },
+        {
+          "sp": "A",
+          "jp": "リンゴは？"
+        },
+        {
+          "sp": "B",
+          "jp": "一つ120円です。"
+        },
+        {
+          "sp": "A",
+          "jp": "じゃ、これをください。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_05",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_5.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "もしもし。"
+        },
+        {
+          "sp": "B",
+          "jp": "もしもし。これはアシア店です。"
+        },
+        {
+          "sp": "A",
+          "jp": "すみません、今私は駅にいます。また、アシア店に行きたい、でもしりません。"
+        },
+        {
+          "sp": "B",
+          "jp": "はい。えきから、まっすぐ行って、はしをわたって、店はひだりにあります。"
+        },
+        {
+          "sp": "A",
+          "jp": "はいわかった、どうも。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_06",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_6.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "すみません,バスで動物園のまわりをできますか。"
+        },
+        {
+          "sp": "B",
+          "jp": "バスでできません、もうなくなりました。くるまならできて、ガイドがいます。くるまのねだんは３０００えん。"
+        },
+        {
+          "sp": "A",
+          "jp": "たかいですね。"
+        },
+        {
+          "sp": "B",
+          "jp": "じてんしゃでやすかったら、ねだんが３００えん。"
+        },
+        {
+          "sp": "A",
+          "jp": "じてんしゃなら、できません。じゃ。。。できるだけガイドがいます"
+        },
+        {
+          "sp": "B",
+          "jp": "はい。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_07",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_7.mp3",
+      "transcripts": [
+        {
+          "sp": "A",
+          "jp": "A3サイズの紙をご用意ください。"
+        },
+        {
+          "sp": "B",
+          "jp": "わかりました。紙はどこにありますか?"
+        },
+        {
+          "sp": "A",
+          "jp": "テーブルの下。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_08",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_8.mp3",
+      "transcripts": [
+        {
+          "sp": "",
+          "jp": "【モール内の火災に関する注意事項】"
+        },
+        {
+          "sp": "ナレーション",
+          "jp": "モールでかさいがありました。４かいでかさいが発生しました。エレベーターはつかえませんので、かいだんをおりてください。気をつけて、はやくモールから出てください。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_listen_09",
+      "kind": "AUDIO",
+      "passage": null,
+      "audio": "audio/test28/listen_9.mp3",
+      "transcripts": [
+        {
+          "sp": "",
+          "jp": "【勤務日のスケジュールと設備に関する注意】"
+        },
+        {
+          "sp": "ナレーション",
+          "jp": "皆さんに、勤務日のスケジュールと設備についてお知らせします。オフィスでの勤務は木曜日です。工場で働くときは、安全のためにマスクを持っていってください。帽子は工場にありますので、持っていかなくてもいいです。"
+        }
+      ]
+    },
+    {
+      "id": "grp_mock28_read_01",
+      "kind": "PASSAGE",
+      "passage": "<div style=\"background:#faf8f3;border-left:3px solid #b8923a;border-radius:0 6px 6px 0;padding:12px 16px;font-size:14.5px;line-height:1.9;white-space:pre-wrap\">今日の朝、いえのにわにねこがいました。<br/>ねこがかわいいです。<br/>たくさん、写真をとりました。</div>",
+      "audio": null,
+      "transcripts": null
+    },
+    {
+      "id": "grp_mock28_read_02",
+      "kind": "PASSAGE",
+      "passage": "<div style=\"background:#faf8f3;border-left:3px solid #b8923a;border-radius:0 6px 6px 0;padding:12px 16px;font-size:14.5px;line-height:1.9;white-space:pre-wrap\">会社のみんなさん、<br/>来週、マリアさんは国へ帰ります。みんなからのプレゼントをあげようと思っています。ですから、ひとりは500円です。お金はアリさんにあつめてください。<br/>プレゼントは私とありさんがかいますので、みんなさん よろしくお願いします。<br/>さとう</div>",
+      "audio": null,
+      "transcripts": null
+    },
+    {
+      "id": "grp_mock28_read_03",
+      "kind": "PASSAGE",
+      "passage": "<div style=\"background:#faf8f3;border-left:3px solid #b8923a;border-radius:0 6px 6px 0;padding:12px 16px;font-size:14.5px;line-height:1.9;white-space:pre-wrap\">はじめまして、私はポリトです。カンポジア人です。<br/>今はおべんとうのこうじょうで働いています。しゅみは じてんしゃにのることです。先週、自転車を買ったので しゅうまつにじてんしゃであちこち行きました。ゆめは いつか日本中で、いろいろなところへじてんしゃで行きたいです。<br/>日本に来てから、一年間インターネットで日本語を勉強しました。でもたくさんの人とはなしたり、ともだちをつくったりしたくてこの日本語きょうしつにはいりました。みんなさん、よろしくお願いします。</div>",
+      "audio": null,
+      "transcripts": null
+    },
+    {
+      "id": "grp_mock28_read_04",
+      "kind": "PASSAGE",
+      "passage": null,
+      "audio": null,
+      "transcripts": null
+    },
+    {
+      "id": "grp_mock28_read_05",
+      "kind": "PASSAGE",
+      "passage": null,
+      "audio": null,
+      "transcripts": null
+    },
+    {
+      "id": "grp_mock28_read_06",
+      "kind": "PASSAGE",
+      "passage": null,
+      "audio": null,
+      "transcripts": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec_vocab_28",
+      "key": "vocabulary",
+      "title": "文字と語彙 (Script & Vocabulary)",
+      "instructions": "イラストや文章を見て、最も適当なものを1・2・3・4から一つ選んでください。(ছবি ও বাক্য দেখে সবচেয়ে সঠিক উত্তরটি নির্বাচন করুন।)",
+      "questions": [
+        {
+          "id": "q_mock28_001",
+          "sourceId": "voc1",
+          "order": 1,
+          "marks": "5.68",
+          "prompt": "イラストを見て、正しい言葉を選んでください。",
+          "promptBn": null,
+          "image": "images/test28/vocab_1.svg",
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "たちます"
+            },
+            {
+              "id": "B",
+              "text": "すわります"
+            },
+            {
+              "id": "C",
+              "text": "みます"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "ছবিতে ছেলেটি চেয়ারে <b>বসে আছে</b>। তাই সঠিক উত্তর <b>すわります</b> (বসা)। たちます মানে দাঁড়ানো, みます মানে দেখা।"
+        },
+        {
+          "id": "q_mock28_002",
+          "sourceId": "voc2",
+          "order": 2,
+          "marks": "5.68",
+          "prompt": "イラストを見て、正しい言葉を選んでください。",
+          "promptBn": null,
+          "image": "images/test28/vocab_2.svg",
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "眠い"
+            },
+            {
+              "id": "B",
+              "text": "早い"
+            },
+            {
+              "id": "C",
+              "text": "高い"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "ছবিতে দুজন মানুষ <b>হাই তুলছে</b> — এটা ঘুম পাওয়ার লক্ষণ, তাই সঠিক উত্তর <b>眠い（ねむい）</b> (ঘুম পাওয়া)। 早い মানে তাড়াতাড়ি/দ্রুত, 高い মানে উঁচু/দামি।"
+        },
+        {
+          "id": "q_mock28_003",
+          "sourceId": "voc3",
+          "order": 3,
+          "marks": "5.68",
+          "prompt": "空港でともだちに<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "かえります"
+            },
+            {
+              "id": "B",
+              "text": "行きます"
+            },
+            {
+              "id": "C",
+              "text": "あいます"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "এয়ারপোর্টে বন্ধুর সাথে <b>দেখা/সাক্ষাৎ</b> হওয়ার কথা বলা হচ্ছে, তাই সঠিক শব্দ <b>あいます</b> (দেখা হওয়া)। 行きます মানে যাওয়া, かえります মানে ফিরে আসা।"
+        },
+        {
+          "id": "q_mock28_004",
+          "sourceId": "voc4",
+          "order": 4,
+          "marks": "5.68",
+          "prompt": "へやの<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>を消してください。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "カメラ"
+            },
+            {
+              "id": "B",
+              "text": "エアコン"
+            },
+            {
+              "id": "C",
+              "text": "テレビ"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "এই বাক্যে স্বাভাবিকভাবে রুমের কোনো ইলেকট্রনিক যন্ত্র বন্ধ করার কথা বলা হচ্ছে, প্রসঙ্গ অনুযায়ী সঠিক উত্তর <b>エアコン</b> (এসি/এয়ার কন্ডিশনার)।"
+        },
+        {
+          "id": "q_mock28_005",
+          "sourceId": "voc5",
+          "order": 5,
+          "marks": "5.68",
+          "prompt": "まだ勉強していないので、明日のしけんは<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>です。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "わらう"
+            },
+            {
+              "id": "B",
+              "text": "しんぱい"
+            },
+            {
+              "id": "C",
+              "text": "なくなく"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "পড়াশোনা না করায় পরীক্ষার জন্য <b>চিন্তা/দুশ্চিন্তা</b> হওয়ার কথা বলা হচ্ছে, তাই সঠিক উত্তর <b>しんぱい</b> (দুশ্চিন্তা)।"
+        },
+        {
+          "id": "q_mock28_006",
+          "sourceId": "voc6",
+          "order": 6,
+          "marks": "5.68",
+          "prompt": "たんかさんは&lt;u&gt;白い&lt;/u&gt;ハンカチを買いました。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "しろい"
+            },
+            {
+              "id": "B",
+              "text": "あかい"
+            },
+            {
+              "id": "C",
+              "text": "くろい"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "白い পড়া হয় <b>しろい</b> (সাদা)। あかい মানে লাল (赤い), くろい মানে কালো (黒い)।"
+        },
+        {
+          "id": "q_mock28_007",
+          "sourceId": "voc7",
+          "order": 7,
+          "marks": "5.68",
+          "prompt": "このみせに、&lt;u&gt;英語&lt;/u&gt;のメニューがあります。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "えいご"
+            },
+            {
+              "id": "B",
+              "text": "たまご"
+            },
+            {
+              "id": "C",
+              "text": "にほんご"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "英語 পড়া হয় <b>えいご</b> (ইংরেজি ভাষা)। たまご মানে ডিম, にほんご মানে জাপানি ভাষা।"
+        },
+        {
+          "id": "q_mock28_008",
+          "sourceId": "voc8",
+          "order": 8,
+          "marks": "5.68",
+          "prompt": "今、コンビニの&lt;u&gt;店員&lt;/u&gt;としてはたらいています。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "びょういん"
+            },
+            {
+              "id": "B",
+              "text": "てんいん"
+            },
+            {
+              "id": "C",
+              "text": "かいしゃいん"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "店員 পড়া হয় <b>てんいん</b> (দোকানের কর্মচারী)। かいしゃいん মানে কোম্পানির কর্মচারী, びょういん মানে হাসপাতাল।"
+        },
+        {
+          "id": "q_mock28_009",
+          "sourceId": "voc9",
+          "order": 9,
+          "marks": "5.68",
+          "prompt": "ことしの夏休みは<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>です。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "長い"
+            },
+            {
+              "id": "B",
+              "text": "赤い"
+            },
+            {
+              "id": "C",
+              "text": "黒い"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "ছুটির সময়কাল বর্ণনা করতে <b>長い（ながい）</b> (দীর্ঘ) শব্দটি সঠিক। 黒い মানে কালো, 赤い মানে লাল — এগুলো রঙের শব্দ, সময়কাল বোঝাতে অর্থহীন।"
+        },
+        {
+          "id": "q_mock28_010",
+          "sourceId": "voc10",
+          "order": 10,
+          "marks": "5.68",
+          "prompt": "ここでは、けいたいでんわを<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>でください。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "飲まない"
+            },
+            {
+              "id": "B",
+              "text": "使わない"
+            },
+            {
+              "id": "C",
+              "text": "食べない"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "মোবাইল ফোন সংক্রান্ত নিষেধাজ্ঞায় সঠিক শব্দ <b>使わない（つかわない）</b> (ব্যবহার না করা)। 食べない মানে না খাওয়া, 飲まない মানে না পান করা — এগুলো ফোনের সাথে যায় না।"
+        },
+        {
+          "id": "q_mock28_011",
+          "sourceId": "voc11",
+          "order": 11,
+          "marks": "5.70",
+          "prompt": "ここでかいだんを<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>、ひだりです。",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "飲んで"
+            },
+            {
+              "id": "B",
+              "text": "買って"
+            },
+            {
+              "id": "C",
+              "text": "下りて"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "সিঁড়ির সাথে সম্পর্কিত ক্রিয়া <b>下りて（おりて）</b> (নেমে) সঠিক। 飲んで মানে পান করে, 買って মানে কিনে — এগুলো সিঁড়ির সাথে যায় না।"
+        }
+      ]
+    },
+    {
+      "id": "sec_conv_28",
+      "key": "conversation",
+      "title": "会話と表現 (Conversation & Expression)",
+      "instructions": "会話の（　）に入れるのに最もよいものを1・2・3・4から一つ選んでください。(কথোপকথনের শূন্যস্থানে সবচেয়ে উপযুক্ত বাক্যটি বেছে নিন।)",
+      "questions": [
+        {
+          "id": "q_mock28_012",
+          "sourceId": "conv1",
+          "order": 12,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">たなかさんは夜、いつも何をしますか？</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">そうですね。私はよくテレビを<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">そうなんですか。私もです。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "のみます"
+            },
+            {
+              "id": "B",
+              "text": "ねます"
+            },
+            {
+              "id": "C",
+              "text": "みます"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "টিভির সাথে স্বাভাবিকভাবে ব্যবহৃত ক্রিয়া <b>みます</b> (দেখা)। のみます মানে পান করা, ねます মানে ঘুমানো — এগুলো টিভির সাথে যায় না।"
+        },
+        {
+          "id": "q_mock28_013",
+          "sourceId": "conv2",
+          "order": 13,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">ここはひかりこうえんです。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\"><span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>こうえんですね。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">そうです。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "じょずな"
+            },
+            {
+              "id": "B",
+              "text": "しんせつな"
+            },
+            {
+              "id": "C",
+              "text": "しずかな"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "পার্কের বর্ণনায় ব্যাকরণিকভাবে সঠিক ও স্বাভাবিক শব্দ <b>しずかな</b> (শান্ত)। じょずな এবং しんせつな শব্দগুলো এখানে অর্থ ও ব্যাকরণে ঠিক বসে না।"
+        },
+        {
+          "id": "q_mock28_014",
+          "sourceId": "conv3",
+          "order": 14,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">マリアさん、すてきなかばんですね。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">これですか？誕生日にともだちに<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "よみました"
+            },
+            {
+              "id": "B",
+              "text": "もらいました"
+            },
+            {
+              "id": "C",
+              "text": "かりました"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "জন্মদিনে বন্ধুর কাছ থেকে ব্যাগ পাওয়ার কথা বলা হচ্ছে, তাই সঠিক শব্দ <b>もらいました</b> (পেয়েছি/উপহার পেয়েছি)। よみました মানে পড়েছি, かりました মানে ধার নিয়েছি।"
+        },
+        {
+          "id": "q_mock28_015",
+          "sourceId": "conv4",
+          "order": 15,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">すきなきせつは何ですか？</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">春がすきです。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">どうしてですか?</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\"><span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>、日本のさくらがきれいです。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "あたたかくて"
+            },
+            {
+              "id": "B",
+              "text": "さむくて"
+            },
+            {
+              "id": "C",
+              "text": "つめたくて"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "বসন্তকাল (春) এর কারণ ব্যাখ্যায় সঠিক শব্দ <b>あたたかくて</b> (গরম/উষ্ণ হওয়ায়), কারণ বসন্তে আবহাওয়া উষ্ণ হয় এবং সাকুরা ফুল ফোটে। さむくて (ঠান্ডা) ও つめたくて (শীতল) বসন্তের বর্ণনায় উপযুক্ত নয়।"
+        },
+        {
+          "id": "q_mock28_016",
+          "sourceId": "conv5",
+          "order": 16,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">わたしはパンダを見に行こうと思っています。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">あああ、パンダですね。わたしは先週みましたよ。パンダはかわいいですよね。週末はすごくこんでいたので、へいじつ<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">はい。ありがとうございました。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "行ったほうがいいです"
+            },
+            {
+              "id": "B",
+              "text": "来たほうがいいです"
+            },
+            {
+              "id": "C",
+              "text": "みたほうがいいです"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "সপ্তাহান্তে ভিড় থাকায় উপদেশ দেওয়া হচ্ছে যে সপ্তাহের কর্মদিবসে <b>যাওয়া ভালো</b>, তাই সঠিক উত্তর <b>行ったほうがいいです</b>।"
+        },
+        {
+          "id": "q_mock28_017",
+          "sourceId": "conv6",
+          "order": 17,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">さいきんかたがいたいです。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">私もです。かたをあたためるといいそうですよ。わたしは<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>、毎日おふろに入っています。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">そうなんですか。してみます。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "ねるよいに"
+            },
+            {
+              "id": "B",
+              "text": "よくなるように"
+            },
+            {
+              "id": "C",
+              "text": "できるように"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "কাঁধের ব্যথা <b>ভালো হওয়ার জন্য</b> প্রতিদিন গোসল করার কথা বলা হচ্ছে, তাই সঠিক উত্তর <b>よくなるように</b> (ভালো হওয়ার উদ্দেশ্যে)।"
+        },
+        {
+          "id": "q_mock28_018",
+          "sourceId": "conv7",
+          "order": 18,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">またらいしゅう。<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span></span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">じゃ、また。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "さようなら"
+            },
+            {
+              "id": "B",
+              "text": "いただきます"
+            },
+            {
+              "id": "C",
+              "text": "いらさいらさいませ"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "বিদায় নেওয়ার সময় বলা হয় <b>さようなら</b> (বিদায়)। いらっしゃいませ মানে স্বাগতম, いただきます মানে খাবার শুরুর আগে বলা শব্দ।"
+        },
+        {
+          "id": "q_mock28_019",
+          "sourceId": "conv8",
+          "order": 19,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">すみません、<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">いいですよ。</span></div>",
+          "promptBn": null,
+          "image": "images/test28/conv_8.svg",
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "てつだってください"
+            },
+            {
+              "id": "B",
+              "text": "すわってください"
+            },
+            {
+              "id": "C",
+              "text": "とってください"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "ছবিতে ভারী বাক্স বহন করা ব্যক্তিকে দেখানো হয়েছে — সাহায্য চাওয়ার জন্য সঠিক উত্তর <b>てつだってください</b> (সাহায্য করুন)। とってください মানে নিয়ে আসুন, すわってください মানে বসুন।"
+        },
+        {
+          "id": "q_mock28_020",
+          "sourceId": "conv9",
+          "order": 20,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">あのう、<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span></span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">駅に行きたいんですが、町にまよって。。。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">私も駅に行きますよ。いっしょに行きましょう。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">ほんとうですか。ありがとうございます。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "大丈夫ですか"
+            },
+            {
+              "id": "B",
+              "text": "いきますか"
+            },
+            {
+              "id": "C",
+              "text": "わかりますか。"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "অপরিচিত কাউকে রাস্তায় বিভ্রান্ত দেখে এগিয়ে গিয়ে সাহায্য করার আগে স্বাভাবিকভাবে বলা হয় <b>大丈夫ですか</b> (ঠিক আছেন তো?)।"
+        },
+        {
+          "id": "q_mock28_021",
+          "sourceId": "conv10",
+          "order": 21,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">わかやまにおすすめところはどこですか?</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">わかやまなら（けんろくえん）がゆうめいですよ。<span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>行ってみてください。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">はい、行ってみます。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "たぶん"
+            },
+            {
+              "id": "B",
+              "text": "ぜひ"
+            },
+            {
+              "id": "C",
+              "text": "やっと"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "কাউকে কোথাও যাওয়ার জন্য আগ্রহের সাথে উৎসাহ দিতে ব্যবহৃত হয় <b>ぜひ</b> (অবশ্যই/নিশ্চয়ই)। やっと মানে অবশেষে, たぶん মানে সম্ভবত।"
+        },
+        {
+          "id": "q_mock28_022",
+          "sourceId": "conv11",
+          "order": 22,
+          "marks": "5.20",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">すみません、JF銀行のかとうですがアリさんがいますか。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">はい。えー、さとうさんですね</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">かとうです</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\"><span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>、かとうさんですね。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "よみました"
+            },
+            {
+              "id": "B",
+              "text": "わかりました"
+            },
+            {
+              "id": "C",
+              "text": "しつれいしました"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "নাম ভুল বলার পর সংশোধন করে নেওয়ার সময় ভদ্রভাবে বলা হয় <b>しつれいしました</b> (দুঃখিত/ক্ষমা করবেন)। わかりました মানে বুঝেছি — এখানে ভুলের জন্য ক্ষমা চাওয়ার প্রসঙ্গে উপযুক্ত নয়।"
+        },
+        {
+          "id": "q_mock28_023",
+          "sourceId": "conv12",
+          "order": 23,
+          "marks": "5.30",
+          "prompt": "<div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">私はカニの料理を食べたいです。このあたりにありますか？</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\"><span style=\"display:inline-block;min-width:64px;border-bottom:2px dashed #c0392b;color:#c0392b;font-weight:700;text-align:center\">（　）</span>、みどりビルのなかにみせがあると思います。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">A：</span><span style=\"flex:1 1 auto\">みどりビルのなかですね。</span></div><div style=\"display:flex;gap:8px;margin:6px 0;align-items:baseline\"><span style=\"flex:0 0 auto;min-width:20px;font-weight:700;color:#1a2b4a\">B：</span><span style=\"flex:1 1 auto\">あああ、ちょっと待ってください。今、しらべてみます。</span></div>",
+          "promptBn": null,
+          "image": null,
+          "groupId": null,
+          "options": [
+            {
+              "id": "A",
+              "text": "しばらく"
+            },
+            {
+              "id": "B",
+              "text": "たしか"
+            },
+            {
+              "id": "C",
+              "text": "かならず"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "নিশ্চিত না হলেও মনে করার ভঙ্গিতে বলা হয় <b>たしか</b> (মনে হয়/সম্ভবত)। পরের লাইনে 'একটু দেখি' বলাতে বোঝা যায় সে সম্পূর্ণ নিশ্চিত নয়, যা たしか-এর অর্থের সাথে মেলে।"
+        }
+      ]
+    },
+    {
+      "id": "sec_listen_28",
+      "key": "listening",
+      "title": "聴解 (Listening Comprehension)",
+      "instructions": "音声を聞いて、質問に答えてください。音声は2回聞くことができます。(অডিও শুনে প্রশ্নের উত্তর দিন। অডিওটি সর্বোচ্চ ২ বার শুনতে পারবেন।)",
+      "questions": [
+        {
+          "id": "q_mock28_024",
+          "sourceId": "listen1_24",
+          "order": 24,
+          "marks": "5.20",
+          "prompt": "かおりさんなんじおきますか?",
+          "promptBn": "কাওরিসান কখন ঘুম থেকে ওঠেন?",
+          "image": null,
+          "groupId": "grp_mock28_listen_01",
+          "options": [
+            {
+              "id": "A",
+              "text": "07:00"
+            },
+            {
+              "id": "B",
+              "text": "05:30"
+            },
+            {
+              "id": "C",
+              "text": "06:45"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "সংলাপে A (かおりさん) বলেছেন — তিনি প্রতিদিন <b>０７：００</b> তে ওঠেন।"
+        },
+        {
+          "id": "q_mock28_025",
+          "sourceId": "listen2_25",
+          "order": 25,
+          "marks": "5.20",
+          "prompt": "その女は最初に何をしますか?",
+          "promptBn": "মহিলাটি প্রথমে কী করবেন?",
+          "image": null,
+          "groupId": "grp_mock28_listen_02",
+          "options": [
+            {
+              "id": "A",
+              "text": "本を買います"
+            },
+            {
+              "id": "B",
+              "text": "レストランで食べます。"
+            },
+            {
+              "id": "C",
+              "text": "ATMに行きます。"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "মহিলা টাকা তোলার পর বই কেনার কথা বলেছেন, এবং সবার আগে <b>ATM-এ যাওয়ার</b> কথা বলেছেন।"
+        },
+        {
+          "id": "q_mock28_026",
+          "sourceId": "listen3_26",
+          "order": 26,
+          "marks": "5.20",
+          "prompt": "最近、男の趣味は何ですか？",
+          "promptBn": "ছেলেটির বর্তমান শখ কী?",
+          "image": null,
+          "groupId": "grp_mock28_listen_03",
+          "options": [
+            {
+              "id": "A",
+              "text": "バドミントン"
+            },
+            {
+              "id": "B",
+              "text": "料理"
+            },
+            {
+              "id": "C",
+              "text": "テニス"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "পায়ে ব্যথার কারণে টেনিস ছেড়ে দেওয়ার পর এখন তার শখ হলো <b>料理（りょうり）</b> (রান্না করা)।"
+        },
+        {
+          "id": "q_mock28_027",
+          "sourceId": "listen4_27",
+          "order": 27,
+          "marks": "5.20",
+          "prompt": "りんごはひとつでいくらですか?",
+          "promptBn": "আপেলের দাম একটিতে কত?",
+          "image": null,
+          "groupId": "grp_mock28_listen_04",
+          "options": [
+            {
+              "id": "A",
+              "text": "120円"
+            },
+            {
+              "id": "B",
+              "text": "150円"
+            },
+            {
+              "id": "C",
+              "text": "170円"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "কমলার দাম ১৫০ ইয়েন, কিন্তু <b>আপেলের (リンゴ) দাম ১২０ ইয়েন</b> বলা হয়েছে।"
+        },
+        {
+          "id": "q_mock28_028",
+          "sourceId": "listen5_28",
+          "order": 28,
+          "marks": "5.20",
+          "prompt": "アシア店はどこにありますか?",
+          "promptBn": "আশিয়া দোকান কোথায় আছে?",
+          "image": "images/test28/listen_5.jpg",
+          "groupId": "grp_mock28_listen_05",
+          "options": [
+            {
+              "id": "A",
+              "text": "えきから、まっすぐ行って、はしをわたって、店はみぎにあります"
+            },
+            {
+              "id": "B",
+              "text": "えきから、まっすぐ行って、しまをわたって、店はひだりにあります"
+            },
+            {
+              "id": "C",
+              "text": "えきから、まっすぐ行って、はしをわたって、店はひだりにあります"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "দোকানের নির্দেশনা: স্টেশন থেকে সোজা গিয়ে, ব্রিজ পার হয়ে, দোকান <b>বাম পাশে (ひだり)</b> থাকবে।"
+        },
+        {
+          "id": "q_mock28_029",
+          "sourceId": "listen6_29",
+          "order": 29,
+          "marks": "5.20",
+          "prompt": "動物園に行くときは何でしますか?",
+          "promptBn": "চিড়িয়াখানায় যাওয়ার সময় কীভাবে যাবে?",
+          "image": null,
+          "groupId": "grp_mock28_listen_06",
+          "options": [
+            {
+              "id": "A",
+              "text": "バス"
+            },
+            {
+              "id": "B",
+              "text": "自転車"
+            },
+            {
+              "id": "C",
+              "text": "車"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "বাস সার্ভিস বন্ধ, সাইকেল গাইড ছাড়া যায়, কিন্তু গাইড লাগবে বলায় শেষ পর্যন্ত <b>車（くるま）</b> (গাড়ি) ব্যবহার করতে হবে।"
+        },
+        {
+          "id": "q_mock28_030",
+          "sourceId": "listen7_30",
+          "order": 30,
+          "marks": "5.20",
+          "prompt": "紙のサイズは何ですか?",
+          "promptBn": "কাগজের সাইজ কী?",
+          "image": null,
+          "groupId": "grp_mock28_listen_07",
+          "options": [
+            {
+              "id": "A",
+              "text": "A4"
+            },
+            {
+              "id": "B",
+              "text": "A3"
+            },
+            {
+              "id": "C",
+              "text": "A2"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "কাগজের সাইজ <b>A3</b> বলা হয়েছে।"
+        },
+        {
+          "id": "q_mock28_031",
+          "sourceId": "listen7_31",
+          "order": 31,
+          "marks": "5.20",
+          "prompt": "紙はどこですか?",
+          "promptBn": "কাগজ কোথায় আছে?",
+          "image": null,
+          "groupId": "grp_mock28_listen_07",
+          "options": [
+            {
+              "id": "A",
+              "text": "つくえのよこ"
+            },
+            {
+              "id": "B",
+              "text": "テーブルの下"
+            },
+            {
+              "id": "C",
+              "text": "つくえの上"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "কাগজ আছে <b>テーブルの下</b> (টেবিলের নিচে)।"
+        },
+        {
+          "id": "q_mock28_032",
+          "sourceId": "listen8_32",
+          "order": 32,
+          "marks": "5.20",
+          "prompt": "火災は何階で発生しましたか?",
+          "promptBn": "আগুন কোন তলায় লেগেছে?",
+          "image": null,
+          "groupId": "grp_mock28_listen_08",
+          "options": [
+            {
+              "id": "A",
+              "text": "3かい"
+            },
+            {
+              "id": "B",
+              "text": "4かい"
+            },
+            {
+              "id": "C",
+              "text": "2かい"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "আগুন লেগেছে <b>４かい</b> (চতুর্থ তলায়)।"
+        },
+        {
+          "id": "q_mock28_033",
+          "sourceId": "listen8_33",
+          "order": 33,
+          "marks": "5.20",
+          "prompt": "エレベーターがつかえないから、かいだんを(。。。)",
+          "promptBn": "লিফট কাজ করছে না, তাই সিঁড়ি দিয়ে কী করতে হবে?",
+          "image": null,
+          "groupId": "grp_mock28_listen_08",
+          "options": [
+            {
+              "id": "A",
+              "text": "下ります（さがります）"
+            },
+            {
+              "id": "B",
+              "text": "知ります"
+            },
+            {
+              "id": "C",
+              "text": "乗ります"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "লিফট কাজ করছে না, তাই সিঁড়ি দিয়ে <b>下ります（さがります）</b> (নামতে হবে)।"
+        },
+        {
+          "id": "q_mock28_034",
+          "sourceId": "listen9_34",
+          "order": 34,
+          "marks": "5.20",
+          "prompt": "オフィスで働くのはいつですか?",
+          "promptBn": "অফিসে কাজ করার দিন কোনটি?",
+          "image": null,
+          "groupId": "grp_mock28_listen_09",
+          "options": [
+            {
+              "id": "A",
+              "text": "日曜日"
+            },
+            {
+              "id": "B",
+              "text": "水曜日"
+            },
+            {
+              "id": "C",
+              "text": "木曜日"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "অফিসে কাজ করার দিন <b>木曜日（もくようび）</b> (বৃহস্পতিবার)।"
+        },
+        {
+          "id": "q_mock28_035",
+          "sourceId": "listen9_35",
+          "order": 35,
+          "marks": "5.30",
+          "prompt": "工場で働くときは何を持っていきますか?",
+          "promptBn": "কারখানায় কাজ করার সময় কী নিয়ে যেতে হবে?",
+          "image": null,
+          "groupId": "grp_mock28_listen_09",
+          "options": [
+            {
+              "id": "A",
+              "text": "帽子"
+            },
+            {
+              "id": "B",
+              "text": "帽子とマスク"
+            },
+            {
+              "id": "C",
+              "text": "マスク"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "কারখানায় কাজের সময় নিয়ে যেতে হবে <b>マスク</b> — টুপি কারখানাতেই থাকে, নিয়ে যাওয়া লাগে না।"
+        }
+      ]
+    },
+    {
+      "id": "sec_read_28",
+      "key": "reading",
+      "title": "読解 (Reading Comprehension)",
+      "instructions": "文章や案内を読んで、質問に答えてください。(নোটিশ বা লেখাটি পড়ে সঠিক উত্তরটি বেছে নিন।)",
+      "questions": [
+        {
+          "id": "q_mock28_036",
+          "sourceId": "read1_36",
+          "order": 36,
+          "marks": "5.20",
+          "prompt": "ねこはどこにいますか?",
+          "promptBn": "বিড়ালটি কোথায় আছে?",
+          "image": null,
+          "groupId": "grp_mock28_read_01",
+          "options": [
+            {
+              "id": "A",
+              "text": "にわ"
+            },
+            {
+              "id": "B",
+              "text": "しま"
+            },
+            {
+              "id": "C",
+              "text": "道"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "বাক্যে স্পষ্ট বলা আছে বিড়ালটি <b>にわ</b> (বাড়ির আঙিনা/বাগানে) ছিল।"
+        },
+        {
+          "id": "q_mock28_037",
+          "sourceId": "read1_37",
+          "order": 37,
+          "marks": "5.20",
+          "prompt": "あのひとはなにをしていますか?",
+          "promptBn": "সে কী করছে?",
+          "image": null,
+          "groupId": "grp_mock28_read_01",
+          "options": [
+            {
+              "id": "A",
+              "text": "ねこをとって"
+            },
+            {
+              "id": "B",
+              "text": "いえをたて"
+            },
+            {
+              "id": "C",
+              "text": "写真をとって"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "লেখক অনেক <b>写真をとって</b> (ছবি তুলেছেন)।"
+        },
+        {
+          "id": "q_mock28_038",
+          "sourceId": "read2_38",
+          "order": 38,
+          "marks": "5.20",
+          "prompt": "みんなさんが何をしますか。",
+          "promptBn": "সবাই কী করবে?",
+          "image": null,
+          "groupId": "grp_mock28_read_02",
+          "options": [
+            {
+              "id": "A",
+              "text": "お金をもらいます"
+            },
+            {
+              "id": "B",
+              "text": "何もしません"
+            },
+            {
+              "id": "C",
+              "text": "プレゼントをあげます"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "মারিয়ার দেশে ফেরার আগে সবাই মিলে চাঁদা তুলে <b>প্রেজেন্ট দেবে (プレゼントをあげます)</b>।"
+        },
+        {
+          "id": "q_mock28_039",
+          "sourceId": "read2_39",
+          "order": 39,
+          "marks": "5.20",
+          "prompt": "お金はだれにあつめますか?",
+          "promptBn": "টাকা কার কাছে জমা দিতে হবে?",
+          "image": null,
+          "groupId": "grp_mock28_read_02",
+          "options": [
+            {
+              "id": "A",
+              "text": "アリさん"
+            },
+            {
+              "id": "B",
+              "text": "イルハムさん"
+            },
+            {
+              "id": "C",
+              "text": "ケフィンさん"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "টাকা জমা দিতে হবে <b>アリさん</b>-এর কাছে।"
+        },
+        {
+          "id": "q_mock28_040",
+          "sourceId": "read3_40",
+          "order": 40,
+          "marks": "5.20",
+          "prompt": "いつか何をしたいことは何ですか?",
+          "promptBn": "একদিন তিনি কী করতে চান?",
+          "image": null,
+          "groupId": "grp_mock28_read_03",
+          "options": [
+            {
+              "id": "A",
+              "text": "日本に行きます"
+            },
+            {
+              "id": "B",
+              "text": "自転車でいろいろところへいきたいです"
+            },
+            {
+              "id": "C",
+              "text": "日本語を勉強します"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "লেখকের স্বপ্ন হলো <b>সাইকেলে জাপানের বিভিন্ন জায়গায় যাওয়া</b>।"
+        },
+        {
+          "id": "q_mock28_041",
+          "sourceId": "read3_41",
+          "order": 41,
+          "marks": "5.20",
+          "prompt": "日本語をどうやって勉強しましたか?",
+          "promptBn": "তিনি কীভাবে জাপানি ভাষা শিখেছেন?",
+          "image": null,
+          "groupId": "grp_mock28_read_03",
+          "options": [
+            {
+              "id": "A",
+              "text": "学校で勉強しました"
+            },
+            {
+              "id": "B",
+              "text": "テレビで勉強しました"
+            },
+            {
+              "id": "C",
+              "text": "インターネットで勉強しました"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "লেখক প্রথমে এক বছর <b>ইন্টারনেটে</b> জাপানি ভাষা শিখেছেন।"
+        },
+        {
+          "id": "q_mock28_042",
+          "sourceId": "read4_42",
+          "order": 42,
+          "marks": "5.20",
+          "prompt": "タクシーはどこですか?",
+          "promptBn": "ট্যাক্সি স্ট্যান্ড কোথায়?",
+          "image": "images/test28/read_4.jpg",
+          "groupId": "grp_mock28_read_04",
+          "options": [
+            {
+              "id": "A",
+              "text": "いりぐち"
+            },
+            {
+              "id": "B",
+              "text": "ひがしぐち"
+            },
+            {
+              "id": "C",
+              "text": "みなみぐち"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "তালিকায় タクシーのりば (ট্যাক্সি স্টপ) আছে <b>東口（ひがしぐち）</b> এর নিচে।"
+        },
+        {
+          "id": "q_mock28_043",
+          "sourceId": "read4_43",
+          "order": 43,
+          "marks": "5.20",
+          "prompt": "南口何時までですか?",
+          "promptBn": "দক্ষিণ গেট কখন পর্যন্ত খোলা?",
+          "image": "images/test28/read_4.jpg",
+          "groupId": "grp_mock28_read_04",
+          "options": [
+            {
+              "id": "A",
+              "text": "22時"
+            },
+            {
+              "id": "B",
+              "text": "11時"
+            },
+            {
+              "id": "C",
+              "text": "12時"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "南口 খোলা থাকে ০৫:০০ থেকে <b>২২：০০</b> পর্যন্ত।"
+        },
+        {
+          "id": "q_mock28_044",
+          "sourceId": "read5_44",
+          "order": 44,
+          "marks": "5.20",
+          "prompt": "会議は何回ありますか?",
+          "promptBn": "ক্লাস কতবার হবে?",
+          "image": "images/test28/read_5.jpg",
+          "groupId": "grp_mock28_read_05",
+          "options": [
+            {
+              "id": "A",
+              "text": "3回"
+            },
+            {
+              "id": "B",
+              "text": "1回"
+            },
+            {
+              "id": "C",
+              "text": "2回"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "ফ্লায়ারে লেখা আছে 全3回 — মোট <b>৩ বার</b>।"
+        },
+        {
+          "id": "q_mock28_045",
+          "sourceId": "read5_45",
+          "order": 45,
+          "marks": "5.20",
+          "prompt": "習うときに持っていくものはなんですか?",
+          "promptBn": "ক্লাসে যাওয়ার সময় কী আনতে হবে?",
+          "image": "images/test28/read_5.jpg",
+          "groupId": "grp_mock28_read_05",
+          "options": [
+            {
+              "id": "A",
+              "text": "コト"
+            },
+            {
+              "id": "B",
+              "text": "ネクタイ"
+            },
+            {
+              "id": "C",
+              "text": "くつした"
+            }
+          ],
+          "correctOptionId": "C",
+          "explanationBn": "持ち物 (নিয়ে আসার জিনিস) হিসেবে লেখা আছে <b>くつした</b> (মোজা)।"
+        },
+        {
+          "id": "q_mock28_046",
+          "sourceId": "read6_46",
+          "order": 46,
+          "marks": "5.20",
+          "prompt": "最も多く購入されている食品は何ですか?",
+          "promptBn": "সবচেয়ে বেশি বিক্রি হওয়া খাবার কোনটি?",
+          "image": "images/test28/read_6.svg",
+          "groupId": "grp_mock28_read_06",
+          "options": [
+            {
+              "id": "A",
+              "text": "ぎゅうにく"
+            },
+            {
+              "id": "B",
+              "text": "ロースかつ定食"
+            },
+            {
+              "id": "C",
+              "text": "やきとり"
+            }
+          ],
+          "correctOptionId": "B",
+          "explanationBn": "কার্ডে দেখানো হয়েছে <b>ロースかつ定食</b> সবচেয়ে জনপ্রিয়/বেশি বিক্রিত খাবার।"
+        },
+        {
+          "id": "q_mock28_047",
+          "sourceId": "read6_47",
+          "order": 47,
+          "marks": "5.30",
+          "prompt": "そこで食事をするとどんなサービスを受けられますか?",
+          "promptBn": "সেখানে খাবার খেলে কী সুবিধা পাওয়া যায়?",
+          "image": "images/test28/read_6.svg",
+          "groupId": "grp_mock28_read_06",
+          "options": [
+            {
+              "id": "A",
+              "text": "すきなみそしるが選べます"
+            },
+            {
+              "id": "B",
+              "text": "みず"
+            },
+            {
+              "id": "C",
+              "text": "くだものがある"
+            }
+          ],
+          "correctOptionId": "A",
+          "explanationBn": "কার্ডে লেখা আছে অর্ডারের সময় <b>পছন্দের みそしる</b> (মিসো স্যুপ) বেছে নেওয়া যায়।"
+        }
+      ]
+    }
+  ]
+}

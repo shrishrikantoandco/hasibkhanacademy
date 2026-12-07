@@ -11,7 +11,11 @@
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "scrape:mocks": "tsx scripts/scrape-mock-tests.ts",
+    "audio:mocks": "tsx scripts/generate-mock-audio.ts",
+    "upload:mocks": "tsx scripts/upload-mock-assets.ts",
+    "seed:mocks": "tsx prisma/seeds/mock_tests_22_28.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",
@@ -37,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@breezystack/lamejs": "1.2.7",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/react": "^16.3.3",
     "@types/bcryptjs": "^3.0.0",
@@ -46,6 +51,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "msedge-tts": "2.1.1",
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
@@ -60,7 +66,8 @@
       "@prisma/client",
       "@prisma/engines",
       "prisma"
-    ]
+    ],
+    "ignoredBuiltDependencies": ["msedge-tts"]
   },
   "packageManager": "pnpm@12.18.0"
 }
