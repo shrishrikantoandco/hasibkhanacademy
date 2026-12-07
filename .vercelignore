@@ -2,3 +2,5 @@ Hasib khan Sensei ハシブ カーン先生
 .kilo
 .env
 .env.local
+.cache/
+.next/
