@@ -108,10 +108,20 @@ export function StudentsClient({
   const [selectedStatusFilter, setSelectedStatusFilter] = React.useState<"ALL" | "ACTIVE" | "PENDING" | "NONE">("ALL");
 
   // Modals state
+  const [createModalOpen, setCreateModalOpen] = React.useState(
+    searchParams.get("action") === "create"
+  );
   const [enrollModalOpen, setEnrollModalOpen] = React.useState(
     searchParams.get("action") === "enroll"
   );
   const [activeStudentForDrawer, setActiveStudentForDrawer] = React.useState<StudentItem | null>(null);
+
+  // Create-Only Student Form State
+  const [createName, setCreateName] = React.useState("");
+  const [createPhone, setCreatePhone] = React.useState("");
+  const [createEmail, setCreateEmail] = React.useState("");
+  const [createPassword, setCreatePassword] = React.useState("");
+  const [createSendEmail, setCreateSendEmail] = React.useState(true);
 
   // Enrollment Form State
   const [studentMode, setStudentMode] = React.useState<"new" | "existing">("new");
@@ -181,6 +191,54 @@ export function StudentsClient({
   const activeStudentsCount = students.filter((s) => s.hasFullAccess).length;
   const pendingStudentsCount = students.filter((s) => s.isPending).length;
   const noCourseStudentsCount = students.filter((s) => s.enrollments.length === 0).length;
+
+  // Handle Standalone Student Creation (without course or payment)
+  const handleCreateStudentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setNotification(null);
+
+    try {
+      const res = await fetch("/api/admin/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          createOnly: true,
+          name: createName,
+          phone: createPhone || undefined,
+          email: createEmail || undefined,
+          password: createPassword || undefined,
+          sendEmail: createSendEmail,
+        }),
+      });
+
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Failed to create student");
+
+      setNotification({
+        message: data.message + (data.tempPassword ? ` [অস্থায়ী পাসওয়ার্ড: ${data.tempPassword}]` : ""),
+        type: "success",
+      });
+
+      setCreateModalOpen(false);
+      setCreateName("");
+      setCreatePhone("");
+      setCreateEmail("");
+      setCreatePassword("");
+      router.refresh();
+
+      const fetchRes = await fetch("/api/admin/students");
+      const fetchData = await fetchRes.json();
+      if (fetchData.success) {
+        setStudents(fetchData.students);
+      }
+    } catch (err: unknown) {
+      const error = err as Error;
+      setNotification({ message: error.message, type: "error" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   // Handle Enrollment Submission
   const handleEnrollSubmit = async (e: React.FormEvent) => {
@@ -334,13 +392,23 @@ export function StudentsClient({
           </p>
         </div>
 
-        <button
-          onClick={() => setEnrollModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold shadow-sm transition-all"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>{isBn ? "নতুন শিক্ষার্থী ভর্তি করান" : "Enroll New Student"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setCreateModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]/50 text-[var(--foreground)] text-xs font-bold shadow-xs transition-all"
+          >
+            <UserPlus className="w-4 h-4 text-[var(--primary)]" />
+            <span>{isBn ? "নতুন শিক্ষার্থী তৈরি" : "Create Student"}</span>
+          </button>
+
+          <button
+            onClick={() => setEnrollModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold shadow-sm transition-all"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>{isBn ? "নতুন শিক্ষার্থী ভর্তি করান" : "Enroll New Student"}</span>
+          </button>
+        </div>
       </div>
 
       {/* KPI Stats Cards */}
@@ -636,6 +704,145 @@ export function StudentsClient({
           </div>
         )}
       </div>
+
+      {/* ========================================================================= */}
+      {/* MODAL 0: CREATE STUDENT ONLY (NO COURSE / NO PAYMENT)                    */}
+      {/* ========================================================================= */}
+      {createModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5 shadow-2xl animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[var(--primary-tint)] text-[var(--primary)] flex items-center justify-center font-bold">
+                  <UserPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-[var(--foreground)]">
+                    {isBn ? "নতুন শিক্ষার্থী অ্যাকাউন্ট তৈরি" : "Create Student Account"}
+                  </h3>
+                  <span className="text-xs text-[var(--muted-foreground)]">
+                    {isBn
+                      ? "কোর্স এনরোলমেন্ট বা পেমেন্ট ছাড়াই শিক্ষার্থী তৈরি করুন"
+                      : "Create a student anytime without course enrollment or payment"}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setCreateModalOpen(false)}
+                className="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateStudentSubmit} className="space-y-4">
+              <div className="space-y-3 p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+                <div>
+                  <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
+                    {isBn ? "শিক্ষার্থীর নাম *" : "Student Name *"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={createName}
+                    onChange={(e) => setCreateName(e.target.value)}
+                    placeholder="e.g. Tanvir Hasan"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-hidden"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
+                      {isBn ? "ফোন নম্বর (হোয়াটসঅ্যাপ)" : "Phone (WhatsApp)"}
+                    </label>
+                    <input
+                      type="tel"
+                      value={createPhone}
+                      onChange={(e) => setCreatePhone(e.target.value)}
+                      placeholder="017XXXXXXXX"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-hidden"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
+                      {isBn ? "ইমেইল" : "Email"}
+                    </label>
+                    <input
+                      type="email"
+                      value={createEmail}
+                      onChange={(e) => setCreateEmail(e.target.value)}
+                      placeholder="student@example.com"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-[var(--muted-foreground)]">
+                  {isBn
+                    ? "ফোন নম্বর অথবা ইমেইল — অন্তত একটি প্রদান করা বাধ্যতামূলক।"
+                    : "Provide at least a phone number or an email address."}
+                </p>
+
+                <div>
+                  <label className="block text-xs font-bold text-[var(--foreground)] mb-1">
+                    {isBn ? "পাসওয়ার্ড (ঐচ্ছিক)" : "Password (Optional)"}
+                  </label>
+                  <input
+                    type="text"
+                    value={createPassword}
+                    onChange={(e) => setCreatePassword(e.target.value)}
+                    placeholder={isBn ? "খালি রাখলে অস্থায়ী পাসওয়ার্ড তৈরি হবে" : "Leave blank to auto-generate"}
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--surface)] border border-[var(--border)] text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-hidden"
+                  />
+                </div>
+
+                <div className="pt-1">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[var(--foreground)]">
+                    <input
+                      type="checkbox"
+                      checked={createSendEmail}
+                      onChange={(e) => setCreateSendEmail(e.target.checked)}
+                      className="rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--primary)]"
+                    />
+                    <span>
+                      {isBn
+                        ? "ইমেইল থাকলে অনবোর্ডিং ইমেইল পাঠান"
+                        : "Send onboarding email (if email is provided)"}
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-[var(--border)]">
+                <button
+                  type="button"
+                  onClick={() => setCreateModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors"
+                >
+                  {isBn ? "বাতিল" : "Cancel"}
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !createName.trim() || (!createPhone.trim() && !createEmail.trim())}
+                  className="px-5 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                >
+                  {isSubmitting
+                    ? isBn
+                      ? "তৈরি হচ্ছে..."
+                      : "Creating..."
+                    : isBn
+                    ? "শিক্ষার্থী তৈরি করুন"
+                    : "Create Student"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* MODAL 1: ENROLLMENT FLOW MODAL (NEW OR EXISTING STUDENT)                   */}

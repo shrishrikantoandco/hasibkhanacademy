@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { sendWelcomeEmail } from "@/lib/mailer";
+import { sendWelcomeEmail, sendStudentOnboardingEmail } from "@/lib/mailer";
 
 // GET /api/admin/students - List students with filter and metrics
 export async function GET(req: Request) {
@@ -145,7 +145,7 @@ export async function GET(req: Request) {
   }
 }
 
-// POST /api/admin/students - Admin Enrollment Flow (New or Existing Student)
+// POST /api/admin/students - Create a Student (Standalone or with Course Enrollment)
 export async function POST(req: Request) {
   try {
   const admin = await requireAdmin();
@@ -153,11 +153,13 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const {
+      createOnly = false,
       studentType, // "new" | "existing"
       userId: providedUserId,
       name,
       phone,
       email,
+      password,
       courseId,
       batchId,
       accessType = "FULL_ACCESS", // "FULL_ACCESS" | "PENDING" | "SCHOLARSHIP"
@@ -167,8 +169,70 @@ export async function POST(req: Request) {
       sendEmail = true,
     } = body;
 
-    if (!courseId) {
-      return NextResponse.json({ success: false, error: "Course is required" }, { status: 400 });
+    const cleanName = typeof name === "string" ? name.trim() : "";
+    const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+    const cleanEmail = typeof email === "string" ? email.trim() : "";
+    const cleanPassword = typeof password === "string" ? password.trim() : "";
+
+    // Standalone student creation without course enrollment or payment details
+    if (createOnly || !courseId) {
+      if (!cleanName || (!cleanPhone && !cleanEmail)) {
+        return NextResponse.json(
+          { success: false, error: "Student name and phone or email are required" },
+          { status: 400 }
+        );
+      }
+
+      const existingUser = await prisma.user.findFirst({
+        where: {
+          OR: [
+            ...(cleanPhone ? [{ phone: cleanPhone }] : []),
+            ...(cleanEmail ? [{ email: cleanEmail }] : []),
+          ],
+        },
+      });
+
+      if (existingUser) {
+        return NextResponse.json(
+          { success: false, error: "এই ফোন নম্বর বা ইমেইল দিয়ে ইতিমধ্যে শিক্ষার্থী নিবন্ধিত রয়েছে।" },
+          { status: 409 }
+        );
+      }
+
+      const tempPassword = cleanPassword ? "" : "HKA" + Math.floor(100000 + Math.random() * 900000);
+      const passwordHash = await bcrypt.hash(cleanPassword || tempPassword, 10);
+
+      const newUser = await prisma.user.create({
+        data: {
+          name: cleanName,
+          phone: cleanPhone || null,
+          email: cleanEmail || null,
+          passwordHash,
+          role: "STUDENT",
+          emailVerifiedAt: cleanEmail ? new Date() : null,
+        },
+        select: {
+          id: true,
+          name: true,
+          phone: true,
+          email: true,
+          createdAt: true,
+        },
+      });
+
+      if (sendEmail && newUser.email) {
+        sendStudentOnboardingEmail({
+          to: newUser.email,
+          name: newUser.name,
+        }).catch((err) => console.error("Admin student creation email error:", err));
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: `শিক্ষার্থী ${newUser.name}-এর অ্যাকাউন্ট তৈরি হয়েছে!`,
+        student: newUser,
+        tempPassword: tempPassword || null,
+      });
     }
 
     const course = await prisma.course.findUnique({
@@ -183,7 +247,7 @@ export async function POST(req: Request) {
     let studentTempPassword = "";
 
     if (studentType === "new" || !finalUserId) {
-      if (!name || (!phone && !email)) {
+      if (!cleanName || (!cleanPhone && !cleanEmail)) {
         return NextResponse.json(
           { success: false, error: "Student name and phone or email are required" },
           { status: 400 }
@@ -194,8 +258,8 @@ export async function POST(req: Request) {
       const existingUser = await prisma.user.findFirst({
         where: {
           OR: [
-            ...(phone ? [{ phone }] : []),
-            ...(email ? [{ email }] : []),
+            ...(cleanPhone ? [{ phone: cleanPhone }] : []),
+            ...(cleanEmail ? [{ email: cleanEmail }] : []),
           ],
         },
       });
@@ -208,12 +272,12 @@ export async function POST(req: Request) {
 
         const newUser = await prisma.user.create({
           data: {
-            name,
-            phone: phone || null,
-            email: email || null,
+            name: cleanName,
+            phone: cleanPhone || null,
+            email: cleanEmail || null,
             passwordHash,
             role: "STUDENT",
-            emailVerifiedAt: email ? new Date() : null,
+            emailVerifiedAt: cleanEmail ? new Date() : null,
           },
         });
         finalUserId = newUser.id;
