@@ -1389,6 +1389,8 @@ export function TestEditorClient({
                                   <QuestionMorePopover
                                     tq={tq}
                                     aiBusy={aiBusyKey !== null}
+                                    uploadingKey={uploadingKey}
+                                    onUploadImage={(file, key) => uploadMedia(file, "test-option-image", key)}
                                     onClose={() => setOpenMoreTqId(null)}
                                     onMutate={(fn) => mutateAndSaveQuestion(tq, fn)}
                                     onRunAi={async (task) => {
@@ -1938,17 +1940,22 @@ function SectionMarksPopover({
 function QuestionMorePopover({
   tq,
   aiBusy,
+  uploadingKey,
+  onUploadImage,
   onClose,
   onMutate,
   onRunAi,
 }: {
   tq: TestQuestion;
   aiBusy: boolean;
+  uploadingKey: string | null;
+  onUploadImage: (file: File, key: string) => Promise<string>;
   onClose: () => void;
   onMutate: (fn: (curr: TestQuestion) => TestQuestion) => void;
   onRunAi: (task: "improve_prompt" | "generate_explanation_bn" | "generate_tags") => Promise<void>;
 }) {
   const q = tq.question;
+  const [optUploadErr, setOptUploadErr] = React.useState<string | null>(null);
   return (
     <div className="absolute right-0 top-full z-30 mt-1.5 w-80 max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xl space-y-3 text-xs">
       <div className="flex items-center justify-between">
@@ -2056,22 +2063,56 @@ function QuestionMorePopover({
                 }
                 className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-[11px] font-mono"
               />
-              <input
-                type="text"
-                placeholder="Image URL"
-                defaultValue={opt.imageUrl || ""}
-                onBlur={(e) =>
-                  onMutate((curr) => {
-                    const opts = [...curr.question.content.options];
-                    opts[oi] = { ...opts[oi], imageUrl: e.target.value.trim() || null };
-                    return { ...curr, question: { ...curr.question, content: { options: opts } } };
-                  })
-                }
-                className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-[11px]"
-              />
+              <div className="flex items-center gap-1.5">
+                {opt.imageUrl && (
+                  <img
+                    src={opt.imageUrl}
+                    alt=""
+                    className="h-7 w-7 rounded border border-[var(--border)] object-cover shrink-0"
+                  />
+                )}
+                <div className="flex flex-1 items-center justify-between gap-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--muted-foreground)]">
+                  <MediaUploadLink
+                    label={opt.imageUrl ? "Replace" : "Upload image"}
+                    accept="image/*"
+                    busy={uploadingKey === `${tq.testQuestionId}-opt-${oi}-image`}
+                    icon={<ImageIcon className="w-3 h-3" />}
+                    onFile={async (f) => {
+                      setOptUploadErr(null);
+                      try {
+                        const url = await onUploadImage(f, `${tq.testQuestionId}-opt-${oi}-image`);
+                        onMutate((curr) => {
+                          const opts = [...curr.question.content.options];
+                          opts[oi] = { ...opts[oi], imageUrl: url };
+                          return { ...curr, question: { ...curr.question, content: { options: opts } } };
+                        });
+                      } catch (err: unknown) {
+                        setOptUploadErr(err instanceof Error ? err.message : "Upload failed");
+                      }
+                    }}
+                  />
+                  {opt.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onMutate((curr) => {
+                          const opts = [...curr.question.content.options];
+                          opts[oi] = { ...opts[oi], imageUrl: null };
+                          return { ...curr, question: { ...curr.question, content: { options: opts } } };
+                        })
+                      }
+                      className="text-rose-600 hover:underline"
+                      title="Remove option image"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         ))}
+        {optUploadErr && <p className="text-[11px] text-rose-600">{optUploadErr}</p>}
       </div>
 
       <div className="flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-2">

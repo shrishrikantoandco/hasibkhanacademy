@@ -98,50 +98,61 @@ export function SuccessStoriesClient({
   const [uploadingImage, setUploadingImage] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const galleryFileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const headerFileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
     setUploadingImage(true);
     setErrorMsg(null);
     try {
-      const data = new FormData();
-      data.append("file", file);
-      data.append("purpose", "success-story");
+      const uploadedItems: HostedImage[] = [];
+      let lastUrl = "";
+      let lastPublicId = "";
 
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: data,
-      });
+      for (const file of files) {
+        const data = new FormData();
+        data.append("file", file);
+        data.append("purpose", "success-story");
 
-      const result = await res.json();
-      if (!res.ok || !result.success) {
-        throw new Error(result.error || "Upload failed");
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: data,
+        });
+
+        const result = await res.json();
+        if (!res.ok || !result.success) {
+          throw new Error(result.error || "Upload failed");
+        }
+
+        lastUrl = result.url;
+        lastPublicId = result.publicId;
+        uploadedItems.push({
+          filename: file.name,
+          public_id: result.publicId,
+          secure_url: result.url,
+          width: result.width,
+          height: result.height,
+          bytes: result.bytes,
+        });
       }
 
-      setFormData((prev) => ({
-        ...prev,
-        imageUrl: result.url,
-        publicId: result.publicId,
-      }));
+      if (lastUrl) {
+        setFormData((prev) => ({
+          ...prev,
+          imageUrl: lastUrl,
+          publicId: lastPublicId,
+        }));
+      }
 
-      const newItem: HostedImage = {
-        filename: file.name,
-        public_id: result.publicId,
-        secure_url: result.url,
-        width: result.width,
-        height: result.height,
-        bytes: result.bytes,
-      };
-
-      setGalleryList((prev) => [newItem, ...prev]);
+      setGalleryList((prev) => [...uploadedItems.reverse(), ...prev]);
       setSuccessMsg(
         isBn
-          ? "ছবি সফলভাবে ক্লাউডিনারিতে আপলোড হয়েছে!"
-          : "Image uploaded to Cloudinary successfully!"
+          ? `${uploadedItems.length}টি ছবি সফলভাবে ক্লাউডিনারিতে আপলোড হয়েছে!`
+          : `${uploadedItems.length} image${uploadedItems.length > 1 ? "s" : ""} uploaded to Cloudinary successfully!`
       );
-      setTimeout(() => setSuccessMsg(null), 3000);
+      setTimeout(() => setSuccessMsg(null), 3500);
     } catch (err: any) {
       setErrorMsg(err.message || "Failed to upload image");
     } finally {
@@ -269,8 +280,8 @@ export function SuccessStoriesClient({
       if (!formData.title.trim() || !formData.story.trim() || !formData.imageUrl.trim()) {
         throw new Error(
           isBn
-            ? "শিরোনাম, বিস্তারিত গল্প এবং ছবির লিংক আবশ্যক।"
-            : "Title, story details, and image URL are required."
+            ? "শিরোনাম, বিস্তারিত গল্প এবং শিক্ষার্থীর ছবি আবশ্যক।"
+            : "Title, story details, and student photo are required."
         );
       }
 
@@ -371,7 +382,44 @@ export function SuccessStoriesClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 relative z-10 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 relative z-10 shrink-0">
+          <input
+            ref={headerFileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={uploadingImage}
+            onClick={() => headerFileInputRef.current?.click()}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md font-bold text-sm shadow-sm transition-all active:scale-95 disabled:opacity-60"
+          >
+            {uploadingImage ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Upload className="w-4 h-4" />
+            )}
+            {uploadingImage
+              ? isBn
+                ? "আপলোড হচ্ছে..."
+                : "Uploading..."
+              : isBn
+              ? "নতুন ছবি আপলোড"
+              : "Upload New Images"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsGalleryOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-md font-bold text-sm shadow-sm transition-all active:scale-95"
+          >
+            <ImageIcon className="w-4 h-4" />
+            {isBn ? `গ্যালারি (${galleryList.length})` : `Gallery (${galleryList.length})`}
+          </button>
+
           <button
             onClick={openCreateModal}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-bold text-sm shadow-md transition-all active:scale-95"
@@ -398,6 +446,15 @@ export function SuccessStoriesClient({
         </div>
       )}
 
+      {errorMsg && !isFormOpen && (
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center justify-between">
+          <span className="text-sm font-semibold">{errorMsg}</span>
+          <button onClick={() => setErrorMsg(null)}>
+            <X className="w-4 h-4 text-rose-600" />
+          </button>
+        </div>
+      )}
+
       {/* Stats bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
@@ -418,7 +475,7 @@ export function SuccessStoriesClient({
           <p className="text-xs font-medium text-[var(--muted)]">
             {isBn ? "ক্লাউডিনারি হোস্টেড ছবি" : "Cloudinary Images"}
           </p>
-          <p className="text-2xl font-black text-indigo-600 mt-1">{hostedImages.length}</p>
+          <p className="text-2xl font-black text-indigo-600 mt-1">{galleryList.length}</p>
         </div>
         <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
           <p className="text-xs font-medium text-[var(--muted)]">
@@ -772,7 +829,7 @@ export function SuccessStoriesClient({
                   {isBn ? "শিক্ষার্থীর ছবি *" : "Student Photo *"}
                 </label>
                 <div className="flex flex-col sm:flex-row items-center gap-3">
-                  {formData.imageUrl && (
+                  {formData.imageUrl ? (
                     <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-[var(--border)] shrink-0 bg-slate-900">
                       <Image
                         src={formData.imageUrl}
@@ -781,18 +838,13 @@ export function SuccessStoriesClient({
                         className="object-cover"
                       />
                     </div>
+                  ) : (
+                    <div className="w-20 h-20 rounded-xl border border-dashed border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] shrink-0 bg-[var(--background)]">
+                      <ImageIcon className="w-6 h-6" />
+                    </div>
                   )}
 
                   <div className="flex-1 w-full space-y-2">
-                    <input
-                      type="url"
-                      required
-                      value={formData.imageUrl}
-                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                      placeholder="https://res.cloudinary.com/..."
-                      className="w-full px-3.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)] text-[var(--foreground)]"
-                    />
-
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         ref={fileInputRef}
@@ -948,6 +1000,7 @@ export function SuccessStoriesClient({
                 ref={galleryFileInputRef}
                 type="file"
                 accept="image/*"
+                multiple
                 onChange={handleFileUpload}
                 className="hidden"
               />

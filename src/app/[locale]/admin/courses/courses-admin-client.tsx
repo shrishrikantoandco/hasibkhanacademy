@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { formatPrice } from "@/lib/utils";
-import { Save, Users, Calendar, Video, BookOpen, Check, AlertCircle } from "lucide-react";
+import { Save, Users, Calendar, Video, BookOpen, Check, AlertCircle, Upload, Loader2, Trash2, ImageIcon } from "lucide-react";
 
 interface CourseAdminItem {
   id: string;
@@ -48,11 +48,35 @@ export function CoursesAdminClient({
   const [courses, setCourses] = React.useState<CourseAdminItem[]>(initialCourses);
   const [savingId, setSavingId] = React.useState<string | null>(null);
   const [savedSuccessId, setSavedSuccessId] = React.useState<string | null>(null);
+  const [uploadingCourseId, setUploadingCourseId] = React.useState<string | null>(null);
+  const [uploadError, setUploadError] = React.useState<{ id: string; message: string } | null>(null);
 
   const handleFieldChange = (id: string, field: keyof CourseAdminItem, val: any) => {
     setCourses((prev) =>
       prev.map((c) => (c.id === id ? { ...c, [field]: val } : c))
     );
+  };
+
+  const handleUploadCourseImage = async (courseId: string, file: File) => {
+    setUploadingCourseId(courseId);
+    setUploadError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("purpose", "course-cover");
+      fd.append("folder", "hasib-khan-academy/courses");
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.url) {
+        throw new Error(data.error || "Upload failed");
+      }
+      handleFieldChange(courseId, "image", data.url);
+    } catch (err: unknown) {
+      const error = err as Error;
+      setUploadError({ id: courseId, message: error.message || "Failed to upload image" });
+    } finally {
+      setUploadingCourseId(null);
+    }
   };
 
   const handleSaveCourse = async (course: CourseAdminItem) => {
@@ -267,15 +291,67 @@ export function CoursesAdminClient({
 
               <div>
                 <label className="block font-bold text-[var(--foreground)] mb-1">
-                  কোর্স কভার ইমেজ URL (WhatsApp preview)
+                  {isBn ? "কোর্স কভার ইমেজ (WhatsApp preview)" : "Course Cover Image (WhatsApp preview)"}
                 </label>
-                <input
-                  type="url"
-                  value={course.image || ""}
-                  onChange={(e) => handleFieldChange(course.id, "image", e.target.value)}
-                  placeholder="/images/banners/jft-course.jpeg"
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)]"
-                />
+                <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5">
+                  {course.image ? (
+                    <img
+                      src={course.image}
+                      alt={course.titleEn || "Course cover"}
+                      className="h-14 w-24 rounded-md object-cover border border-[var(--border)] shrink-0"
+                    />
+                  ) : (
+                    <div className="h-14 w-24 rounded-md border border-dashed border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] shrink-0">
+                      <ImageIcon className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--primary)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/20 transition-colors">
+                      {uploadingCourseId === course.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {uploadingCourseId === course.id
+                          ? isBn
+                            ? "আপলোড হচ্ছে..."
+                            : "Uploading..."
+                          : course.image
+                          ? isBn
+                            ? "ছবি পরিবর্তন করুন"
+                            : "Replace Image"
+                          : isBn
+                          ? "ছবি আপলোড করুন"
+                          : "Upload Image"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploadingCourseId === course.id}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (file) await handleUploadCourseImage(course.id, file);
+                        }}
+                      />
+                    </label>
+                    {course.image && (
+                      <button
+                        type="button"
+                        onClick={() => handleFieldChange(course.id, "image", null)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {isBn ? "মুছুন" : "Remove"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {uploadError?.id === course.id && (
+                  <p className="mt-1 text-xs text-rose-600">{uploadError.message}</p>
+                )}
               </div>
             </div>
 
