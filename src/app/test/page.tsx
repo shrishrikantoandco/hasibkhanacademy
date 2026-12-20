@@ -26,7 +26,7 @@ export default async function CbtTestPage({
   `;
   const test = testRow ?? null;
 
-  if (!test || test.status !== "PUBLISHED") {
+  if (!test) {
     notFound();
   }
 
@@ -46,6 +46,10 @@ export default async function CbtTestPage({
     ]);
     isAdmin = user?.role === "ADMIN";
     isEnrolled = access.allowed;
+  }
+
+  if (test.status !== "PUBLISHED" && !isAdmin) {
+    notFound();
   }
 
   return (

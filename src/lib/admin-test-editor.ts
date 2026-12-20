@@ -4,25 +4,25 @@ import { z } from "zod";
 
 export const optionSchema = z.object({
   id: z.string().min(1),
-  text: z.string().min(1),
+  text: z.string(),
   romaji: z.string().optional().nullable(),
   bn: z.string().optional().nullable(),
   imageUrl: z.string().optional().nullable(),
 });
 
 export const questionPayloadSchema = z.object({
-  prompt: z.string().min(1),
+  prompt: z.string(),
   promptBn: z.string().optional().nullable(),
   imageUrl: z.string().optional().nullable(),
   audioUrl: z.string().optional().nullable(),
   skill: z.nativeEnum(SkillType).default(SkillType.VOCABULARY),
   type: z.nativeEnum(QuestionType).default(QuestionType.MCQ_SINGLE),
-  status: z.nativeEnum(QuestionStatus).default(QuestionStatus.PUBLISHED),
+  status: z.nativeEnum(QuestionStatus).default(QuestionStatus.DRAFT),
   difficulty: z.number().int().min(1).max(10).default(1),
   tags: z.array(z.string()).default([]),
   defaultMarks: z.number().min(0).default(1),
   content: z.object({ options: z.array(optionSchema).min(2) }),
-  answerKey: z.object({ correctOptionId: z.string().min(1) }),
+  answerKey: z.object({ correctOptionId: z.string().nullable().optional() }),
   explanationBn: z.string().optional().nullable(),
   explanationEn: z.string().optional().nullable(),
 });
@@ -65,8 +65,9 @@ export function normalizeQuestionPayload(input: z.infer<typeof questionPayloadSc
     ...(o.bn?.trim() ? { bn: String(o.bn).trim() } : {}),
     ...(o.imageUrl?.trim() ? { imageUrl: String(o.imageUrl).trim() } : {}),
   }));
-  const correctOptionId = String(input.answerKey.correctOptionId).trim();
-  if (!options.some((o) => o.id === correctOptionId)) {
+  const rawCorrect = input.answerKey.correctOptionId;
+  const correctOptionId = rawCorrect ? String(rawCorrect).trim() : null;
+  if (correctOptionId && !options.some((o) => o.id === correctOptionId)) {
     throw new Error("correctOptionId must match one of the option ids");
   }
   return {
@@ -179,15 +180,25 @@ export async function getTestEditorPayload(testId: string) {
 }
 
 export async function reorderSectionQuestions(tx: Prisma.TransactionClient, sectionId: string) {
-  const rows = await tx.testQuestion.findMany({ where: { sectionId }, orderBy: { order: "asc" }, select: { id: true } });
-  for (let i = 0; i < rows.length; i++) {
-    await tx.testQuestion.update({ where: { id: rows[i].id }, data: { order: i + 1 } });
-  }
+  const rows = await tx.testQuestion.findMany({
+    where: { sectionId },
+    orderBy: { order: "asc" },
+    select: { id: true, order: true },
+  });
+  const updates = rows
+    .map((r, i) => (r.order !== i + 1 ? tx.testQuestion.update({ where: { id: r.id }, data: { order: i + 1 } }) : null))
+    .filter(Boolean);
+  if (updates.length > 0) await Promise.all(updates);
 }
 
 export async function reorderTestSections(tx: Prisma.TransactionClient, testId: string) {
-  const rows = await tx.testSection.findMany({ where: { testId }, orderBy: { order: "asc" }, select: { id: true } });
-  for (let i = 0; i < rows.length; i++) {
-    await tx.testSection.update({ where: { id: rows[i].id }, data: { order: i + 1 } });
-  }
+  const rows = await tx.testSection.findMany({
+    where: { testId },
+    orderBy: { order: "asc" },
+    select: { id: true, order: true },
+  });
+  const updates = rows
+    .map((r, i) => (r.order !== i + 1 ? tx.testSection.update({ where: { id: r.id }, data: { order: i + 1 } }) : null))
+    .filter(Boolean);
+  if (updates.length > 0) await Promise.all(updates);
 }

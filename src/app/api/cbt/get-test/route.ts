@@ -49,12 +49,21 @@ export async function GET(req: Request) {
       },
     });
 
-    if (!test || test.status !== "PUBLISHED") {
+    if (!test) {
       return NextResponse.json({ success: false, error: "Test not found or not published" }, { status: 404 });
     }
 
     const session = await auth();
     const userId = session?.user?.id;
+
+    if (test.status !== "PUBLISHED") {
+      const adminUser = userId
+        ? await prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
+        : null;
+      if (adminUser?.role !== "ADMIN") {
+        return NextResponse.json({ success: false, error: "Test not found or not published" }, { status: 404 });
+      }
+    }
 
     const access = await resolveTestAccess({ testId: test.id, userId });
     if (!access.allowed) {
