@@ -702,7 +702,7 @@ export function TestEditorClient({
       <div className="mx-auto flex max-w-6xl gap-6 px-4 pt-6">
         {/* Optional Slim Left Navigator */}
         {showNav && flatQuestions.length > 0 && (
-          <aside className="hidden lg:block w-20 shrink-0 sticky top-16 self-start max-h-[calc(100vh-5rem)] overflow-y-auto pr-1">
+          <aside className="hidden lg:block w-20 shrink-0 sticky top-16 self-start max-h-[calc(100vh-5rem)] overflow-y-auto pr-1.5 slim-scrollbar">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2 px-1">
               Questions
             </div>
