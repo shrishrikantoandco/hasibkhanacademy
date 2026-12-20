@@ -8,11 +8,33 @@ export interface TestAccessResult {
 }
 
 /**
- * Single source of truth for who may take a test:
- * - admins and free tests always pass;
- * - an explicit TestAccess grant can allow a student;
+ * Pure access evaluation shared by single-test and batch-list views:
+ * - free tests and admins always pass;
  * - an explicit HELD grant blocks the test even for course-enrolled students;
+ * - an explicit ACTIVE grant allows a student without enrollment;
  * - otherwise a VERIFIED enrollment in the test's course is required.
+ */
+export function evaluateTestAccess({
+  isFree,
+  isAdmin,
+  grantStatus,
+  hasVerifiedEnrollment,
+}: {
+  isFree: boolean;
+  isAdmin: boolean;
+  grantStatus?: "ACTIVE" | "HELD" | null;
+  hasVerifiedEnrollment: boolean;
+}): TestAccessResult {
+  if (isFree) return { allowed: true, source: "FREE" };
+  if (isAdmin) return { allowed: true, source: "ADMIN" };
+  if (grantStatus === "HELD") return { allowed: false, source: "HELD" };
+  if (grantStatus === "ACTIVE") return { allowed: true, source: "GRANT" };
+  if (hasVerifiedEnrollment) return { allowed: true, source: "ENROLLMENT" };
+  return { allowed: false, source: "NONE" };
+}
+
+/**
+ * Single source of truth for who may take a test.
  */
 export async function resolveTestAccess({
   testId,
@@ -29,25 +51,24 @@ export async function resolveTestAccess({
   if (test.isFree) return { allowed: true, source: "FREE" };
   if (!userId) return { allowed: false, source: "NONE" };
 
-  const [user, grant] = await Promise.all([
+  const [user, grant, enrollment] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { role: true } }),
     prisma.testAccess.findUnique({
       where: { testId_userId: { testId, userId } },
       select: { status: true },
     }),
+    test.courseId
+      ? prisma.enrollment.findUnique({
+          where: { userId_courseId: { userId, courseId: test.courseId } },
+          select: { status: true },
+        })
+      : Promise.resolve(null),
   ]);
 
-  if (user?.role === "ADMIN") return { allowed: true, source: "ADMIN" };
-  if (grant?.status === "HELD") return { allowed: false, source: "HELD" };
-  if (grant?.status === "ACTIVE") return { allowed: true, source: "GRANT" };
-
-  if (test.courseId) {
-    const enrollment = await prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId, courseId: test.courseId } },
-      select: { status: true },
-    });
-    if (enrollment?.status === "VERIFIED") return { allowed: true, source: "ENROLLMENT" };
-  }
-
-  return { allowed: false, source: "NONE" };
+  return evaluateTestAccess({
+    isFree: test.isFree,
+    isAdmin: user?.role === "ADMIN",
+    grantStatus: grant?.status ?? null,
+    hasVerifiedEnrollment: enrollment?.status === "VERIFIED",
+  });
 }

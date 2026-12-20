@@ -67,7 +67,7 @@ export async function GET(req: Request) {
       }
       return NextResponse.json({
         success: false,
-        code: "ENROLLMENT_REQUIRED",
+        code: access.source === "HELD" ? "ACCESS_HELD" : "ENROLLMENT_REQUIRED",
         error: access.source === "HELD" ? "Access to this test is currently on hold." : undefined,
         test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, course: test.course },
       });

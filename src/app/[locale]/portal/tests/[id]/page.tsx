@@ -1,7 +1,8 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveTestAccess } from "@/lib/test-access";
 import { notFound, redirect } from "next/navigation";
-import { Clock, ShieldCheck, Award, ArrowRight } from "lucide-react";
+import { Lock, ShieldAlert } from "lucide-react";
 import { LaunchButton } from "./launch-button";
 
 export default async function TestInstructionsPage({
@@ -17,23 +18,21 @@ export default async function TestInstructionsPage({
     redirect(`/${locale}/login?callbackUrl=/${locale}/portal/tests/${testId}`);
   }
 
-  const test = await prisma.test.findUnique({
-    where: { id: testId },
-    include: {
-      sections: {
-        include: { questions: true },
+  const [test, access] = await Promise.all([
+    prisma.test.findUnique({
+      where: { id: testId },
+      include: {
+        sections: {
+          include: { questions: true },
+        },
       },
-    },
-  });
+    }),
+    resolveTestAccess({ testId, userId: session.user.id }),
+  ]);
 
   if (!test || test.status !== "PUBLISHED") {
     notFound();
   }
-
-  const totalQuestions = test.sections.reduce(
-    (acc, s) => acc + s.questions.length,
-    0
-  );
 
   return (
     <div className="max-w-2xl mx-auto py-10 space-y-6">
@@ -68,7 +67,27 @@ export default async function TestInstructionsPage({
         </div>
 
         <div className="pt-4 border-t border-[var(--border)]">
-          <LaunchButton testId={test.id} locale={locale} />
+          {access.allowed ? (
+            <LaunchButton testId={test.id} locale={locale} />
+          ) : access.source === "HELD" ? (
+            <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs font-bold flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>
+                {isBn
+                  ? "এই মক টেস্টে আপনার অ্যাক্সেস বর্তমানে হোল্ড করা হয়েছে। বিস্তারিত জানতে সেন্সেই-এর সাথে যোগাযোগ করুন।"
+                  : "Access to this mock test is currently on hold. Please contact your instructor."}
+              </span>
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold flex items-center gap-2">
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>
+                {isBn
+                  ? "এই মক টেস্টটি দিতে কোর্সে ভর্তি অথবা অ্যাডমিনের সরাসরি অ্যাক্সেস প্রয়োজন।"
+                  : "Course enrollment or direct admin access is required to take this mock test."}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

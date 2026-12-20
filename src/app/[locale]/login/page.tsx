@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { LogIn, AlertCircle, CheckCircle } from "lucide-react";
 import { useFirebaseAuth } from "@/context/firebase-auth-context";
-import { signIn as nextAuthSignIn } from "next-auth/react";
+import { signIn as nextAuthSignIn, getSession } from "next-auth/react";
 
 export default function LoginPage() {
   const locale = useLocale();
@@ -32,8 +32,17 @@ export default function LoginPage() {
     return target;
   };
 
-  const navigateToDestination = () => {
+  const navigateToDestination = async () => {
     const target = getCleanDestination(rawCallback);
+    const hasExplicitCallback = Boolean(searchParams.get("callbackUrl")) && target !== "/portal";
+    const session = await getSession().catch(() => null);
+    const role = (session?.user as { role?: string } | undefined)?.role;
+
+    if (role === "ADMIN" && !hasExplicitCallback) {
+      window.location.href = locale === "en" ? "/en/admin" : "/admin";
+      return;
+    }
+
     window.location.href = target;
   };
 
@@ -71,7 +80,7 @@ export default function LoginPage() {
             // Firebase user might not exist yet if account is in database only
           });
         }
-        navigateToDestination();
+        await navigateToDestination();
         return;
       }
 
@@ -80,7 +89,7 @@ export default function LoginPage() {
         try {
           const cred = await signInWithEmail(trimmed, password);
           if (cred.user) {
-            navigateToDestination();
+            await navigateToDestination();
             return;
           }
         } catch {
@@ -122,7 +131,7 @@ export default function LoginPage() {
         setErrorMsg("এই ডোমেইনটি Firebase এ অনুমোদিত নয় (Firebase Console > Auth > Settings > Authorized domains এ যুক্ত করুন)।");
       } else if (error.message?.includes("offline") || error.code === "unavailable") {
         // Benign Firestore offline message: proceed to portal
-        navigateToDestination();
+        await navigateToDestination();
       } else {
         setErrorMsg(error.message || "Google দিয়ে লগইন করতে সমস্যা হয়েছে।");
       }

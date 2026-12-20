@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveTestAccess } from "@/lib/test-access";
 
 export async function POST(
   req: Request,
@@ -45,41 +46,52 @@ export async function POST(
     const candidatePhone = (session?.user as unknown as { phone?: string | null })?.phone || null;
     const candidateEmail = (session?.user as unknown as { email?: string | null })?.email || null;
 
-    // Check if test is free or student is authorized
-    if (!test.isFree) {
-      const userRole = (session?.user as unknown as { role?: string })?.role;
-      if (userRole !== "ADMIN") {
-        // Check assignment or enrollment
-        const assignment = await prisma.assignment.findFirst({
-          where: {
-            testId: test.id,
-            opensAt: { lte: new Date() },
-            OR: [
-              { isPublic: true },
-              {
-                course: {
-                  enrollments: {
-                    some: { userId, status: "VERIFIED" },
-                  },
-                },
-              },
-            ],
-          },
-        });
+    // Check access via single source of truth (free, admin, direct TestAccess grant, or verified course enrollment)
+    const access = await resolveTestAccess({ testId: test.id, userId });
+    if (!access.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            access.source === "HELD"
+              ? "Access to this test is currently on hold. Please contact your instructor."
+              : "You do not have access to this mock test.",
+        },
+        { status: 403 }
+      );
+    }
 
-        if (!assignment) {
+    if (!test.isFree && access.source !== "ADMIN") {
+      const now = new Date();
+      const assignment = await prisma.assignment.findFirst({
+        where: {
+          testId: test.id,
+          OR: [
+            { isPublic: true },
+            ...(test.courseId && userId
+              ? [{ course: { enrollments: { some: { userId, status: "VERIFIED" as const } } } }]
+              : []),
+          ],
+        },
+      });
+
+      if (assignment) {
+        if (assignment.opensAt && now < assignment.opensAt) {
           return NextResponse.json(
-            { success: false, error: "You are not enrolled in the course assigned to this test." },
+            { success: false, error: "This test assignment is not open yet." },
             { status: 403 }
           );
         }
-
-        // Check max attempts
+        if (assignment.closesAt && now > assignment.closesAt) {
+          return NextResponse.json(
+            { success: false, error: "This test assignment deadline has passed." },
+            { status: 403 }
+          );
+        }
         const attemptsCount = await prisma.attempt.count({
           where: { testId: test.id, userId },
         });
-
-        if (attemptsCount >= assignment.maxAttempts) {
+        if (assignment.maxAttempts && attemptsCount >= assignment.maxAttempts) {
           return NextResponse.json(
             { success: false, error: `You have reached the maximum allowed attempts (${assignment.maxAttempts}).` },
             { status: 400 }

@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Link } from "@/i18n/routing";
-import { Award, Clock, ArrowRight, Play, Lock, BookOpen, CheckCircle2 } from "lucide-react";
+import { evaluateTestAccess } from "@/lib/test-access";
+import { Clock, Play, Lock, BookOpen, CheckCircle2, ShieldAlert } from "lucide-react";
 
 export default async function StudentTestsPage({
   params,
@@ -14,30 +14,40 @@ export default async function StudentTestsPage({
 
   if (!session?.user?.id) return null;
 
-  // Fetch student's verified enrollments
-  const enrollments = await prisma.enrollment.findMany({
-    where: { userId: session.user.id, status: "VERIFIED" },
-    select: { courseId: true },
-  });
+  // Fetch student's verified enrollments, direct TestAccess grants/holds, and role
+  const [enrollments, testAccesses, dbUser, tests] = await Promise.all([
+    prisma.enrollment.findMany({
+      where: { userId: session.user.id, status: "VERIFIED" },
+      select: { courseId: true },
+    }),
+    prisma.testAccess.findMany({
+      where: { userId: session.user.id },
+      select: { testId: true, status: true },
+    }),
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true },
+    }),
+    prisma.test.findMany({
+      where: { status: "PUBLISHED" },
+      include: {
+        course: {
+          select: { id: true, slug: true, titleBn: true, titleEn: true },
+        },
+        sections: {
+          include: { questions: true },
+        },
+        attempts: {
+          where: { userId: session.user.id },
+          orderBy: { createdAt: "desc" },
+        },
+      },
+      orderBy: { isFree: "desc" },
+    }),
+  ]);
   const enrolledCourseIds = new Set(enrollments.map((e) => e.courseId));
-
-  // Fetch tests
-  const tests = await prisma.test.findMany({
-    where: { status: "PUBLISHED" },
-    include: {
-      course: {
-        select: { id: true, slug: true, titleBn: true, titleEn: true },
-      },
-      sections: {
-        include: { questions: true },
-      },
-      attempts: {
-        where: { userId: session.user.id },
-        orderBy: { createdAt: "desc" },
-      },
-    },
-    orderBy: { isFree: "desc" },
-  });
+  const grantByTestId = new Map(testAccesses.map((g) => [g.testId, g.status]));
+  const isAdmin = dbUser?.role === "ADMIN";
 
   return (
     <div className="space-y-6">
@@ -60,8 +70,14 @@ export default async function StudentTestsPage({
             (max, a) => Math.max(max, Number(a.scaledScore || 0)),
             0
           );
-          const hasPassed = pastAttempts.some((a) => a.passed);
-          const isUnlocked = test.isFree || (test.courseId && enrolledCourseIds.has(test.courseId));
+          const access = evaluateTestAccess({
+            isFree: test.isFree,
+            isAdmin,
+            grantStatus: grantByTestId.get(test.id) ?? null,
+            hasVerifiedEnrollment: Boolean(test.courseId && enrolledCourseIds.has(test.courseId)),
+          });
+          const isUnlocked = access.allowed;
+          const isHeld = access.source === "HELD";
 
           return (
             <div
@@ -76,6 +92,8 @@ export default async function StudentTestsPage({
                         ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                         : isUnlocked
                         ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20"
+                        : isHeld
+                        ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
                         : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
                     }`}
                   >
@@ -83,10 +101,18 @@ export default async function StudentTestsPage({
                       ? isBn
                         ? "🆓 ফ্রি ডেমো টেস্ট"
                         : "Free Demo"
+                      : access.source === "GRANT"
+                      ? isBn
+                        ? "✓ সরাসরি অ্যাক্সেস"
+                        : "Direct Access"
                       : isUnlocked
                       ? isBn
                         ? "আনলক করা টেস্ট"
                         : "Unlocked"
+                      : isHeld
+                      ? isBn
+                        ? "⏸ অ্যাক্সেস হোল্ড করা হয়েছে"
+                        : "On Hold"
                       : isBn
                       ? "🔒 কোর্সে ভর্তি হতে হবে"
                       : "Locked"}
@@ -155,6 +181,15 @@ export default async function StudentTestsPage({
                         : "Start CBT Exam"}
                     </span>
                   </a>
+                ) : isHeld ? (
+                  <div className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs font-bold">
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>
+                      {isBn
+                        ? "অ্যাক্সেস হোল্ড করা হয়েছে — সেন্সেই-এর সাথে যোগাযোগ করুন"
+                        : "Access on hold — contact your instructor"}
+                    </span>
+                  </div>
                 ) : (
                   <a
                     href={`/${locale}/courses/${test.course?.slug || "jft-pro-mock-test"}`}

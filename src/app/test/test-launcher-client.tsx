@@ -30,6 +30,7 @@ export function TestLauncherClient({
   const [showGuestModal, setShowGuestModal] = React.useState(false);
   const [started, setStarted] = React.useState(false);
   const [starting, setStarting] = React.useState(false);
+  const [isHeld, setIsHeld] = React.useState(false);
   const [lang, setLang] = React.useState<"bn" | "en">("bn");
 
   React.useEffect(() => {
@@ -41,7 +42,8 @@ export function TestLauncherClient({
         const data = await res.json();
         if (!isMounted) return;
         if (!res.ok || !data.success) {
-          if (data.code === "ENROLLMENT_REQUIRED" || data.code === "AUTH_REQUIRED") {
+          if (data.code === "ACCESS_HELD" || data.code === "ENROLLMENT_REQUIRED" || data.code === "AUTH_REQUIRED") {
+            setIsHeld(data.code === "ACCESS_HELD");
             setTestData(data.test);
             return;
           }
@@ -161,6 +163,7 @@ export function TestLauncherClient({
         courseSlug={testData.course?.slug}
         courseFee={testData.course?.fee}
         courseDiscountFee={testData.course?.discountFee}
+        isHeld={isHeld}
       />
     );
   }

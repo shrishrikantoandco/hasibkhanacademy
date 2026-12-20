@@ -11,6 +11,7 @@ interface CbtLockedViewProps {
   courseSlug?: string | null;
   courseFee?: number | null;
   courseDiscountFee?: number | null;
+  isHeld?: boolean;
 }
 
 export function CbtLockedView({
@@ -20,6 +21,7 @@ export function CbtLockedView({
   courseSlug,
   courseFee,
   courseDiscountFee,
+  isHeld = false,
 }: CbtLockedViewProps) {
   const whatsappUrl = `https://wa.me/8801764874338?text=${encodeURIComponent(
     `হ্যালো হাসিব খান সেন্সেই, আমি "${courseTitle || "JFT Pro Mock Test Course"}" এ ভর্তি হয়ে পূর্ণাঙ্গ CBT মক টেস্ট দিতে আগ্রহী।`
@@ -33,25 +35,45 @@ export function CbtLockedView({
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-bold">
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+              isHeld
+                ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+            }`}
+          >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>কোর্সে ভর্তি হতে হবে</span>
+            <span>{isHeld ? "অ্যাক্সেস হোল্ড করা হয়েছে" : "কোর্সে ভর্তি হতে হবে"}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white">{testTitleBn}</h1>
           <p className="text-xs text-slate-400">{testTitleEn}</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left text-xs space-y-2">
-          <div className="text-slate-300">
-            এই মক টেস্টটি শুধু{" "}
-            <span className="font-bold text-amber-400">
-              {courseTitle || "JFT Pro Mock Test Course"}
-            </span>
-            -এ ভর্তি হওয়া শিক্ষার্থীদের জন্য।
-          </div>
-          <div className="text-[11px] text-slate-400">
-            কোর্সে ভর্তি হলে স্টুডেন্ট পোর্টালে আনলিমিটেড মক টেস্ট, অডিও প্র্যাকটিস আর সেন্সেই-এর সরাসরি ফিডব্যাক পাবেন।
-          </div>
+          {isHeld ? (
+            <>
+              <div className="text-slate-300">
+                এই মক টেস্টে আপনার অ্যাক্সেস বর্তমানে{" "}
+                <span className="font-bold text-rose-400">হোল্ড (On Hold)</span> রাখা হয়েছে।
+              </div>
+              <div className="text-[11px] text-slate-400">
+                অ্যাক্সেস পুনরায় চালু করতে অনুগ্রহ করে হাসিব খান সেন্সেই-এর সাথে WhatsApp-এ যোগাযোগ করুন।
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-slate-300">
+                এই মক টেস্টটি শুধু{" "}
+                <span className="font-bold text-amber-400">
+                  {courseTitle || "JFT Pro Mock Test Course"}
+                </span>
+                -এ ভর্তি হওয়া শিক্ষার্থীদের জন্য।
+              </div>
+              <div className="text-[11px] text-slate-400">
+                কোর্সে ভর্তি হলে স্টুডেন্ট পোর্টালে আনলিমিটেড মক টেস্ট, অডিও প্র্যাকটিস আর সেন্সেই-এর সরাসরি ফিডব্যাক পাবেন।
+              </div>
+            </>
+          )}
         </div>
 
         <div className="space-y-3 pt-2">
