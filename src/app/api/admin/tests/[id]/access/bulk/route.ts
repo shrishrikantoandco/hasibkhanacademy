@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/cbt-identity";
+import { sendTestAccessInviteEmail } from "@/lib/mailer";
+import { deriveNameFromEmail, generateBatchTempPassword } from "@/lib/test-invite-account";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -56,7 +59,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const status: AccessStatus = isAccessStatus(body.status) ? body.status : "ACTIVE";
     const note = body.note ? String(body.note).trim() || null : null;
 
-    const test = await prisma.test.findUnique({ where: { id: testId }, select: { id: true } });
+    const test = await prisma.test.findUnique({
+      where: { id: testId },
+      select: { id: true, titleBn: true, titleEn: true },
+    });
     if (!test) return NextResponse.json({ success: false, error: "Test not found" }, { status: 404 });
 
     const { valid, invalid, duplicates } = parseEmailInputs(body.emails);
@@ -76,25 +82,56 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       }),
       prisma.user.findMany({
         where: { email: { in: valid } },
-        select: { id: true, email: true },
+        select: { id: true, email: true, name: true },
       }),
     ]);
 
     const existingInviteSet = new Set(existingInvites.map((i) => i.email));
-    const userByEmail = new Map<string, string>();
+    const userByEmail = new Map<string, { id: string; name: string }>();
     for (const u of existingUsers) {
       const e = normalizeEmail(u.email);
-      if (e) userByEmail.set(e, u.id);
+      if (e) userByEmail.set(e, { id: u.id, name: u.name });
     }
+
+    const newEmails = valid.filter((email) => !userByEmail.has(email));
+    const batchTempPassword = newEmails.length > 0 ? generateBatchTempPassword() : null;
+    const batchPasswordHash = batchTempPassword ? await bcrypt.hash(batchTempPassword, 10) : null;
 
     const now = new Date();
     let added = 0;
     let updated = 0;
+    let accountsCreated = 0;
     let existingUsersGranted = 0;
+    const emailJobs: Array<{ to: string; name: string; isNew: boolean }> = [];
 
     await prisma.$transaction(async (tx) => {
       for (const email of valid) {
-        const matchedUserId = userByEmail.get(email) ?? null;
+        let userInfo = userByEmail.get(email) ?? null;
+        let isNew = false;
+
+        if (!userInfo && batchPasswordHash) {
+          const derivedName = deriveNameFromEmail(email);
+          const createdUser = await tx.user.create({
+            data: {
+              name: derivedName,
+              email,
+              passwordHash: batchPasswordHash,
+              role: "STUDENT",
+              locale: "bn",
+              emailVerifiedAt: now,
+              mustChangePassword: true,
+            },
+            select: { id: true, name: true },
+          });
+          userInfo = createdUser;
+          userByEmail.set(email, createdUser);
+          accountsCreated++;
+          isNew = true;
+        } else if (userInfo) {
+          existingUsersGranted++;
+        }
+
+        const matchedUserId = userInfo?.id ?? null;
 
         await tx.testEmailInvite.upsert({
           where: { testId_email: { testId, email } },
@@ -107,6 +144,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           create: {
             testId,
             email,
+            name: userInfo?.name ?? null,
             status,
             note,
             grantedById,
@@ -134,17 +172,49 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
               grantedById,
             },
           });
-          existingUsersGranted++;
+        }
+
+        if (status === "ACTIVE" && userInfo) {
+          emailJobs.push({ to: email, name: userInfo.name, isNew });
         }
       }
     });
 
+    // Send invite emails in bounded chunks so one failure never rolls back DB grants.
+    let emailsSent = 0;
+    const emailsFailed: string[] = [];
+    const testTitle = test.titleBn || test.titleEn;
+    const CHUNK_SIZE = 5;
+
+    for (let i = 0; i < emailJobs.length; i += CHUNK_SIZE) {
+      const chunk = emailJobs.slice(i, i + CHUNK_SIZE);
+      const results = await Promise.all(
+        chunk.map((job) =>
+          sendTestAccessInviteEmail({
+            to: job.to,
+            name: job.name,
+            testTitle,
+            testId: test.id,
+            tempPassword: job.isNew && batchTempPassword ? batchTempPassword : undefined,
+          })
+        )
+      );
+      results.forEach((res, idx) => {
+        if (res.success) emailsSent++;
+        else emailsFailed.push(chunk[idx].to);
+      });
+    }
+
     return NextResponse.json({
       success: true,
-      message: `${valid.length}টি ইমেইলে অ্যাক্সেস আপডেট করা হয়েছে।`,
+      message: `${valid.length}টি ইমেইলে অ্যাক্সেস আপডেট করা হয়েছে। নতুন অ্যাকাউন্ট: ${accountsCreated}, বিদ্যমান: ${existingUsersGranted}, ইমেইল পাঠানো হয়েছে: ${emailsSent}।`,
       added,
       updated,
+      accountsCreated,
       existingUsersGranted,
+      batchTempPassword,
+      emailsSent,
+      emailsFailed,
       invalid,
       duplicates,
       total: valid.length,

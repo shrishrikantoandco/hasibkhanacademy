@@ -15,6 +15,32 @@ import {
   MessageCircle,
   Play,
 } from "lucide-react";
+import { PageGuidedTour } from "@/components/page-guided-tour";
+import type { TourStep } from "@/components/admin/admin-guided-tour";
+
+const PORTAL_HOME_TOUR_STEPS: TourStep[] = [
+  {
+    target: "portal-nav-portal-tests",
+    titleBn: "মক টেস্ট শুরু করুন",
+    titleEn: "Start Mock Tests",
+    bodyBn: "আপনার অ্যাক্সেস দেওয়া সব CBT মক টেস্ট এখানে পাবেন।",
+    bodyEn: "Find all CBT mock tests assigned to your account right here.",
+  },
+  {
+    target: "portal-nav-portal-results",
+    titleBn: "রেজাল্ট হিস্ট্রি",
+    titleEn: "Result History",
+    bodyBn: "আপনার দেওয়া প্রতিটি পরীক্ষার স্কোর ও বিশ্লেষণ দেখুন।",
+    bodyEn: "View scores and detailed breakdowns for every test you take.",
+  },
+  {
+    target: "portal-nav-portal-profile",
+    titleBn: "প্রোফাইল ও পাসওয়ার্ড",
+    titleEn: "Profile & Password",
+    bodyBn: "এখান থেকে যেকোনো সময় আপনার অ্যাকাউন্ট তথ্য দেখতে ও পাসওয়ার্ড পরিবর্তন করতে পারবেন।",
+    bodyEn: "View your account details or change your password anytime here.",
+  },
+];
 
 export default async function StudentPortalPage({
   params,
@@ -101,15 +127,22 @@ export default async function StudentPortalPage({
           </p>
         </div>
 
-        <a
-          href="https://wa.me/8801764874338?text=Hello%20Sensei,%20I%20am%20logged%20into%20student%20portal"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs shadow hover:bg-emerald-700 transition-colors"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span>{isBn ? "সেন্সেই-কে মেসেজ দিন" : "Sensei WhatsApp"}</span>
-        </a>
+        <div className="flex items-center gap-2">
+          <PageGuidedTour
+            locale={locale}
+            storageKey="hka_tour_portal_home_v1"
+            steps={PORTAL_HOME_TOUR_STEPS}
+          />
+          <a
+            href="https://wa.me/8801764874338?text=Hello%20Sensei,%20I%20am%20logged%20into%20student%20portal"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs shadow hover:bg-emerald-700 transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>{isBn ? "সেন্সেই-কে মেসেজ দিন" : "Sensei WhatsApp"}</span>
+          </a>
+        </div>
       </div>
 
       {/* Pending Enrollment Notice */}

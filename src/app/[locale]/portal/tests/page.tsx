@@ -2,6 +2,25 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { evaluateTestAccess } from "@/lib/test-access";
 import { Clock, Play, Lock, BookOpen, CheckCircle2, ShieldAlert } from "lucide-react";
+import { PageGuidedTour } from "@/components/page-guided-tour";
+import type { TourStep } from "@/components/admin/admin-guided-tour";
+
+const TESTS_TOUR_STEPS: TourStep[] = [
+  {
+    target: "portal-tests-grid",
+    titleBn: "আপনার মক টেস্টসমূহ",
+    titleEn: "Your Available Mock Tests",
+    bodyBn: "এখানে সব ফ্রি, এনরোল্ড এবং আপনাকে সরাসরি অ্যাক্সেস দেওয়া মক টেস্ট দেখতে পাবেন।",
+    bodyEn: "See all free tests, course tests, and mock tests directly granted to your account.",
+  },
+  {
+    target: "portal-nav-portal-results",
+    titleBn: "আগের রেজাল্ট দেখুন",
+    titleEn: "Review Past Results",
+    bodyBn: "পরীক্ষা শেষ হলে এই মেনু থেকে যেকোনো সময় আপনার স্কোর ও ব্যাখ্যা দেখতে পারবেন।",
+    bodyEn: "Check your scores and answer explanations anytime from Result History.",
+  },
+];
 
 export default async function StudentTestsPage({
   params,
@@ -51,18 +70,25 @@ export default async function StudentTestsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-          {isBn ? "মক টেস্ট ও CBT পরীক্ষা" : "Available Mock Tests & CBT Exam"}
-        </h1>
-        <p className="text-xs text-[var(--muted-foreground)] mt-1">
-          {isBn
-            ? "আপনার কোর্সের সাথে যুক্ত আসল জাপান ফাউন্ডেশন CBT পরীক্ষার মতো মক টেস্ট দিন।"
-            : "Practice under real Prometric Computer-Based Testing (CBT) conditions for your enrolled courses."}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
+            {isBn ? "মক টেস্ট ও CBT পরীক্ষা" : "Available Mock Tests & CBT Exam"}
+          </h1>
+          <p className="text-xs text-[var(--muted-foreground)] mt-1">
+            {isBn
+              ? "আপনার কোর্সের সাথে যুক্ত আসল জাপান ফাউন্ডেশন CBT পরীক্ষার মতো মক টেস্ট দিন।"
+              : "Practice under real Prometric Computer-Based Testing (CBT) conditions for your enrolled courses."}
+          </p>
+        </div>
+        <PageGuidedTour
+          locale={locale}
+          storageKey="hka_tour_portal_tests_v1"
+          steps={TESTS_TOUR_STEPS}
+        />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div data-tour="portal-tests-grid" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {tests.map((test) => {
           const totalQ = test.sections.reduce((acc, s) => acc + s.questions.length, 0);
           const pastAttempts = test.attempts;

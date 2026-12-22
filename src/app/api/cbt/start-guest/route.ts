@@ -63,28 +63,13 @@ export async function POST(req: Request) {
     }
 
     if (!test.isFree) {
-      const invite = await prisma.testEmailInvite.findUnique({
-        where: { testId_email: { testId: test.id, email: candidateEmail } },
-        select: { status: true },
-      });
-      if (!invite) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "এই ইমেইলে এই মক টেস্টের অ্যাক্সেস নেই। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।",
-          },
-          { status: 403 }
-        );
-      }
-      if (invite.status === "HELD") {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "এই ইমেইলের টেস্ট অ্যাক্সেস বর্তমানে হোল্ড করা আছে।",
-          },
-          { status: 403 }
-        );
-      }
+      return NextResponse.json(
+        {
+          success: false,
+          error: "এই মক টেস্টটি দিতে অনুগ্রহ করে আপনার ইমেইলে পাঠানো পাসওয়ার্ড দিয়ে লগইন করুন।",
+        },
+        { status: 403 }
+      );
     }
 
     const now = new Date();

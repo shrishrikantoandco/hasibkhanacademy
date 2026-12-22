@@ -7,6 +7,32 @@ import { useSearchParams } from "next/navigation";
 import { LogIn, AlertCircle, CheckCircle } from "lucide-react";
 import { useFirebaseAuth } from "@/context/firebase-auth-context";
 import { signIn as nextAuthSignIn, getSession } from "next-auth/react";
+import { PageGuidedTour } from "@/components/page-guided-tour";
+import type { TourStep } from "@/components/admin/admin-guided-tour";
+
+const LOGIN_TOUR_STEPS: TourStep[] = [
+  {
+    target: "login-identifier",
+    titleBn: "আপনার ইমেইল বা ফোন লিখুন",
+    titleEn: "Enter Your Email or Phone",
+    bodyBn: "যে ইমেইলে মক টেস্টের অ্যাক্সেস পেয়েছেন, সেটি এখানে লিখুন।",
+    bodyEn: "Enter the email address where you received your mock test invite.",
+  },
+  {
+    target: "login-password",
+    titleBn: "ইমেইলে পাওয়া পাসওয়ার্ড দিন",
+    titleEn: "Enter Your Password",
+    bodyBn: "নতুন অ্যাকাউন্ট হলে ইমেইলে পাঠানো অস্থায়ী পাসওয়ার্ড (যেমন HKA-XXXXXX) দিন। প্রথম লগইনের পরই নিজের পাসওয়ার্ড সেট করতে পারবেন।",
+    bodyEn: "For new accounts, enter the temporary password from your email (e.g. HKA-XXXXXX). You will set your own password right after login.",
+  },
+  {
+    target: "login-submit",
+    titleBn: "লগইন করুন",
+    titleEn: "Sign In",
+    bodyBn: "লগইন বাটনে ক্লিক করে আপনার প্রোফাইল ও মক টেস্টে প্রবেশ করুন।",
+    bodyEn: "Click here to sign in and access your profile and mock tests.",
+  },
+];
 
 export default function LoginPage() {
   const locale = useLocale();
@@ -143,7 +169,14 @@ export default function LoginPage() {
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 shadow-sm space-y-6">
-        <div className="text-center">
+        <div className="flex justify-end">
+          <PageGuidedTour
+            locale={locale}
+            storageKey="hka_tour_login_v1"
+            steps={LOGIN_TOUR_STEPS}
+          />
+        </div>
+        <div className="text-center -mt-3">
           <div className="w-12 h-12 mx-auto rounded-full bg-[var(--primary-tint)] flex items-center justify-center text-[var(--primary)] mb-3">
             <LogIn className="w-6 h-6" />
           </div>
@@ -210,6 +243,7 @@ export default function LoginPage() {
               {t("identifierLabel")}
             </label>
             <input
+              data-tour="login-identifier"
               type="text"
               required
               value={identifier}
@@ -224,6 +258,7 @@ export default function LoginPage() {
               {t("passwordLabel")}
             </label>
             <input
+              data-tour="login-password"
               type="password"
               required
               value={password}
@@ -234,6 +269,7 @@ export default function LoginPage() {
           </div>
 
           <button
+            data-tour="login-submit"
             type="submit"
             disabled={loading || googleLoading}
             className="w-full py-3 rounded-lg bg-[var(--primary)] text-white font-bold text-sm shadow hover:opacity-95 transition-opacity disabled:opacity-50"

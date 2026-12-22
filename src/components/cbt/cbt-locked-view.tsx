@@ -102,10 +102,11 @@ export function CbtLockedView({
 
           <Link
             href="/bn/login"
-            className="w-full py-3 px-4 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-800 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-950/40 flex items-center justify-center gap-2 transition-all"
           >
-            <span>আগে থেকেই ভর্তি থাকলে লগইন করুন</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <Mail className="w-4 h-4" />
+            <span>ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 

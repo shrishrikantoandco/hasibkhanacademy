@@ -194,9 +194,6 @@ export function TestLauncherClient({
         courseFee={testData.course?.fee}
         courseDiscountFee={testData.course?.discountFee}
         isHeld={isHeld}
-        onEmailAccessClick={
-          !isLoggedIn && testData.hasEmailInvites ? () => setShowGuestModal(true) : undefined
-        }
       />
     );
   }

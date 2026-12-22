@@ -15,10 +15,13 @@ import {
   Clock,
   Mail,
   HelpCircle,
+  Copy,
+  Check,
+  KeyRound,
 } from "lucide-react";
 import { AdminGuidedTour, type TourStep } from "@/components/admin/admin-guided-tour";
 
-const TOUR_STORAGE_KEY = "hka_tour_test_email_access_v1";
+const TOUR_STORAGE_KEY = "hka_tour_test_email_access_v2";
 
 const ACCESS_TOUR_STEPS: TourStep[] = [
   {
@@ -53,9 +56,9 @@ const ACCESS_TOUR_STEPS: TourStep[] = [
     titleBn: "এক ক্লিকে অ্যাক্সেস দিন",
     titleEn: "Grant Access in One Click",
     bodyBn:
-      "বাটনে ক্লিক করলেই সব সঠিক ইমেইলে অ্যাক্সেস চালু হবে। শিক্ষার্থীরা টেস্ট লিংক খুলে তাদের নাম ও ইমেইল দিলেই পরীক্ষা দিতে পারবে।",
+      "বাটনে ক্লিক করলেই নতুন ইমেইলের জন্য অটোমেটিক স্টুডেন্ট অ্যাকাউন্ট তৈরি হবে এবং একটি ব্যাচ পাসওয়ার্ডসহ ইমেইল পাঠানো হবে। বিদ্যমান অ্যাকাউন্টে পাসওয়ার্ড না বদলেই টেস্ট অ্যাক্সেস ইমেইল যাবে।",
     bodyEn:
-      "Click to unlock the test for every valid email. Students simply open the test link, enter their name and email, and start.",
+      "Click to auto-create student accounts for new emails and send them a shared batch temporary password. Existing accounts receive an access email without changing their password.",
   },
   {
     target: "access-list-content",
@@ -203,6 +206,15 @@ export function TestAccessDrawer({
   const [bulkEmails, setBulkEmails] = React.useState("");
   const [bulkNote, setBulkNote] = React.useState("");
   const [bulkSubmitting, setBulkSubmitting] = React.useState(false);
+  const [bulkResult, setBulkResult] = React.useState<{
+    total: number;
+    accountsCreated: number;
+    existingUsersGranted: number;
+    emailsSent: number;
+    emailsFailed: string[];
+    batchTempPassword: string | null;
+  } | null>(null);
+  const [copiedPass, setCopiedPass] = React.useState(false);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [tourOpen, setTourOpen] = React.useState(false);
@@ -343,10 +355,19 @@ export function TestAccessDrawer({
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || "Bulk grant failed");
+      setBulkResult({
+        total: data.total ?? 0,
+        accountsCreated: data.accountsCreated ?? 0,
+        existingUsersGranted: data.existingUsersGranted ?? 0,
+        emailsSent: data.emailsSent ?? 0,
+        emailsFailed: Array.isArray(data.emailsFailed) ? data.emailsFailed : [],
+        batchTempPassword: data.batchTempPassword || null,
+      });
+      setCopiedPass(false);
       setNotice(
         isBn
-          ? `${data.total}টি ইমেইলে অ্যাক্সেস দেওয়া হয়েছে (নতুন: ${data.added}, আপডেট: ${data.updated})।`
-          : `Granted access to ${data.total} email(s) (added: ${data.added}, updated: ${data.updated}).`
+          ? `${data.total}টি ইমেইলে অ্যাক্সেস দেওয়া হয়েছে (নতুন অ্যাকাউন্ট: ${data.accountsCreated ?? 0}, বিদ্যমান: ${data.existingUsersGranted ?? 0}, ইমেইল পাঠানো: ${data.emailsSent ?? 0})।`
+          : `Granted access to ${data.total} email(s) (new accounts: ${data.accountsCreated ?? 0}, existing: ${data.existingUsersGranted ?? 0}, emails sent: ${data.emailsSent ?? 0}).`
       );
       setBulkEmails("");
       setBulkNote("");
@@ -744,10 +765,65 @@ export function TestAccessDrawer({
                 </p>
                 <p className="opacity-90">
                   {isBn
-                    ? "শিক্ষার্থীরা শুধু ইমেইল সাবমিট করেই টেস্ট শুরু করতে পারবে — আলাদা স্টুডেন্ট আইডি বানাতে হবে না। (প্রতি লাইনে একটি, অথবা কমা/স্পেস দিয়ে পেস্ট করুন।)"
-                    : "Students can start the test just by submitting their email — no manual student ID needed. (One per line, or comma/space separated.)"}
+                    ? "নতুন ইমেইলের জন্য অটোমেটিক স্টুডেন্ট অ্যাকাউন্ট ও একটি ব্যাচ পাসওয়ার্ড তৈরি করে ইমেইল পাঠানো হবে। বিদ্যমান অ্যাকাউন্টে পাসওয়ার্ড পরিবর্তন না করেই অ্যাক্সেস ইমেইল যাবে।"
+                    : "New emails automatically get a student account with a shared batch temporary password emailed to them. Existing accounts get an access email without changing their password."}
                 </p>
               </div>
+
+              {bulkResult && (
+                <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/20 dark:border-emerald-900 space-y-2 text-[11px]">
+                  <div className="font-bold text-emerald-800 dark:text-emerald-200">
+                    {isBn
+                      ? `সফল! মোট ${bulkResult.total}টি ইমেইল প্রক্রিয়া করা হয়েছে`
+                      : `Done! Processed ${bulkResult.total} email(s)`}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                      {bulkResult.accountsCreated} {isBn ? "নতুন অ্যাকাউন্ট" : "new accounts"}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/20">
+                      {bulkResult.existingUsersGranted} {isBn ? "বিদ্যমান অ্যাকাউন্ট" : "existing accounts"}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                      {bulkResult.emailsSent} {isBn ? "ইমেইল পাঠানো" : "emails sent"}
+                    </span>
+                  </div>
+
+                  {bulkResult.batchTempPassword && (
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[10px] text-[var(--muted-foreground)] font-semibold flex items-center gap-1">
+                          <KeyRound className="w-3 h-3 text-emerald-600" />
+                          <span>{isBn ? "এই ব্যাচের অস্থায়ী পাসওয়ার্ড (সংরক্ষণ করুন)" : "Batch Temp Password (save for later)"}</span>
+                        </div>
+                        <code className="text-sm font-black tracking-wider text-rose-700 dark:text-rose-400">
+                          {bulkResult.batchTempPassword}
+                        </code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(bulkResult.batchTempPassword || "");
+                          setCopiedPass(true);
+                          setTimeout(() => setCopiedPass(false), 2000);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[10px] font-bold hover:bg-[var(--surface-muted)] shrink-0"
+                      >
+                        {copiedPass ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedPass ? (isBn ? "কপি হয়েছে" : "Copied") : (isBn ? "কপি" : "Copy")}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {bulkResult.emailsFailed.length > 0 && (
+                    <div className="text-[10px] text-rose-700 dark:text-rose-300 font-semibold">
+                      {isBn
+                        ? `ইমেইল পাঠানো যায়নি (${bulkResult.emailsFailed.length}): ${bulkResult.emailsFailed.join(", ")}`
+                        : `Failed to email (${bulkResult.emailsFailed.length}): ${bulkResult.emailsFailed.join(", ")}`}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-bold text-[var(--foreground)] mb-1">

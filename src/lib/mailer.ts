@@ -242,9 +242,7 @@ export async function sendWelcomeEmail({
     console.error("[Mailer Error] sendWelcomeEmail:", error);
     return { success: false, error: error.message };
   }
-}
-
-/**
+}/**
  * Send account onboarding email to Google or newly created student accounts
  */
 export async function sendStudentOnboardingEmail({
@@ -300,6 +298,102 @@ export async function sendStudentOnboardingEmail({
   } catch (err: unknown) {
     const error = err as Error;
     console.error("[Mailer Error] sendStudentOnboardingEmail:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Send mock-test access invite email.
+ * - If tempPassword is provided (newly auto-created account), shows credentials
+ *   and instructs the student to set their own password on first login.
+ * - If tempPassword is omitted (existing account), sends a direct test access link
+ *   without mentioning or changing their password.
+ */
+export async function sendTestAccessInviteEmail({
+  to,
+  name,
+  testTitle,
+  testId,
+  tempPassword,
+}: {
+  to: string;
+  name: string;
+  testTitle: string;
+  testId: string;
+  tempPassword?: string;
+}) {
+  const testPath = `/test?id=${encodeURIComponent(testId)}`;
+  const targetUrl = tempPassword
+    ? `${appUrl}/login?callbackUrl=${encodeURIComponent("/portal/profile")}`
+    : `${appUrl}/login?callbackUrl=${encodeURIComponent(testPath)}`;
+
+  const safeName = escapeHtml(name);
+  const safeTo = escapeHtml(to);
+  const safeTestTitle = escapeHtml(testTitle);
+  const safeTempPassword = tempPassword ? escapeHtml(tempPassword) : "";
+  const safeTargetUrl = escapeHtml(targetUrl);
+
+  const contentHtml = `
+    <p style="margin-top: 0; font-size: 16px;">হ্যালো <strong>${safeName}</strong>,</p>
+    <p>আপনাকে <strong>${safeTestTitle}</strong> মক টেস্টে অংশ নেওয়ার অ্যাক্সেস দেওয়া হয়েছে।</p>
+
+    ${
+      safeTempPassword
+        ? `
+    <div style="background-color: #FAF7F2; border: 1px solid #E4DED3; border-left: 4px solid #BC002D; border-radius: 8px; padding: 18px; margin: 22px 0;">
+      <h3 style="margin: 0 0 10px 0; color: #BC002D; font-size: 15px; font-weight: 700;">আপনার নতুন লগইন তথ্য:</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tr>
+          <td style="padding: 4px 0; color: #6B665E; width: 130px;">ইমেইল:</td>
+          <td style="padding: 4px 0; font-weight: 600; color: #1C1B1A;">${safeTo}</td>
+        </tr>
+        <tr>
+          <td style="padding: 6px 0; color: #8C1D18; vertical-align: top;">অস্থায়ী পাসওয়ার্ড:</td>
+          <td style="padding: 6px 0;">
+            <code style="background: #FBE9EC; color: #8C1D18; padding: 4px 10px; border-radius: 6px; font-size: 15px; font-weight: bold; letter-spacing: 0.5px;">${safeTempPassword}</code>
+          </td>
+        </tr>
+      </table>
+      <p style="margin: 12px 0 0 0; font-size: 12px; color: #6B665E;">
+        প্রথমবার লগইন করার পর নিরাপত্তার জন্য প্রোফাইল পেজে নিজের পছন্দমতো নতুন পাসওয়ার্ড সেট করে নিন।
+      </p>
+    </div>
+    `
+        : `
+    <div style="background-color: #FAF7F2; border: 1px solid #E4DED3; border-left: 4px solid #BC002D; border-radius: 8px; padding: 16px; margin: 22px 0; font-size: 14px; color: #1C1B1A;">
+      আপনার বিদ্যমান অ্যাকাউন্ট (<strong>${safeTo}</strong>)-এ এই টেস্টটি চালু করা হয়েছে। আগের পাসওয়ার্ড দিয়েই লগইন করে পরীক্ষা দিতে পারবেন।
+    </div>
+    `
+    }
+
+    <div style="text-align: center; margin: 28px 0;">
+      <a href="${safeTargetUrl}" style="background-color: #BC002D; color: #FFFFFF; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; font-family: 'Noto Serif Bengali', 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(188, 0, 45, 0.25);">
+        ${safeTempPassword ? "লগইন করে পাসওয়ার্ড সেট করুন" : "লগইন করে টেস্ট শুরু করুন"}
+      </a>
+    </div>
+
+    <p style="font-size: 13px; color: #6B665E; margin-bottom: 0;">
+      কোনো সমস্যা হলে হাসিব খান একাডেমির WhatsApp-এ যোগাযোগ করুন। শুভকামনা!
+    </p>
+  `;
+
+  const html = buildEmailTemplate({
+    headerTitle: "মক টেস্ট অ্যাক্সেস দেওয়া হয়েছে",
+    contentHtml,
+  });
+
+  try {
+    const info = await mailer.sendMail({
+      from,
+      replyTo,
+      to,
+      subject: `মক টেস্ট অ্যাক্সেস — ${testTitle} | হাসিব খান একাডেমি`,
+      html,
+    });
+    return { success: true, messageId: info.messageId };
+  } catch (err: unknown) {
+    const error = err as Error;
+    console.error("[Mailer Error] sendTestAccessInviteEmail:", error);
     return { success: false, error: error.message };
   }
 }

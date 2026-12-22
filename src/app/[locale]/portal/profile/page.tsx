@@ -3,6 +3,33 @@ import { prisma } from "@/lib/prisma";
 import { User, Phone, Mail, ShieldCheck, ShieldAlert } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { UserAvatar } from "@/components/user-avatar";
+import { ChangePasswordForm } from "@/components/portal/change-password-form";
+import { PageGuidedTour } from "@/components/page-guided-tour";
+import type { TourStep } from "@/components/admin/admin-guided-tour";
+
+const PROFILE_TOUR_STEPS: TourStep[] = [
+  {
+    target: "profile-card",
+    titleBn: "আপনার অ্যাকাউন্ট তথ্য",
+    titleEn: "Your Account Details",
+    bodyBn: "এখানে আপনার নাম, ইমেইল এবং অ্যাকাউন্টের ভেরিফিকেশন স্ট্যাটাস দেখা যাবে।",
+    bodyEn: "View your name, email address, and account verification status here.",
+  },
+  {
+    target: "profile-password-form",
+    titleBn: "নতুন পাসওয়ার্ড সেট করুন",
+    titleEn: "Set Your Own Password",
+    bodyBn: "ইমেইলে পাওয়া অস্থায়ী পাসওয়ার্ডটি উপরে লিখে নিচে আপনার পছন্দমতো নতুন পাসওয়ার্ড দিন (কমপক্ষে ৮ অক্ষর)।",
+    bodyEn: "Enter the temporary password from your email above, then choose your own password (at least 8 characters).",
+  },
+  {
+    target: "profile-password-save",
+    titleBn: "সেভ করে টেস্ট শুরু করুন",
+    titleEn: "Save & Start Your Test",
+    bodyBn: "এই বাটনে ক্লিক করে পাসওয়ার্ড সেভ করলেই আপনি মক টেস্ট ও পোর্টালের সব ফিচার ব্যবহার করতে পারবেন।",
+    bodyEn: "Click here to save your password and unlock your mock tests and full student portal.",
+  },
+];
 
 export default async function ProfilePage({
   params,
@@ -23,16 +50,23 @@ export default async function ProfilePage({
 
   return (
     <div className="max-w-2xl mx-auto py-6 space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-          {isBn ? "আমার প্রোফাইল" : "My Profile"}
-        </h1>
-        <p className="text-xs text-[var(--muted-foreground)] mt-1">
-          {isBn ? "আপনার অ্যাকাউন্টের তথ্য।" : "Your account credentials and details."}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
+            {isBn ? "আমার প্রোফাইল" : "My Profile"}
+          </h1>
+          <p className="text-xs text-[var(--muted-foreground)] mt-1">
+            {isBn ? "আপনার অ্যাকাউন্টের তথ্য ও পাসওয়ার্ড।" : "Your account credentials and password."}
+          </p>
+        </div>
+        <PageGuidedTour
+          locale={locale}
+          storageKey="hka_tour_portal_profile_v1"
+          steps={PROFILE_TOUR_STEPS}
+        />
       </div>
 
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 space-y-6 shadow-sm">
+      <div data-tour="profile-card" className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex items-center gap-4">
           <UserAvatar
             src={user.image}
@@ -86,6 +120,11 @@ export default async function ProfilePage({
           </div>
         </div>
       </div>
+
+      <ChangePasswordForm
+        locale={locale}
+        mustChangePassword={Boolean(user.mustChangePassword)}
+      />
     </div>
   );
 }
