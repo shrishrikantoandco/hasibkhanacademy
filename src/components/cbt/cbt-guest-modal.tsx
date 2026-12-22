@@ -8,7 +8,9 @@ interface CbtGuestModalProps {
   testTitleEn: string;
   durationMin: number;
   totalQuestions: number;
+  mode?: "free" | "invite";
   onSubmit: (name: string, email: string, phone: string) => Promise<void>;
+  onCancel?: () => void;
 }
 
 export function CbtGuestModal({
@@ -16,7 +18,9 @@ export function CbtGuestModal({
   testTitleEn,
   durationMin,
   totalQuestions,
+  mode = "free",
   onSubmit,
+  onCancel,
 }: CbtGuestModalProps) {
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -57,7 +61,7 @@ export function CbtGuestModal({
         <div className="space-y-2 text-center">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>ফ্রি CBT মক টেস্ট</span>
+            <span>{mode === "invite" ? "আমন্ত্রিত CBT মক টেস্ট" : "ফ্রি CBT মক টেস্ট"}</span>
           </div>
           <h2 className="text-xl font-black text-white">{testTitleBn}</h2>
           <p className="text-xs text-slate-400">{testTitleEn}</p>
@@ -143,6 +147,17 @@ export function CbtGuestModal({
             <Play className="w-4 h-4 fill-white" />
             <span>{loading ? "শুরু হচ্ছে..." : "এখনই টেস্ট শুরু করুন"}</span>
           </button>
+
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={loading}
+              className="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-300 font-semibold text-xs transition-colors disabled:opacity-50"
+            >
+              পিছনে যান
+            </button>
+          )}
         </form>
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">

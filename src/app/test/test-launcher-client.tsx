@@ -120,6 +120,18 @@ export function TestLauncherClient({
     });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.error || "Failed to start guest attempt");
+
+    // For invited (non-free) tests, the initial get-test response withheld questions.
+    // Re-fetch now that the signed hka_cbt_guest cookie has been set.
+    if (!testData?.sections?.length) {
+      const testRes = await fetch(`/api/cbt/get-test?testId=${testId}`);
+      const fullData = await testRes.json();
+      if (!testRes.ok || !fullData.success) {
+        throw new Error(fullData.error || "Failed to load test questions");
+      }
+      setTestData(fullData.test);
+    }
+
     setCandidateData({
       name: data.candidateName,
       email: data.candidateEmail,
@@ -154,6 +166,24 @@ export function TestLauncherClient({
     );
   }
 
+  if (showGuestModal && testData) {
+    return (
+      <CbtGuestModal
+        testTitleBn={testData.titleBn}
+        testTitleEn={testData.titleEn}
+        durationMin={testData.durationMin}
+        totalQuestions={testData.totalQuestions || 46}
+        mode={testData.isFree ? "free" : "invite"}
+        onSubmit={handleGuestSubmit}
+        onCancel={!testData.isFree ? () => setShowGuestModal(false) : undefined}
+      />
+    );
+  }
+
+  if (testData && candidateData && started) {
+    return <CbtRunnerClient test={testData} candidate={candidateData} initialLang={lang} />;
+  }
+
   if (testData && !testData.isFree && !isEnrolled && !isAdmin) {
     return (
       <CbtLockedView
@@ -164,24 +194,11 @@ export function TestLauncherClient({
         courseFee={testData.course?.fee}
         courseDiscountFee={testData.course?.discountFee}
         isHeld={isHeld}
+        onEmailAccessClick={
+          !isLoggedIn && testData.hasEmailInvites ? () => setShowGuestModal(true) : undefined
+        }
       />
     );
-  }
-
-  if (showGuestModal && testData) {
-    return (
-      <CbtGuestModal
-        testTitleBn={testData.titleBn}
-        testTitleEn={testData.titleEn}
-        durationMin={testData.durationMin}
-        totalQuestions={testData.totalQuestions || 46}
-        onSubmit={handleGuestSubmit}
-      />
-    );
-  }
-
-  if (testData && candidateData && started) {
-    return <CbtRunnerClient test={testData} candidate={candidateData} initialLang={lang} />;
   }
 
   if (testData) {

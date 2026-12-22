@@ -68,8 +68,57 @@ describe("evaluateTestAccess", () => {
         isFree: false,
         isAdmin: false,
         grantStatus: null,
+        inviteStatus: null,
         hasVerifiedEnrollment: false,
       })
     ).toEqual({ allowed: false, source: "NONE" });
+  });
+
+  it("allows ACTIVE email invite without enrollment or direct grant", () => {
+    expect(
+      evaluateTestAccess({
+        isFree: false,
+        isAdmin: false,
+        grantStatus: null,
+        inviteStatus: "ACTIVE",
+        hasVerifiedEnrollment: false,
+      })
+    ).toEqual({ allowed: true, source: "EMAIL_INVITE" });
+  });
+
+  it("blocks HELD email invite even when student has a verified course enrollment", () => {
+    expect(
+      evaluateTestAccess({
+        isFree: false,
+        isAdmin: false,
+        grantStatus: null,
+        inviteStatus: "HELD",
+        hasVerifiedEnrollment: true,
+      })
+    ).toEqual({ allowed: false, source: "HELD" });
+  });
+
+  it("blocks HELD direct grant even when email invite is ACTIVE", () => {
+    expect(
+      evaluateTestAccess({
+        isFree: false,
+        isAdmin: false,
+        grantStatus: "HELD",
+        inviteStatus: "ACTIVE",
+        hasVerifiedEnrollment: false,
+      })
+    ).toEqual({ allowed: false, source: "HELD" });
+  });
+
+  it("allows ACTIVE direct grant even when email invite is HELD", () => {
+    expect(
+      evaluateTestAccess({
+        isFree: false,
+        isAdmin: false,
+        grantStatus: "ACTIVE",
+        inviteStatus: "HELD",
+        hasVerifiedEnrollment: false,
+      })
+    ).toEqual({ allowed: true, source: "GRANT" });
   });
 });

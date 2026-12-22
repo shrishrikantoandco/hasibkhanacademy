@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Lock, BookOpen, MessageCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { Lock, BookOpen, MessageCircle, ArrowRight, ShieldCheck, Mail } from "lucide-react";
 
 interface CbtLockedViewProps {
   testTitleBn: string;
@@ -12,6 +12,7 @@ interface CbtLockedViewProps {
   courseFee?: number | null;
   courseDiscountFee?: number | null;
   isHeld?: boolean;
+  onEmailAccessClick?: () => void;
 }
 
 export function CbtLockedView({
@@ -22,6 +23,7 @@ export function CbtLockedView({
   courseFee,
   courseDiscountFee,
   isHeld = false,
+  onEmailAccessClick,
 }: CbtLockedViewProps) {
   const whatsappUrl = `https://wa.me/8801764874338?text=${encodeURIComponent(
     `হ্যালো হাসিব খান সেন্সেই, আমি "${courseTitle || "JFT Pro Mock Test Course"}" এ ভর্তি হয়ে পূর্ণাঙ্গ CBT মক টেস্ট দিতে আগ্রহী।`
@@ -77,6 +79,17 @@ export function CbtLockedView({
         </div>
 
         <div className="space-y-3 pt-2">
+          {!isHeld && onEmailAccessClick && (
+            <button
+              type="button"
+              onClick={onEmailAccessClick}
+              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-950/40 flex items-center justify-center gap-2 transition-all"
+            >
+              <Mail className="w-4 h-4" />
+              <span>আমন্ত্রিত ইমেইল দিয়ে টেস্ট শুরু করুন</span>
+            </button>
+          )}
+
           <a
             href={whatsappUrl}
             target="_blank"

@@ -65,35 +65,12 @@ export async function GET(req: Request) {
       }
     }
 
-    const access = await resolveTestAccess({ testId: test.id, userId });
-    if (!access.allowed) {
-      if (!userId) {
-        return NextResponse.json({
-          success: false,
-          code: "AUTH_REQUIRED",
-          test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, isFree: test.isFree, course: test.course },
-        });
-      }
-      return NextResponse.json({
-        success: false,
-        code: access.source === "HELD" ? "ACCESS_HELD" : "ENROLLMENT_REQUIRED",
-        error: access.source === "HELD" ? "Access to this test is currently on hold." : undefined,
-        test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, course: test.course },
-      });
-    }
-
-    let activeAttempt: any = null;
-    if (userId) {
-      activeAttempt = await prisma.attempt.findFirst({
-        where: { testId: test.id, userId, status: "IN_PROGRESS", startedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
-        include: { items: { select: { questionId: true, response: true, flagged: true } } },
-        orderBy: { createdAt: "desc" },
-      });
-    } else {
-      // Guests resume via the signed cookie set by /api/cbt/start-guest.
+    // Guests resume via the signed cookie set by /api/cbt/start-guest.
+    let guestActiveAttempt: any = null;
+    if (!userId) {
       const guestAttemptId = getSignedGuestAttemptId(req);
       if (guestAttemptId) {
-        activeAttempt = await prisma.attempt.findFirst({
+        guestActiveAttempt = await prisma.attempt.findFirst({
           where: {
             id: guestAttemptId,
             testId: test.id,
@@ -104,6 +81,50 @@ export async function GET(req: Request) {
           include: { items: { select: { questionId: true, response: true, flagged: true } } },
         });
       }
+    }
+
+    const access = await resolveTestAccess({
+      testId: test.id,
+      userId,
+      email: guestActiveAttempt?.candidateEmail ?? null,
+    });
+    if (!access.allowed) {
+      if (!userId) {
+        const inviteCount = await prisma.testEmailInvite.count({
+          where: { testId: test.id, status: "ACTIVE" },
+        });
+        const totalQuestions = test.sections.reduce((acc, s) => acc + s.questions.length, 0);
+        return NextResponse.json({
+          success: false,
+          code: access.source === "HELD" ? "ACCESS_HELD" : "AUTH_REQUIRED",
+          error: access.source === "HELD" ? "Access to this test is currently on hold." : undefined,
+          test: {
+            id: test.id,
+            titleBn: test.titleBn,
+            titleEn: test.titleEn,
+            durationMin: test.durationMin,
+            totalQuestions,
+            isFree: test.isFree,
+            hasEmailInvites: inviteCount > 0,
+            course: test.course,
+          },
+        });
+      }
+      return NextResponse.json({
+        success: false,
+        code: access.source === "HELD" ? "ACCESS_HELD" : "ENROLLMENT_REQUIRED",
+        error: access.source === "HELD" ? "Access to this test is currently on hold." : undefined,
+        test: { id: test.id, titleBn: test.titleBn, titleEn: test.titleEn, durationMin: test.durationMin, scaleTo: test.scaleTo, passScore: test.passScore, isFree: test.isFree, course: test.course },
+      });
+    }
+
+    let activeAttempt: any = guestActiveAttempt;
+    if (userId) {
+      activeAttempt = await prisma.attempt.findFirst({
+        where: { testId: test.id, userId, status: "IN_PROGRESS", startedAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+        include: { items: { select: { questionId: true, response: true, flagged: true } } },
+        orderBy: { createdAt: "desc" },
+      });
     }
 
     const sanitizedSections = test.sections.map((sec) => ({

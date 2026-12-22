@@ -325,6 +325,7 @@ model Test {
   assignments    Assignment[]
   attempts       Attempt[]
   accessGrants   TestAccess[]
+  emailInvites   TestEmailInvite[]
 
   @@index([courseId])
   @@index([isFree])
@@ -346,6 +347,25 @@ model TestAccess {
   @@unique([testId, userId])
   @@index([testId, status])
   @@index([userId])
+}
+
+model TestEmailInvite {
+  id            String           @id @default(cuid())
+  testId        String
+  test          Test             @relation(fields: [testId], references: [id], onDelete: Cascade)
+  email         String           // Always normalized: trim().toLowerCase()
+  name          String?          // Optional student name from CSV
+  status        TestAccessStatus @default(ACTIVE)
+  note          String?
+  grantedById   String?
+  claimedUserId String?
+  claimedAt     DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([testId, email])
+  @@index([testId, status])
+  @@index([email])
 }
 
 model TestSection {

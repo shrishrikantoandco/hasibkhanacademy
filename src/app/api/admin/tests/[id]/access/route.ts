@@ -37,6 +37,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           include: { user: { select: USER_SELECT } },
           orderBy: { updatedAt: "desc" },
         },
+        emailInvites: {
+          orderBy: { updatedAt: "desc" },
+        },
       },
     });
     if (!test) return NextResponse.json({ success: false, error: "Test not found" }, { status: 404 });
@@ -78,23 +81,43 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       ]),
     ];
 
-    const [attemptCounts, maxAttempts] = userIds.length
-      ? await Promise.all([
-          prisma.attempt.groupBy({
+    const inviteEmails = test.emailInvites.map((i) => i.email);
+
+    const [attemptCounts, maxAttempts, inviteAttemptCounts, inviteMaxAttempts] = await Promise.all([
+      userIds.length
+        ? prisma.attempt.groupBy({
             by: ["userId"],
             where: { testId, userId: { in: userIds } },
             _count: { _all: true },
-          }),
-          prisma.attempt.groupBy({
+          })
+        : Promise.resolve([]),
+      userIds.length
+        ? prisma.attempt.groupBy({
             by: ["userId"],
             where: { testId, userId: { in: userIds } },
             _max: { createdAt: true },
-          }),
-        ])
-      : [[], []];
+          })
+        : Promise.resolve([]),
+      inviteEmails.length
+        ? prisma.attempt.groupBy({
+            by: ["candidateEmail"],
+            where: { testId, candidateEmail: { in: inviteEmails } },
+            _count: { _all: true },
+          })
+        : Promise.resolve([]),
+      inviteEmails.length
+        ? prisma.attempt.groupBy({
+            by: ["candidateEmail"],
+            where: { testId, candidateEmail: { in: inviteEmails } },
+            _max: { createdAt: true },
+          })
+        : Promise.resolve([]),
+    ]);
 
     const countByUser = new Map(attemptCounts.map((a) => [a.userId, a._count._all]));
     const lastByUser = new Map(maxAttempts.map((a) => [a.userId, a._max.createdAt]));
+    const countByEmail = new Map(inviteAttemptCounts.map((a) => [a.candidateEmail, a._count._all]));
+    const lastByEmail = new Map(inviteMaxAttempts.map((a) => [a.candidateEmail, a._max.createdAt]));
     const grantByUser = new Map(test.accessGrants.map((g) => [g.userId, g]));
     const enrolledIds = new Set(enrolled.map((e) => e.user.id));
 
@@ -127,6 +150,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         grantedAt: g.createdAt.toISOString(),
         updatedAt: g.updatedAt.toISOString(),
         ...decorate(g.user),
+      })),
+      invites: test.emailInvites.map((inv) => ({
+        id: inv.id,
+        email: inv.email,
+        name: inv.name,
+        status: inv.status,
+        note: inv.note,
+        claimedUserId: inv.claimedUserId,
+        claimedAt: inv.claimedAt?.toISOString() ?? null,
+        attemptCount: countByEmail.get(inv.email) ?? 0,
+        lastAttemptAt: lastByEmail.get(inv.email)?.toISOString() ?? null,
+        createdAt: inv.createdAt.toISOString(),
+        updatedAt: inv.updatedAt.toISOString(),
       })),
       searchResults: searchUsers.map(decorate),
     });

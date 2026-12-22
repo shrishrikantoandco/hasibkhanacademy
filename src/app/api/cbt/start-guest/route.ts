@@ -55,11 +55,36 @@ export async function POST(req: Request) {
       },
     });
 
-    if (!test || !test.isFree || test.status !== "PUBLISHED") {
+    if (!test || test.status !== "PUBLISHED") {
       return NextResponse.json(
-        { success: false, error: "Guest start is only permitted for published Free Demo tests" },
-        { status: 403 }
+        { success: false, error: "Test not found or not published" },
+        { status: 404 }
       );
+    }
+
+    if (!test.isFree) {
+      const invite = await prisma.testEmailInvite.findUnique({
+        where: { testId_email: { testId: test.id, email: candidateEmail } },
+        select: { status: true },
+      });
+      if (!invite) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "এই ইমেইলে এই মক টেস্টের অ্যাক্সেস নেই। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।",
+          },
+          { status: 403 }
+        );
+      }
+      if (invite.status === "HELD") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "এই ইমেইলের টেস্ট অ্যাক্সেস বর্তমানে হোল্ড করা আছে।",
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const now = new Date();
