@@ -14,7 +14,59 @@ import {
   Trash2,
   Clock,
   Mail,
+  HelpCircle,
 } from "lucide-react";
+import { AdminGuidedTour, type TourStep } from "@/components/admin/admin-guided-tour";
+
+const TOUR_STORAGE_KEY = "hka_tour_test_email_access_v1";
+
+const ACCESS_TOUR_STEPS: TourStep[] = [
+  {
+    target: "access-tabs",
+    titleBn: "অ্যাক্সেস ম্যানেজমেন্টে স্বাগতম!",
+    titleEn: "Welcome to Test Access Management!",
+    bodyBn:
+      "এখান থেকে আপনি কোর্সে এনরোল্ড শিক্ষার্থী, সরাসরি অ্যাক্সেস, এবং ইমেইল ইনভাইট — সবকিছু এক জায়গা থেকে পরিচালনা করতে পারবেন।",
+    bodyEn:
+      "Manage enrolled students, direct grants, and email-only invites for this mock test all in one place.",
+  },
+  {
+    target: "bulk-tab",
+    titleBn: "ইমেইল বাল্ক ট্যাব",
+    titleEn: "Bulk Email Tab",
+    bodyBn:
+      "আলাদা স্টুডেন্ট আইডি না বানিয়ে শুধু ইমেইল দিয়েই শিক্ষার্থীদের টেস্ট অ্যাক্সেস দিতে এই ট্যাবটি ব্যবহার করুন।",
+    bodyEn:
+      "Use this tab to grant test access by email alone — no need to create student accounts one by one.",
+  },
+  {
+    target: "bulk-textarea",
+    titleBn: "একসাথে একাধিক ইমেইল পেস্ট করুন",
+    titleEn: "Paste Multiple Emails",
+    bodyBn:
+      "প্রতি লাইনে একটি ইমেইল অথবা কমা/স্পেস দিয়ে পেস্ট করুন। সিস্টেম সাথে সাথে সঠিক, ডুপ্লিকেট ও ভুল ইমেইল আলাদা করে দেখাবে।",
+    bodyEn:
+      "Paste emails one per line, or separated by commas/spaces. Valid, duplicate, and invalid emails are counted automatically.",
+  },
+  {
+    target: "bulk-submit",
+    titleBn: "এক ক্লিকে অ্যাক্সেস দিন",
+    titleEn: "Grant Access in One Click",
+    bodyBn:
+      "বাটনে ক্লিক করলেই সব সঠিক ইমেইলে অ্যাক্সেস চালু হবে। শিক্ষার্থীরা টেস্ট লিংক খুলে তাদের নাম ও ইমেইল দিলেই পরীক্ষা দিতে পারবে।",
+    bodyEn:
+      "Click to unlock the test for every valid email. Students simply open the test link, enter their name and email, and start.",
+  },
+  {
+    target: "access-list-content",
+    titleBn: "হোল্ড, রিস্টোর বা রিমুভ করুন",
+    titleEn: "Hold, Restore, or Remove Anytime",
+    bodyBn:
+      "এই তালিকায় সব ইমেইল ইনভাইট ও তাদের অ্যাটেম্পট সংখ্যা দেখা যাবে। যেকোনো সময় অ্যাক্সেস হোল্ড, রিস্টোর বা মুছে ফেলতে পারবেন।",
+    bodyEn:
+      "See every invited email, whether a student claimed it with an account, and their attempt count. Hold, restore, or remove access anytime.",
+  },
+];
 
 export interface TestAccessTarget {
   id: string;
@@ -153,6 +205,31 @@ export function TestAccessDrawer({
   const [bulkSubmitting, setBulkSubmitting] = React.useState(false);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
+  const [tourOpen, setTourOpen] = React.useState(false);
+
+  // Auto-open the guided tour once for first-time admins
+  React.useEffect(() => {
+    if (!open) {
+      setTourOpen(false);
+      return;
+    }
+    try {
+      if (!localStorage.getItem(TOUR_STORAGE_KEY)) {
+        const timer = setTimeout(() => setTourOpen(true), 250);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [open]);
+
+  const handleTourStepChange = React.useCallback((index: number) => {
+    if (index === 2 || index === 3) {
+      setTab("bulk");
+    } else if (index === 4) {
+      setTab("access");
+    }
+  }, []);
 
   const testId = test?.id || null;
   const requestRef = React.useRef(0);
@@ -550,13 +627,24 @@ export function TestAccessDrawer({
                 : isBn ? "কোনো কোর্স ছাড়া টেস্ট" : "Standalone test"}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]"
-            aria-label="Close"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--surface-muted)] text-[11px] font-bold text-[var(--primary)]"
+              title={isBn ? "টিউটোরিয়াল দেখুন" : "Show guided tour"}
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>{isBn ? "গাইড" : "Tour"}</span>
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="px-4 pt-3 grid grid-cols-3 gap-2 text-center">
@@ -574,7 +662,7 @@ export function TestAccessDrawer({
           </div>
         </div>
 
-        <div className="px-4 pt-3 flex items-center gap-1.5 flex-wrap">
+        <div data-tour="access-tabs" className="px-4 pt-3 flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setTab("access")}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
@@ -586,6 +674,7 @@ export function TestAccessDrawer({
             {isBn ? "অ্যাক্সেস তালিকা" : "Access list"} ({accessRows.length + inviteRows.length})
           </button>
           <button
+            data-tour="bulk-tab"
             onClick={() => setTab("bulk")}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors inline-flex items-center gap-1 ${
               tab === "bulk"
@@ -608,7 +697,7 @@ export function TestAccessDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div data-tour="access-list-content" className="flex-1 overflow-y-auto p-4 space-y-3">
           {tab === "add" && (
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -665,6 +754,7 @@ export function TestAccessDrawer({
                   {isBn ? "ইমেইল তালিকা" : "Email addresses"}
                 </label>
                 <textarea
+                  data-tour="bulk-textarea"
                   rows={8}
                   value={bulkEmails}
                   onChange={(e) => setBulkEmails(e.target.value)}
@@ -704,6 +794,7 @@ export function TestAccessDrawer({
               </div>
 
               <button
+                data-tour="bulk-submit"
                 type="submit"
                 disabled={bulkSubmitting || bulkPreview.valid.length === 0}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--primary)] text-white text-xs font-bold hover:opacity-90 disabled:opacity-50"
@@ -774,6 +865,15 @@ export function TestAccessDrawer({
           </button>
         </div>
       </div>
+
+      <AdminGuidedTour
+        open={tourOpen}
+        locale={locale}
+        steps={ACCESS_TOUR_STEPS}
+        storageKey={TOUR_STORAGE_KEY}
+        onStepChange={handleTourStepChange}
+        onClose={() => setTourOpen(false)}
+      />
     </div>
   );
 }
