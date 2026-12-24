@@ -677,8 +677,32 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
         </aside>
 
         {/* Central Exam Content Canvas */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-6">
-          <div className="max-w-5xl mx-auto space-y-4">
+        <div className="relative flex-1 overflow-hidden flex flex-col">
+          {/* Subtle Rotated Tiled Academy Logo Watermark */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden flex items-center justify-center"
+          >
+            <div
+              className={`grid grid-cols-4 sm:grid-cols-7 gap-16 sm:gap-24 shrink-0 -rotate-12 scale-125 grayscale transition-opacity ${
+                highContrast ? "opacity-[0.045] brightness-150" : "opacity-[0.035]"
+              }`}
+            >
+              {Array.from({ length: 49 }).map((_, idx) => (
+                <Image
+                  key={idx}
+                  src="/images/hasib-khan-logo.png"
+                  alt=""
+                  width={144}
+                  height={144}
+                  className="w-28 h-28 sm:w-36 sm:h-36 object-contain"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-6">
+            <div className="max-w-5xl mx-auto space-y-4">
             {/* Overtime / Locked Notices */}
             {timeLeftSec <= 0 && (
               <div className="rounded-[2px] border border-rose-400 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 flex items-center gap-2">
@@ -898,6 +922,7 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
                 </div>
               </div>
             )}
+            </div>
           </div>
         </div>
       </main>
