@@ -88,9 +88,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           },
         },
       });
-      if (body.afterTestQuestionId) {
-        await reorderSectionQuestions(tx, sectionId);
+      if (!body.afterTestQuestionId) {
+        return tq;
       }
+      await reorderSectionQuestions(tx, sectionId);
       const refreshed = await tx.testQuestion.findUniqueOrThrow({
         where: { id: tq.id },
         include: {
@@ -103,7 +104,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         },
       });
       return refreshed;
-    }, { timeout: 15000 });
+    }, { maxWait: 10000, timeout: 20000 });
 
     const content = (created.question.content as any) || {};
     const answerKey = (created.question.answerKey as any) || {};

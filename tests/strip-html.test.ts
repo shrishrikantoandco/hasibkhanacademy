@@ -14,8 +14,10 @@ describe("stripHtmlTags", () => {
     ).toBe("Hello\nWorld\nBold Strong Span Under");
   });
 
-  it("removes furigana annotations while keeping the base text", () => {
+  it("removes furigana and romaji annotations while keeping the base text", () => {
     expect(stripHtmlTags("<ruby>漢字<rp>(</rp><rt>かんじ</rt><rp>)</rp></ruby>です")).toBe("漢字です");
+    expect(stripHtmlTags("{ありがとう|arigatou} ございます")).toBe("ありがとう ございます");
+    expect(stripHtmlTags("食[た]べて 漢字[kanji]")).toBe("食べて 漢字");
   });
 
   it("cleans HTML-escaped tags", () => {
@@ -48,6 +50,16 @@ describe("sanitizeRubyHtml", () => {
     expect(sanitizeRubyHtml("<p><ruby>漢字<rt>かんじ</rt></ruby></p><p>次の行</p>")).toBe(
       "<ruby>漢字<rt>かんじ</rt></ruby>\n次の行"
     );
+  });
+
+  it("preserves safe <u> tags while stripping attributes and unsafe tags", () => {
+    expect(
+      sanitizeRubyHtml('<u onclick="alert(1)" class="x">下線</u> <script>evil()</script> <u>語</u>')
+    ).toBe("<u>下線</u> evil() <u>語</u>");
+  });
+
+  it("preserves multi-line conversation line breaks", () => {
+    expect(sanitizeRubyHtml("A: こんにちは。\nB: こんにちは。")).toBe("A: こんにちは。\nB: こんにちは。");
   });
 
   it("handles empty input", () => {

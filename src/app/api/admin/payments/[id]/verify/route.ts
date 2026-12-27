@@ -34,21 +34,33 @@ export async function POST(
     const user = payment.enrollment.user;
     const course = payment.enrollment.course;
 
-    await prisma.$transaction(async (tx) => {
-      await tx.payment.update({ where: { id: payment.id }, data: { status: "VERIFIED", verifiedAt: now } });
-      await tx.enrollment.update({ where: { id: payment.enrollmentId }, data: { status: "VERIFIED" } });
-      if (user.phone || user.email) {
-        await tx.lead.updateMany({
-          where: { OR: [...(user.phone ? [{ phone: user.phone }] : []), ...(user.email ? [{ email: user.email }] : [])] },
-          data: { status: "ENROLLED" },
-        });
-      }
-      if (course.autoDecrementSeats && course.earlyBirdSeatsLeft && course.earlyBirdSeatsLeft > 0) {
-        await tx.course.update({ where: { id: course.id }, data: { earlyBirdSeatsLeft: course.earlyBirdSeatsLeft - 1 } });
-      }
-    });
+    const txOps = [
+      prisma.payment.update({ where: { id: payment.id }, data: { status: "VERIFIED", verifiedAt: now } }),
+      prisma.enrollment.update({ where: { id: payment.enrollmentId }, data: { status: "VERIFIED" } }),
+      ...(user.phone || user.email
+        ? [
+            prisma.lead.updateMany({
+              where: {
+                OR: [
+                  ...(user.phone ? [{ phone: user.phone }] : []),
+                  ...(user.email ? [{ email: user.email }] : []),
+                ],
+              },
+              data: { status: "ENROLLED" },
+            }),
+          ]
+        : []),
+      ...(course.autoDecrementSeats && course.earlyBirdSeatsLeft && course.earlyBirdSeatsLeft > 0
+        ? [
+            prisma.course.update({
+              where: { id: course.id },
+              data: { earlyBirdSeatsLeft: course.earlyBirdSeatsLeft - 1 },
+            }),
+          ]
+        : []),
+    ];
 
-    const updatedPayment = await prisma.payment.findUnique({ where: { id: payment.id } });
+    const [updatedPayment] = await prisma.$transaction(txOps);
 
     // 5. Send Welcome Email via Custom SMTP
     if (user.email) {

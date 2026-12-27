@@ -44,7 +44,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         });
       }
       return sec;
-    });
+    }, { maxWait: 10000, timeout: 20000 });
 
     return NextResponse.json({ success: true, section: updated });
   } catch (err: unknown) {
@@ -64,7 +64,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     await prisma.$transaction(async (tx) => {
       await tx.testSection.delete({ where: { id: sectionId } });
       await reorderTestSections(tx, testId);
-    });
+    }, { maxWait: 10000, timeout: 20000 });
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
     const error = err as Error;

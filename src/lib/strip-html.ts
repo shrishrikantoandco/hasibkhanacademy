@@ -37,10 +37,15 @@ export function stripHtmlTags(input?: string | null): string {
   text = text.replace(/<!--[\s\S]*?-->/g, "");
   text = text.replace(/<br\s*\/?>/gi, "\n");
   text = text.replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote)>/gi, "\n");
-  // In plain-text views the furigana reading would duplicate the base text.
+  // In plain-text views the furigana/romaji reading would duplicate the base text.
   text = text.replace(/<rp\b[^>]*>[\s\S]*?<\/rp>/gi, "");
   text = text.replace(/<rt\b[^>]*>[\s\S]*?<\/rt>/gi, "");
   text = text.replace(/<\/?[a-zA-Z][^>]*>/g, "");
+  text = text.replace(/\{([^{}|]+)\|[^{}|]+\}/g, "$1");
+  text = text.replace(
+    /([\u3041-\u30fa\u4e00-\u9fff\u3005\u3007]+)\[[ぁ-んァ-ヶーa-zA-Z0-9\s\-']+\]/g,
+    "$1"
+  );
 
   text = text.replace(/[ \t]+\n/g, "\n");
   text = text.replace(/\n{3,}/g, "\n\n");
@@ -48,8 +53,9 @@ export function stripHtmlTags(input?: string | null): string {
 }
 
 /**
- * Keeps only ruby/rt/rp markup (used by <RubyText /> for Japanese text) and
- * converts <br> into newlines. Everything else is stripped.
+ * Keeps only safe inline formatting markup (ruby/rt/rp/u, with all attributes
+ * stripped) and converts <br> / block endings into newlines. Everything else is
+ * stripped.
  */
 export function sanitizeRubyHtml(input?: string | null): string {
   if (input == null) return "";
@@ -58,7 +64,11 @@ export function sanitizeRubyHtml(input?: string | null): string {
   text = text.replace(/<!--[\s\S]*?-->/g, "");
   text = text.replace(/<br\s*\/?>/gi, "\n");
   text = text.replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote)>/gi, "\n");
-  text = text.replace(/<\/?(?!(?:ruby|rt|rp)\b)[a-zA-Z][^>]*>/gi, "");
+  text = text.replace(/<\/?(?!(?:ruby|rt|rp|u)\b)[a-zA-Z][^>]*>/gi, "");
+  text = text.replace(
+    /<(\/?)(ruby|rt|rp|u)\b[^>]*>/gi,
+    (_match, slash: string, tag: string) => `<${slash}${tag.toLowerCase()}>`
+  );
 
   text = text.replace(/[ \t]+\n/g, "\n");
   text = text.replace(/\n{3,}/g, "\n\n");

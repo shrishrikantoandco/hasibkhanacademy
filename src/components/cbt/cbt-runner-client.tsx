@@ -506,8 +506,8 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
               onClick={() => setShowFurigana((v) => !v)}
               className="px-2 py-0.5 rounded-[2px] border border-white/35 bg-black/20 hover:bg-black/30 text-[10px] sm:text-[11px] font-bold text-white"
             >
-              <span className="sm:hidden">{showFurigana ? "かな ON" : "かな OFF"}</span>
-              <span className="hidden sm:inline">{showFurigana ? "ふりがな ON" : "ふりがな OFF"}</span>
+              <span className="sm:hidden">{showFurigana ? "かな/Romaji ON" : "かな/Romaji OFF"}</span>
+              <span className="hidden sm:inline">{showFurigana ? "ふりがな / Romaji ON" : "ふりがな / Romaji OFF"}</span>
             </button>
             <button
               type="button"
@@ -765,8 +765,9 @@ export function CbtRunnerClient({ test, candidate, initialLang = "bn" }: CbtRunn
                         ? "bg-[#161b22] border-slate-600 text-slate-200"
                         : "bg-[#f8fafc] border-slate-300 text-slate-700"
                     }`}
-                    dangerouslySetInnerHTML={{ __html: bnPrompt! }}
-                  />
+                  >
+                    <RubyText html={bnPrompt!} showFurigana={showFurigana} />
+                  </div>
                 )}
               </div>
             )}

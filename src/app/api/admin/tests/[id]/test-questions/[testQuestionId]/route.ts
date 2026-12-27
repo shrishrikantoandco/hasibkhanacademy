@@ -20,8 +20,10 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       await tx.testQuestion.delete({ where: { id: testQuestionId } });
       await reorderSectionQuestions(tx, tq.sectionId);
       if (deleteQuestionIfUnused) {
-        const refs = await tx.testQuestion.count({ where: { questionId: tq.questionId } });
-        const attempts = await tx.attemptItem.count({ where: { questionId: tq.questionId } });
+        const [refs, attempts] = await Promise.all([
+          tx.testQuestion.count({ where: { questionId: tq.questionId } }),
+          tx.attemptItem.count({ where: { questionId: tq.questionId } }),
+        ]);
         if (refs === 0 && attempts === 0) {
           const q = await tx.question.findUnique({ where: { id: tq.questionId }, select: { groupId: true } });
           await tx.question.delete({ where: { id: tq.questionId } });
@@ -31,7 +33,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
           }
         }
       }
-    });
+    }, { maxWait: 10000, timeout: 20000 });
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
     const error = err as Error;

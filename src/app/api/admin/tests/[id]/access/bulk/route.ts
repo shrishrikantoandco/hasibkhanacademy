@@ -178,7 +178,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           emailJobs.push({ to: email, name: userInfo.name, isNew });
         }
       }
-    });
+    }, { maxWait: 15000, timeout: 30000 });
 
     // Send invite emails in bounded chunks so one failure never rolls back DB grants.
     let emailsSent = 0;

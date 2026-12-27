@@ -22,7 +22,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       });
       await reorderTestSections(tx, testId);
       return section;
-    });
+    }, { maxWait: 10000, timeout: 20000 });
     return NextResponse.json({ success: true, section: created });
   } catch (err: unknown) {
     const error = err as Error;

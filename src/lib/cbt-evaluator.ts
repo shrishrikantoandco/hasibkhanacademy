@@ -70,7 +70,7 @@ export function evaluateCbtAttempt({
   const itemResults: CbtEvaluationResult["itemResults"] = [];
 
   for (const q of questions) {
-    const qMarks = Number(q.marks || 1);
+    const qMarks = Number(q.marks ?? 1);
     maxScore += qMarks;
 
     if (!sectionScores[q.sectionId]) {

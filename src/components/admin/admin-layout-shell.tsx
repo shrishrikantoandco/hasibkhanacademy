@@ -57,6 +57,11 @@ export function AdminLayoutShell({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const isBn = locale === "bn";
 
+  // Full-screen Prometric CBT-style workspace for individual test editor (/admin/tests/[id])
+  if (/^\/admin\/tests\/[^/]+$/.test(pathname)) {
+    return <>{children}</>;
+  }
+
   const navigationGroups = [
     {
       title: isBn ? "মূল নিয়ন্ত্রণ" : "Core",
